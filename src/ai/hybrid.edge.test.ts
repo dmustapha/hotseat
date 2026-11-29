@@ -18,7 +18,7 @@ vi.mock('../firebase', () => ({ ai: {}, appCheck: {} }))
 vi.mock('./device', () => ({ deviceAvailability: h.availability }))
 
 import { Schema } from 'firebase/ai'
-import { CLOUD_MODEL, appCheckStatus, callFeature, onRoute, wakeDeviceModel } from './hybrid'
+import { CLOUD_MODEL, CLOUD_TIMEOUT_MS, appCheckStatus, callFeature, onRoute, wakeDeviceModel } from './hybrid'
 
 const schema = Schema.object({ properties: { ok: Schema.boolean() } })
 const reply = (source: string) => ({ response: { text: () => '{"ok":true}', inferenceSource: source } })
@@ -41,6 +41,16 @@ describe('hybrid adapter edges', () => {
     await expect(callFeature({ ...base, mode: 'only_on_device' })).rejects.toThrow(/discarded/)
     off()
     expect(seen).toContain('only_on_device:in_cloud')
+  })
+
+  it('turns a hung cloud request into an error instead of freezing', async () => {
+    vi.useFakeTimers()
+    h.generateContent.mockReturnValue(new Promise(() => undefined))
+    const call = callFeature({ ...base, mode: 'only_in_cloud' })
+    const assertion = expect(call).rejects.toThrow(/did not answer within 25 seconds/)
+    await vi.advanceTimersByTimeAsync(CLOUD_TIMEOUT_MS + 10)
+    await assertion
+    vi.useRealTimers()
   })
 
   it('does not publish a diagnostic call to the Routing Board', async () => {

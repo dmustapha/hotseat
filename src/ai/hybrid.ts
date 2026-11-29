@@ -98,12 +98,24 @@ async function ensureDevice(model: GenerativeModel, mode: Mode): Promise<void> {
   }
 }
 
+/** A hung cloud request (seen with gemini-3.8-flash on 2026-11-29) must surface as an error, never freeze the UI. */
+export const CLOUD_TIMEOUT_MS = 25_000
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`The cloud model did not answer within ${ms / 1000} seconds.`)), ms)
+  })
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer))
+}
+
 /** One single-turn structured call. Reads inferenceSource and publishes a RouteEvent. */
 export async function callFeature(o: CallOptions): Promise<CallResult> {
   const started = performance.now()
   const model = modelFor(o)
   await ensureDevice(model, o.mode)
-  const result = await model.generateContent(o.prompt)
+  const generating = model.generateContent(o.prompt)
+  const result = o.mode === 'only_in_cloud' ? await withTimeout(generating, CLOUD_TIMEOUT_MS) : await generating
   const text = result.response.text()
   const source: Source = result.response.inferenceSource === InferenceSource.ON_DEVICE ? 'on_device' : 'in_cloud'
   const ms = Math.round(performance.now() - started)
