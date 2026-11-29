@@ -1,0 +1,140 @@
+// File: src/ui/Viva.tsx
+import { useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
+import { ANSWERS } from '../calibration/run'
+import { COMMIT_LINE, isHedged } from '../domain/hedge'
+import { editedWordCount } from '../domain/transcript'
+import { isDone, score } from '../domain/viva'
+import type { VivaState } from '../domain/types'
+import { actions } from '../store/session-store'
+import Drawer from './Drawer'
+import type { DrawerTab } from './Drawer'
+import EmptyState from './EmptyState'
+import Icon from './Icon'
+import MarkSheet from './MarkSheet'
+import { useApp } from './hooks'
+import { speechLabel } from './labels'
+import { useAnswerInput } from './useAnswerInput'
+import type { AnswerInput } from './useAnswerInput'
+
+const TRAY: { label: string; name: string }[] = [
+  { label: 'bluff', name: 'Bluff: names things, no numbers' },
+  { label: 'wrong', name: 'Wrong detail' },
+  { label: 'paraphrase', name: 'Correct, in other words' },
+  { label: 'full', name: 'Full answer' },
+]
+
+function SampleTray({ input, focus }: { input: AnswerInput; focus: () => void }) {
+  return (
+    <details className="tray">
+      <summary>Judge quick-start: sample answers</summary>
+      <p className="help">These fill the answer box with typed text. You still press Answer, and the real marking runs on it.</p>
+      <div className="cta">
+        {TRAY.map(t => {
+          const a = ANSWERS.find(x => x.label === t.label)
+          if (!a) return null
+          return <button key={t.label} onClick={() => { input.fill(a.text); focus() }} title={a.text}>{t.name}</button>
+        })}
+      </div>
+    </details>
+  )
+}
+
+function MicControl({ input }: { input: AnswerInput }) {
+  const app = useApp()
+  const ready = app.device.speech === 'ready'
+  return (
+    <div className="mic">
+      <button onClick={input.toggleMic} disabled={!ready} aria-pressed={input.listening} title={ready ? 'Speak your answer' : 'Local speech recognition is not ready, so typing is the way'}>
+        {input.listening ? 'Stop' : 'Speak'}
+      </button>
+      <span className="help" role="status">{input.micNote || (ready ? '' : `Microphone off: speech is ${speechLabel(app.device.speech)}.`)}</span>
+    </div>
+  )
+}
+
+function AnswerBox({ input }: { input: AnswerInput }) {
+  const app = useApp()
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const marking = app.busy === 'mark'
+  const canSend = !marking && input.text.trim().length > 0
+  const edited = input.recognised ? editedWordCount(input.recognised, input.text) : 0
+  const send = async () => {
+    await input.submit()
+    ref.current?.focus()
+  }
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend) {
+      e.preventDefault()
+      void send()
+    }
+  }
+  return (
+    <div className="answer">
+      <label htmlFor="typed-input">Your answer</label>
+      <textarea id="typed-input" data-testid="typed-input" ref={ref} rows={4} value={input.text} onChange={e => input.setText(e.target.value)} onKeyDown={onKey} aria-describedby="answer-help" placeholder="Type your answer, or press Speak" />
+      <p id="answer-help" className="help">Press Control or Command plus Enter to send. Typing and speaking go through the same marking.</p>
+      {isHedged(input.text) && <p className="hedge" role="status">{COMMIT_LINE}</p>}
+      {input.recognised && <small>{edited} word{edited === 1 ? '' : 's'} corrected. The corrected text is what gets marked.</small>}
+      <div className="cta">
+        <button className="primary" disabled={!canSend} onClick={() => void send()} aria-busy={marking}>{marking ? 'Marking' : 'Answer'}</button>
+        <MicControl input={input} />
+        <label className="switch"><input type="checkbox" role="switch" checked={app.settings.spoken} onChange={e => actions.setSpoken(e.target.checked)} /> Examiner speaks the questions</label>
+      </div>
+      <SampleTray input={input} focus={() => ref.current?.focus()} />
+    </div>
+  )
+}
+
+function Examiner({ viva }: { viva: VivaState }) {
+  const resolved = viva.order.filter(id => viva.progress[id].status !== 'open').length
+  return (
+    <div className="examiner-card card lifted">
+      <p className="eyebrow"><Icon name="lamp" /> Examiner</p>
+      <div aria-live="polite" aria-atomic="true"><p className="examiner">{viva.prompt.text}</p></div>
+      <p className="progress-line">{resolved} of {viva.order.length} points settled</p>
+    </div>
+  )
+}
+
+function Finished({ viva, onReport }: { viva: VivaState; onReport: () => void }) {
+  const s = score(viva)
+  return (
+    <div className="card done" role="status">
+      <h2>Viva finished</h2>
+      <p>Score {s.earned.toFixed(2)} of {s.possible}. Disputed points can still be appealed on the Mark Sheet.</p>
+      <button className="primary" onClick={onReport}>Open the report</button>
+    </div>
+  )
+}
+
+export default function Viva() {
+  const app = useApp()
+  const viva = app.viva
+  const [tab, setTab] = useState<DrawerTab>('window')
+  const input = useAnswerInput(viva?.prompt.text ?? '', app.settings.spoken, app.settings.lang)
+  if (!viva) {
+    return <EmptyState title="No viva running" action={<a className="btn-link" href="#/rubric">Open the rubric</a>}>Pick a topic first. The sample topic works with no account and no cloud call.</EmptyState>
+  }
+  const done = isDone(viva)
+  const s = score(viva)
+  return (
+    <section className="viva" aria-labelledby="viva-title">
+      <div className="viva-head">
+        <h1 id="viva-title">{viva.rubric.topic}</h1>
+        <p className="score">Score so far {s.earned.toFixed(2)} of {s.possible}</p>
+      </div>
+      <div className="viva-grid">
+        <div className="viva-main">
+          <Examiner viva={viva} />
+          {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => actions.acknowledgeReveal()}>Next question</button>}
+          {!done && viva.prompt.kind !== 'reveal' && <AnswerBox input={input} />}
+          {done && <Finished viva={viva} onReport={() => { setTab('report'); document.getElementById('tab-report')?.focus() }} />}
+          {app.error && <p className="error" role="alert">{app.error} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>}
+          <MarkSheet viva={viva} />
+        </div>
+        <Drawer tab={tab} onTab={setTab} />
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,149 @@
+// File: src/ui/Home.tsx
+import { useState } from 'react'
+import { daysUntil, dueQueue } from '../domain/ledger'
+import { isDone } from '../domain/viva'
+import { SEED_NOTES } from '../seed/upper-gi-bleed'
+import { actions } from '../store/session-store'
+import { Chip } from './Chip'
+import KeywordStrip from './KeywordStrip'
+import { go, useApp } from './hooks'
+import { examLine, nanoSentence, speechLabel } from './labels'
+import { useToday } from './useToday'
+
+const MIN_NOTES = 80
+
+function Hero() {
+  const app = useApp()
+  const busy = app.busy !== null
+  const useSample = () => {
+    actions.loadSeed()
+    go('rubric')
+  }
+  const judgeQuickStart = () => {
+    actions.loadSeed()
+    actions.startSession()
+    go('viva')
+  }
+  return (
+    <div className="hero">
+      <p className="eyebrow">Oral exam practice for final-year health students</p>
+      <h1 className="display">The examiner you cannot bluff or flatter.</h1>
+      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two checkers on your laptop agree you really said it, and asks a bigger online model when they disagree.</p>
+      {app.device.availability === 'unavailable' && (
+        <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
+      )}
+      <p className="who">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
+      <div className="cta">
+        <button className="primary big" disabled={busy} onClick={useSample}>Try a sample topic</button>
+        <Chip tone="draft">DRAFT topic</Chip>
+        <button className="quiet" disabled={busy} onClick={judgeQuickStart}>Judge quick-start: straight to the first question</button>
+      </div>
+    </div>
+  )
+}
+
+function Resume() {
+  const app = useApp()
+  const today = useToday()
+  const due = app.rubric ? dueQueue(app.ledger, app.rubric.id, today).length : 0
+  const running = app.viva !== null && !isDone(app.viva)
+  if (!running && due === 0) return null
+  return (
+    <section className="card resume" aria-label="Pick up where you left off">
+      {running && <p>A viva on <strong>{app.viva!.rubric.topic}</strong> is open. <a href="#/viva">Resume it</a>.</p>}
+      {due > 0 && (
+        <p>
+          Tomorrow's queue: <strong>{due} point{due === 1 ? '' : 's'}</strong> due today.{' '}
+          <button className="quiet" onClick={() => { actions.startSession(true); go('viva') }}>Start the queue</button>
+        </p>
+      )}
+    </section>
+  )
+}
+
+function ExamDate() {
+  const app = useApp()
+  const today = useToday()
+  const days = daysUntil(app.settings.examDate, today)
+  return (
+    <section className="card" aria-labelledby="exam-title">
+      <h2 id="exam-title">{examLine(days)}</h2>
+      <label>Exam date
+        <input type="date" value={app.settings.examDate ?? ''} onChange={e => actions.setExamDate(e.target.value || null)} />
+      </label>
+      <small>The date only paces tomorrow's queue. It stays in this browser.</small>
+    </section>
+  )
+}
+
+function PasteNotes() {
+  const app = useApp()
+  const [notes, setNotes] = useState('')
+  const forging = app.busy === 'forge'
+  const short = notes.trim().length < MIN_NOTES
+  const forge = async () => {
+    if (await actions.forge(notes)) go('rubric')
+  }
+  return (
+    <section className="card wide" aria-labelledby="paste-title">
+      <h2 id="paste-title">Or paste your own notes</h2>
+      <label>Your revision notes
+        <textarea rows={8} value={notes} onChange={e => setNotes(e.target.value)} aria-describedby="paste-help" placeholder="Paste a topic from your own notes. One fact per line works best." />
+      </label>
+      <p id="paste-help" className="help">Your notes go to Google's cloud once to build the exam. Marking happens on this laptop. Only points the two checkers disagree on are sent as appeals, and the privacy switch stops even those.</p>
+      <div className="cta">
+        <button className="primary" disabled={app.busy !== null || short || !app.online} onClick={forge} aria-busy={forging}>{forging ? 'Building your rubric' : 'Forge my rubric'}</button>
+        <button className="quiet" disabled={app.busy !== null} onClick={() => setNotes(SEED_NOTES)}>Fill with the sample notes (draft)</button>
+      </div>
+      {!app.online && <p className="help" role="status">You are offline, so a new rubric cannot be built. The sample topic still works.</p>}
+      {app.online && short && <p className="help">{notes.trim().length} of {MIN_NOTES} characters. A few full lines are enough.</p>}
+    </section>
+  )
+}
+
+function Laptop() {
+  const app = useApp()
+  const d = app.device
+  const waking = d.progress !== null
+  return (
+    <section className="card" aria-labelledby="laptop-title">
+      <h2 id="laptop-title">Your laptop</h2>
+      <p>{nanoSentence(d.availability)}</p>
+      <p>Speech: {speechLabel(d.speech)}.</p>
+      <button disabled={app.busy === 'wake' || d.woken || d.availability === 'unavailable'} onClick={() => void actions.wake()}>
+        {waking ? `Waking the examiner ${Math.round((d.progress ?? 0) * 100)}%` : d.woken ? 'Examiner awake' : 'Wake the examiner'}
+      </button>
+      {waking && <div className="meter" role="progressbar" aria-label="Examiner download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((d.progress ?? 0) * 100)}><span style={{ width: `${Math.round((d.progress ?? 0) * 100)}%` }} /></div>}
+      <p className="help">The first wake downloads the on-device model once, on unmetered Wi-Fi. The offline mode needs desktop Chrome on a Nano-capable laptop. Anywhere else the same app marks in the cloud and says so.</p>
+    </section>
+  )
+}
+
+function Steps() {
+  const steps = [
+    ['Your notes become the exam', 'Each must-say point is tied to a line of your own notes.'],
+    ['You answer out loud or typed', 'The examiner asks, probes what you only named, and never hints at the answer.'],
+    ['Every mark shows your own words', 'No quote from you, no mark. Disputed points can be appealed.'],
+  ]
+  return (
+    <ol className="steps" aria-label="How a session goes">
+      {steps.map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}
+    </ol>
+  )
+}
+
+export default function Home() {
+  const app = useApp()
+  return (
+    <div className="home">
+      <div className="hero-grid"><Hero /><KeywordStrip /></div>
+      <Resume />
+      <Steps />
+      <div className="grid-2"><ExamDate /><Laptop /></div>
+      <PasteNotes />
+      {app.error && (
+        <p className="error" role="alert">{app.error} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
+      )}
+    </div>
+  )
+}

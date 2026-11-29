@@ -1,0 +1,83 @@
+// File: src/ui/labels.ts
+// Plain-language wording for the Routing Board and screens. Pure, no React, no SDK.
+import type { DeviceAvailability } from '../ai/device'
+import type { AppealState, Feature, Mode, Rung, Source } from '../domain/types'
+import type { SpeechStatus } from '../speech/recognizer'
+
+export function modeLabel(mode: Mode | 'locked'): string {
+  const labels: Record<Mode | 'locked', string> = {
+    only_in_cloud: 'Cloud only',
+    prefer_on_device: 'Laptop first',
+    only_on_device: 'Laptop only',
+    prefer_in_cloud: 'Cloud first',
+    locked: 'Locked',
+  }
+  return labels[mode]
+}
+
+export const sourcePhrase = (source: Source): string => (source === 'on_device' ? 'on this laptop' : 'in the cloud')
+
+export function nanoLabel(a: DeviceAvailability): string {
+  const labels: Record<DeviceAvailability, string> = {
+    available: 'ready',
+    downloadable: 'download once',
+    downloading: 'downloading',
+    unavailable: 'not on this machine',
+  }
+  return labels[a]
+}
+
+export function nanoSentence(a: DeviceAvailability): string {
+  const sentences: Record<DeviceAvailability, string> = {
+    available: 'Gemini Nano is ready on this laptop, so marking can run without internet.',
+    downloadable: 'Gemini Nano can be downloaded once. Do it on campus Wi-Fi; after that the viva keeps working if the connection drops while the page is open.',
+    downloading: 'Gemini Nano is downloading. Keep this page open.',
+    unavailable: 'Gemini Nano is not available in this browser.',
+  }
+  return sentences[a]
+}
+
+export function speechLabel(s: SpeechStatus): string {
+  const labels: Record<SpeechStatus, string> = {
+    ready: 'ready on this laptop',
+    downloadable: 'speech pack not installed',
+    downloading: 'speech pack downloading',
+    unavailable: 'not available, typing only',
+  }
+  return labels[s]
+}
+
+export const kbLabel = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`
+
+export function appealLabel(state: AppealState): string {
+  const labels: Record<AppealState, string> = {
+    none: '',
+    queued: 'Appeal queued. It runs when data is available.',
+    running: 'The cloud examiner is deciding.',
+    upheld: 'Appeal upheld by the cloud examiner.',
+    denied: 'Appeal denied. This is final for this session.',
+    error: 'The appeal did not complete. You can try again.',
+    locked: 'Appeals are locked while Never send my answers is on.',
+  }
+  return labels[state]
+}
+
+export const creditLabel = (credit: number, rung: Rung | null): string => `${credit.toFixed(2)}${rung ? `, ${rung}` : ''}`
+
+/** The exam-date line on Home. */
+export function examLine(days: number | null): string {
+  if (days === null) return 'When is your viva? Set the date and the revision queue paces itself.'
+  if (days === 0) return 'Your viva is today. Who is examining you?'
+  return `Your viva is in ${days} day${days === 1 ? '' : 's'}. Who is examining you?`
+}
+
+
+/** The one-line condition shown under a Routing Board row, or null when the row needs no remark. */
+export function rowNote(feature: Feature, o: { online: boolean; privacy: boolean; nano: DeviceAvailability }): string | null {
+  if (feature === 'marking' && o.privacy && o.nano !== 'available') return 'Locked: Never send my answers is on and Nano is not ready'
+  if (feature === 'marking' && o.nano === 'unavailable') return 'Cloud marking on this device'
+  if (o.privacy && (feature === 'appeal' || feature === 'report')) return 'Locked by the privacy switch'
+  if (o.online) return null
+  const offline: Record<Feature, string> = { forge: 'Locked while offline', marking: 'Keeps working offline', appeal: 'Queued while offline', report: 'Templated while offline' }
+  return offline[feature]
+}

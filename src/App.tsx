@@ -1,13 +1,19 @@
 // File: src/App.tsx
-// TEMPORARY two-route shell (PLAN T2.6b part B): task 2.10 overwrites it with the full S13 file.
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { summariseRoutes } from './domain/routing'
 import { speechDebug } from './speech/recognizer'
 import { actions, store } from './store/session-store'
 import CalibrationPage from './ui/CalibrationPage'
+import EmptyState from './ui/EmptyState'
+import Home from './ui/Home'
+import RoutingBar from './ui/RoutingBar'
+import RubricCard from './ui/RubricCard'
 import SmokePage from './ui/SmokePage'
+import Viva from './ui/Viva'
 import { useRoute } from './ui/hooks'
 import './App.css'
+
+const TITLES: Record<string, string> = { home: 'Home', rubric: 'Rubric', viva: 'Viva', calibration: 'Calibration', smoke: 'Diagnostics' }
 
 function exposeDebugHook(): void {
   const hook = {
@@ -22,24 +28,57 @@ function exposeDebugHook(): void {
   ;(window as unknown as { __hotseat: typeof hook }).__hotseat = hook
 }
 
+function Screen({ route }: { route: string }) {
+  if (route === 'home') return <Home />
+  if (route === 'rubric') return <RubricCard />
+  if (route === 'viva') return <Viva />
+  if (route === 'calibration') return <CalibrationPage />
+  if (route === 'smoke') return <SmokePage />
+  return <EmptyState title="That page does not exist" action={<a className="btn-link" href="#/">Go home</a>}>Check the address, or start from Home.</EmptyState>
+}
+
+function Footer() {
+  return (
+    <footer className="foot">
+      <p>Exam practice against your own notes. Seed topics are drafts. Needs desktop Chrome for the offline mode.</p>
+      <details className="limits">
+        <summary>Limitations</summary>
+        <ul>
+          <li>Hot Seat tests you against your own notes. It never says what is clinically true, and the sample topic is a draft that no clinician has signed.</li>
+          <li>The offline private mode needs desktop Chrome on a laptop that can run Gemini Nano. On other machines the cloud marks your answers and the chips say so.</li>
+          <li>The three-voter result on the Calibration page is one rubric, 66 checks, one run, non-deterministic. It is not an accuracy figure.</li>
+          <li>English only. No accounts, no patient data, nothing is stored outside this browser except what you send to the cloud.</li>
+        </ul>
+      </details>
+      <p><a href="#/calibration">Judge it yourself</a> <a href="#/smoke">Diagnostics</a></p>
+    </footer>
+  )
+}
+
 export default function App() {
   const route = useRoute()
+  const main = useRef<HTMLElement>(null)
+  const first = useRef(true)
   useEffect(() => {
     void actions.refreshDevice()
   }, [])
   useEffect(() => {
     if (import.meta.env.DEV || route === 'smoke') exposeDebugHook()
   }, [route])
+  useEffect(() => {
+    document.title = `${TITLES[route] ?? 'Not found'} | Hot Seat`
+    if (first.current) first.current = false
+    else main.current?.focus()
+  }, [route])
 
   return (
     <div className="shell">
-      <main>
-        {route === 'calibration' ? <CalibrationPage /> : <SmokePage />}
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to the main content</a>
+      <RoutingBar route={route} />
+      <main id="main" ref={main} tabIndex={-1}>
+        <Screen route={route} />
       </main>
-      <footer>
-        Exam practice against your own notes. Seed topics are drafts.{' '}
-        <a href="#/calibration">Judge it yourself</a> <a href="#/smoke">Diagnostics</a>
-      </footer>
+      <Footer />
     </div>
   )
 }
