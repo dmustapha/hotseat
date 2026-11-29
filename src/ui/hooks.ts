@@ -12,7 +12,8 @@ const subscribeHash = (fn: () => void): (() => void) => {
 
 export const useRoute = (): string => {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash)
-  return hash.replace(/^#\/?/, '') || 'home'
+  // '#/viva/' and '#/viva?x=1' are the Viva too, not a 404.
+  return hash.replace(/^#\/?/, '').replace(/[?].*$/, '').replace(/\/+$/, '') || 'home'
 }
 
 export const go = (route: string): void => {

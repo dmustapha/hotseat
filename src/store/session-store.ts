@@ -65,6 +65,23 @@ let state: AppState = initial()
 const subs = new Set<() => void>()
 let drainPromise: Promise<void> | null = null
 
+/**
+ * The online event fires when the interface comes up, often before DNS or App Check work, so the first call after
+ * Wi-Fi returns can fail. Jobs that are still waiting after a drain get re-drained on a short backoff.
+ */
+export const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
+let retryStep = 0
+let retryTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleRetry(): void {
+  if (retryTimer || retryStep >= RETRY_DELAYS_MS.length) return
+  if (!state.online || state.settings.privacy || waiting(state.queue).length === 0) return
+  retryTimer = setTimeout(() => {
+    retryTimer = null
+    void actions.drainQueue()
+  }, RETRY_DELAYS_MS[retryStep++])
+}
+
 function set(patch: Partial<AppState>): void {
   state = { ...state, ...patch }
   save(KEYS.rubric, state.rubric)
@@ -88,6 +105,7 @@ onRoute(e => set({ routes: [...state.routes.slice(-199), e] }))
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => {
     set({ online: true })
+    retryStep = 0
     void actions.drainQueue()
   })
   window.addEventListener('offline', () => set({ online: false }))
@@ -159,6 +177,15 @@ export const actions = {
     set({ viva: startViva(r, due && due.length > 0 ? due : undefined), report: null, error: null })
   },
 
+  /** "Nothing to add" / "I don't know": a silent turn moves the ladder on (open to more, more to a probe, probe to reveal) with no model call. */
+  async passTurn(): Promise<void> {
+    const viva = state.viva
+    if (!viva || isDone(viva) || state.busy === 'mark') return
+    const advanced = applyGrades(viva, '', [], 0, Date.now())
+    set({ viva: advanced, error: null })
+    if (isDone(advanced)) await actions.finishSession()
+  },
+
   async submitAnswer(text: string, recognised: string): Promise<void> {
     const viva = state.viva
     // busy === 'mark' guards a double submit (Cmd+Enter key repeat, or a click and the shortcut in one frame).
@@ -199,16 +226,26 @@ export const actions = {
   drainQueue(manual = false): Promise<void> {
     if (state.settings.privacy) return Promise.resolve()
     if (drainPromise) return drainPromise
-    if (manual) set({ queue: resetTries(state.queue) })
+    if (manual) {
+      retryStep = 0
+      set({ queue: resetTries(state.queue) })
+    }
     set({ draining: true })
     drainPromise = (async () => {
-      for (const job of waiting(state.queue)) {
+      // Re-read the queue after every job: a dispute queued while this drain runs is picked up by it, not missed.
+      const attempted = new Set<string>()
+      for (;;) {
         if (!state.online || state.settings.privacy) break
-        await runJob(job)
+        const next = waiting(state.queue).find(j => !attempted.has(j.id))
+        if (!next) break
+        attempted.add(next.id)
+        await runJob(next)
       }
     })().finally(() => {
       drainPromise = null
       set({ draining: false, queue: clearDone(state.queue) })
+      if (waiting(state.queue).length === 0) retryStep = 0
+      else scheduleRetry()
     })
     return drainPromise
   },
@@ -222,22 +259,38 @@ export const actions = {
     const done = state.viva ?? v
     const ledger = updateLedger(state.ledger, done.rubric.id, done.order.map(id => done.progress[id]), today, days)
     set({ ledger, report: templatedReport(done) })
-    if (state.online && !state.settings.privacy) await actions.runReport()
-    else if (!state.settings.privacy) set({ queue: enqueue(state.queue, 'report', null, Date.now()) })
+    if (state.settings.privacy) return
+    const sent = state.online && (await actions.runReport())
+    // A report that could not reach the cloud waits as a job tied to THIS session (never a later one).
+    if (!sent) set({ queue: enqueue(state.queue, 'report', null, Date.now(), String(done.startedAt)) })
   },
 
-  async runReport(): Promise<void> {
+  /** True when the cloud report landed; otherwise the templated report stays and the caller may queue a retry. */
+  async runReport(): Promise<boolean> {
     const v = state.viva
-    if (!v || state.settings.privacy) return
+    if (!v || state.settings.privacy) return false
     try {
       set({ report: await cloudReport(v) })
+      return true
     } catch {
       set({ report: templatedReport(v) })
+      return false
     }
   },
 
+  /** Turning the switch on locks every waiting appeal at once (nothing stays "queued" behind a promise it cannot keep). */
   setPrivacy(privacy: boolean): void {
-    set({ settings: { ...state.settings, privacy } })
+    const v = state.viva
+    if (!privacy || !v) {
+      set({ settings: { ...state.settings, privacy } })
+      return
+    }
+    let viva = v
+    v.order.forEach(id => {
+      const a = v.progress[id].appeal.state
+      if (v.progress[id].status === 'disputed' && (a === 'queued' || a === 'error')) viva = markAppealState(viva, id, { state: 'locked', reason: 'Never send my answers is on.' })
+    })
+    set({ settings: { ...state.settings, privacy }, viva, queue: state.queue.filter(j => j.status === 'running') })
   },
   setExamDate(examDate: string | null): void {
     set({ settings: { ...state.settings, examDate } })
@@ -250,25 +303,28 @@ export const actions = {
   },
 }
 
+const sameSession = (job: Job): boolean => job.sessionId === '' || (state.viva !== null && String(state.viva.startedAt) === job.sessionId)
+
 async function runJob(job: Job): Promise<void> {
-  if (job.sessionId !== '' && (!state.viva || String(state.viva.startedAt) !== job.sessionId)) {
+  if (!sameSession(job) || (job.kind === 'report' && !state.viva)) {
     set({ queue: setJob(state.queue, job.id, 'done', 'stale: belonged to an earlier session') })
     return
   }
   set({ queue: setJob(state.queue, job.id, 'running') })
   try {
     if (job.kind === 'report') {
-      await actions.runReport()
+      if (!(await actions.runReport())) throw new Error('The cloud report could not be fetched. The templated report is shown.')
     } else if (job.pointId && state.viva) {
       const viva = markAppealState(state.viva, job.pointId, { state: 'running' })
       set({ viva })
       const r = await adjudicate(viva, job.pointId)
-      set({ viva: applyAppeal(state.viva ?? viva, job.pointId, r.verdict, r.source) })
+      // The student may have started a new session while the cloud was deciding: never apply a verdict to it.
+      if (sameSession(job)) set({ viva: applyAppeal(state.viva ?? viva, job.pointId, r.verdict, r.source) })
     }
     set({ queue: setJob(state.queue, job.id, 'done') })
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e)
-    if (state.viva && job.pointId) set({ viva: markAppealState(state.viva, job.pointId, { state: 'error', reason: message }) })
+    if (state.viva && job.pointId && sameSession(job)) set({ viva: markAppealState(state.viva, job.pointId, { state: 'error', reason: message }) })
     set({ queue: setJob(state.queue, job.id, 'error', message) })
   }
 }

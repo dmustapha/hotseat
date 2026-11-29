@@ -13,7 +13,7 @@ import EmptyState from './EmptyState'
 import Icon from './Icon'
 import MarkSheet from './MarkSheet'
 import { useApp } from './hooks'
-import { speechLabel } from './labels'
+import { friendlyError, micOffNote } from './labels'
 import { speechHints } from '../domain/speechhints'
 import { useAnswerInput } from './useAnswerInput'
 import type { AnswerInput } from './useAnswerInput'
@@ -47,15 +47,16 @@ function MicControl({ input }: { input: AnswerInput }) {
   return (
     <div className="mic">
       <button onClick={input.toggleMic} disabled={!ready} aria-pressed={input.listening} title={ready ? 'Speak your answer' : 'Local speech recognition is not ready, so typing is the way'}>
-        {input.listening ? 'Stop' : 'Speak'}
+        {input.listening ? 'Listening, press to stop' : 'Speak'}
       </button>
-      <span className="help" role="status">{input.micNote || (ready ? '' : `Microphone off: speech is ${speechLabel(app.device.speech)}.`)}</span>
+      <span className="help" role="status">{input.micNote || micOffNote(app.device.speech)}</span>
     </div>
   )
 }
 
 function AnswerBox({ input }: { input: AnswerInput }) {
   const app = useApp()
+  const prompt = app.viva?.prompt.kind
   const ref = useRef<HTMLTextAreaElement>(null)
   const marking = app.busy === 'mark'
   const canSend = !marking && input.text.trim().length > 0
@@ -79,6 +80,7 @@ function AnswerBox({ input }: { input: AnswerInput }) {
       {input.recognised && <small>{edited} word{edited === 1 ? '' : 's'} corrected. The corrected text is what gets marked.</small>}
       <div className="cta">
         <button className="primary" disabled={!canSend} onClick={() => void send()} aria-busy={marking}>{marking ? 'Marking' : 'Answer'}</button>
+        {(prompt === 'more' || prompt === 'targeted') && <button disabled={marking} onClick={() => { void actions.passTurn(); ref.current?.focus() }}>{prompt === 'more' ? 'Nothing to add' : "I don't know"}</button>}
         <MicControl input={input} />
         <label className="switch"><input type="checkbox" role="switch" checked={app.settings.spoken} onChange={e => actions.setSpoken(e.target.checked)} /> Examiner speaks the questions</label>
       </div>
@@ -128,10 +130,10 @@ export default function Viva() {
       <div className="viva-grid">
         <div className="viva-main">
           <Examiner viva={viva} />
-          {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => actions.acknowledgeReveal()}>Next question</button>}
+          {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => { actions.acknowledgeReveal(); requestAnimationFrame(() => document.getElementById('typed-input')?.focus()) }}>Next question</button>}
           {!done && viva.prompt.kind !== 'reveal' && <AnswerBox input={input} />}
           {done && <Finished viva={viva} onReport={() => { setTab('report'); document.getElementById('tab-report')?.focus() }} />}
-          {app.error && <p className="error" role="alert">{app.error} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>}
+          {app.error && <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>}
           <MarkSheet viva={viva} />
         </div>
         <Drawer tab={tab} onTab={setTab} />

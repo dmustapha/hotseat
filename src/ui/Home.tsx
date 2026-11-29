@@ -8,7 +8,7 @@ import { Chip } from './Chip'
 import KeywordStrip from './KeywordStrip'
 import { useDeviceChecked } from './deviceChecked'
 import { go, useApp } from './hooks'
-import { examLine, nanoSentence, speechLabel } from './labels'
+import { examLine, friendlyError, nanoSentence, speechLabel } from './labels'
 import { useToday } from './useToday'
 
 const MIN_NOTES = 80
@@ -145,7 +145,7 @@ export default function Home() {
       <div className="grid-2"><ExamDate /><Laptop /></div>
       <PasteNotes />
       {app.error && (
-        <p className="error" role="alert">{app.error} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
+        <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
       )}
     </div>
   )

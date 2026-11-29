@@ -17,7 +17,12 @@ export interface Job {
   error: string | null
 }
 
-export const loadQueue = (): Job[] => load<Job[]>(KEYS.queue, []).map(j => (j.status === 'running' ? { ...j, status: 'queued' as const } : j))
+/** Stored data from an older build may have any shape: anything that is not a list of jobs is treated as empty. */
+const isJob = (j: unknown): j is Job => typeof j === 'object' && j !== null && typeof (j as Job).id === 'string' && typeof (j as Job).kind === 'string'
+export const loadQueue = (): Job[] => {
+  const raw = load<unknown>(KEYS.queue, [])
+  return (Array.isArray(raw) ? raw.filter(isJob) : []).map(j => (j.status === 'running' ? { ...j, status: 'queued' as const } : j))
+}
 export const saveQueue = (jobs: Job[]): void => save(KEYS.queue, jobs)
 
 export const MAX_TRIES = 3
@@ -29,7 +34,7 @@ export const resetTries = (jobs: Job[]): Job[] => jobs.map(j => (j.status === 'e
 
 /** Add a job unless an identical one is already waiting. */
 export function enqueue(jobs: Job[], kind: JobKind, pointId: string | null, now: number, sessionId = ''): Job[] {
-  if (waiting(jobs).some(j => j.kind === kind && j.pointId === pointId)) return jobs
+  if (waiting(jobs).some(j => j.kind === kind && j.pointId === pointId && j.sessionId === sessionId)) return jobs
   return [...jobs, { id: `${kind}-${pointId ?? 'all'}-${now}`, kind, pointId, sessionId, tries: 0, status: 'queued', createdAt: now, error: null }]
 }
 

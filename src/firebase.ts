@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
-import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai'
+import { getAI, GoogleAIBackend } from 'firebase/ai'
 
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -22,8 +22,5 @@ export const appCheck = initializeAppCheck(app, {
 })
 
 export const ai = getAI(app, { backend: new GoogleAIBackend() })
-
-export function hybridModel(mode: (typeof InferenceMode)[keyof typeof InferenceMode]) {
-  return getGenerativeModel(ai, { mode, inCloudParams: { model: 'gemini-3.5-flash-lite' } })
-}
-export { InferenceMode, app }
+// Every model is created in src/ai/hybrid.ts (callFeature), so the route chip always comes from inferenceSource.
+export { app }

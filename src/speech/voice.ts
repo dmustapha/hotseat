@@ -10,10 +10,15 @@ const GOOD_NAMES = /^(Ava|Zoe|Evan|Allison|Susan|Serena|Kate|Jamie|Oliver|Stepha
 export function rankVoice(v: { name: string; lang: string; localService: boolean }): number {
   if (!v.localService || NOVELTY.test(v.name)) return -1
   const lang = v.lang.replace('_', '-')
-  const langScore = Math.max(0, PREFERRED.length - PREFERRED.findIndex(p => lang.startsWith(p)))
+  const at = PREFERRED.findIndex(p => lang.startsWith(p))
+  // An English locale outside the preferred list (en-AU) scores 0 here, so it never outranks en-GB.
+  const langScore = at < 0 ? 0 : PREFERRED.length - at
   if (!PREFERRED.some(p => lang.startsWith(p)) && !lang.startsWith('en')) return 0
   return (HIGH_QUALITY.test(v.name) ? 100 : 0) + (GOOD_NAMES.test(v.name) ? 50 : 0) + (lang.startsWith('en') ? 10 : 0) + langScore
 }
+
+// Chrome fills the voice list asynchronously; asking once at load means it is ready by the first question.
+if (typeof self !== 'undefined' && 'speechSynthesis' in self) self.speechSynthesis.getVoices()
 
 export function pickVoice(): SpeechSynthesisVoice | null {
   if (!('speechSynthesis' in self)) return null

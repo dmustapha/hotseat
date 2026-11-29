@@ -95,7 +95,8 @@ button.big { min-height: 3.25rem; padding-inline: var(--space-5); font-size: var
 .drawer { position: static; }
 @media (min-width: 1024px) {
   .viva-grid { grid-template-columns: minmax(0, 1fr) 21rem; }
-  .drawer { position: sticky; top: 9rem; max-height: calc(100vh - 10rem); overflow: auto; }
+  /* Sticks just under the measured routing bar (its height varies with wrapping), never under it. */
+  .drawer { position: sticky; top: var(--scroll-clear); max-height: calc(100vh - var(--scroll-clear) - var(--space-3)); overflow: auto; }
 }
 
 /* mark sheet */

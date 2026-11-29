@@ -31,7 +31,9 @@ export function useAnswerInput(promptText: string, spoken: boolean, lang: string
   useEffect(() => {
     if (!spoken || !promptText) return
     micRef.current?.stop()
-    speak(promptText, { onStart: () => micRef.current?.stop(), onEnd: () => setMic(null) })
+    // Echo guard: the mic stops when the examiner starts talking. The end of the question never touches the mic,
+    // so a recognizer the student started afterwards keeps its handle (Stop still works, no second recognizer).
+    speak(promptText, { onStart: () => { micRef.current?.stop(); setMic(null) } })
   }, [promptText, spoken])
 
   useEffect(() => () => {
@@ -46,6 +48,7 @@ export function useAnswerInput(promptText: string, spoken: boolean, lang: string
 
   const toggleMic = (): void => {
     if (mic) return stopMic()
+    stopSpeaking() // the mic must not hear the examiner's own voice
     const l = listen({
       lang,
       hints,
@@ -62,9 +65,11 @@ export function useAnswerInput(promptText: string, spoken: boolean, lang: string
 
   const submit = async (): Promise<void> => {
     stopMic()
-    await actions.submitAnswer(text, recognised || text)
+    const sent = text
+    await actions.submitAnswer(sent, recognised || sent)
     if (store.get().error === null) {
-      setText('')
+      // Keep anything the student typed while the answer was being marked.
+      setText(t => (t === sent ? '' : t))
       setRecognised('')
     }
   }

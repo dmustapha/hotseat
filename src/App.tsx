@@ -90,6 +90,8 @@ export default function App() {
   }, [route])
   useEffect(() => {
     document.title = `${TITLES[route] ?? 'Not found'} | Hot Seat`
+    // An error belongs to the screen that raised it; it must not follow the student to the next route.
+    if (store.get().error !== null) actions.clearError()
     if (first.current) first.current = false
     else focusMain(main.current, true)
   }, [route])

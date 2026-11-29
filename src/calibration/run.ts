@@ -36,6 +36,8 @@ export interface CalibrationRun {
   rows: CheckResult[]
   summary: CalibrationSummary
   ranOn: 'on_device' | 'in_cloud'
+  /** Model calls that failed (rate limit, timeout, bad JSON). A run with any failure is not a measurement. */
+  errors?: number
 }
 
 /** Run all 66 checks once. */
@@ -43,10 +45,12 @@ export async function runCalibration(rubric: Rubric, onProgress: (done: number, 
   const ready = (await deviceAvailability()) === 'available'
   const mode: Mode = ready ? 'only_on_device' : 'only_in_cloud'
   const rows: CheckResult[] = []
+  let errors = 0
   const total = ANSWERS.length * rubric.points.length
   for (const a of ANSWERS) {
     for (const point of rubric.points) {
       const g = await markOnePoint(point, a.text, mode)
+      if (g.verdict === null) errors += 1
       const verdict = g.verdict ?? NO_VOTE
       const codeYes = anchorsMatch(point, a.text) && directionConflict(point, a.text) === null
       rows.push({
@@ -61,7 +65,7 @@ export async function runCalibration(rubric: Rubric, onProgress: (done: number, 
       onProgress(rows.length, total)
     }
   }
-  return { rows, summary: summariseChecks(rows), ranOn: ready ? 'on_device' : 'in_cloud' }
+  return { rows, summary: summariseChecks(rows), ranOn: ready ? 'on_device' : 'in_cloud', errors }
 }
 
 export function buildExport(runs: CalibrationRun[], chrome: string): SavedRun {
@@ -95,6 +99,8 @@ export interface SpikeResult {
   fakesCredited: number
   trueMissed: number
   upheldShare: number
+  /** Adjudicator calls that failed: a failed call is not a denial, so a spike with failures is not a measurement. */
+  errors: number
 }
 
 /** Tripwire T2: the cloud adjudicator over all 66 (answer, point) pairs. credited means upheld AND verified in code. */
@@ -122,5 +128,6 @@ export async function runAdjudicatorSpike(rubric: Rubric, onProgress: (done: num
     fakesCredited: rows.filter(r => r.credited && !r.truth).length,
     trueMissed: rows.filter(r => !r.credited && r.truth).length,
     upheldShare: rows.length === 0 ? 0 : Math.round((upheld / rows.length) * 1000) / 10,
+    errors: rows.filter(r => r.verdict === null).length,
   }
 }

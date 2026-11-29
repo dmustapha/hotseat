@@ -41,6 +41,8 @@ interface BatchRow {
   polarity?: unknown
 }
 
+const POLARITIES: Polarity[] = ['affirms', 'negates', 'absent']
+
 const noVote = (points: RubricPoint[]): Graded[] => points.map(p => ({ pointId: p.id, verdict: null, source: null }))
 
 async function markBatch(points: RubricPoint[], answer: string, question: string | null): Promise<Graded[]> {
@@ -53,7 +55,9 @@ async function markBatch(points: RubricPoint[], answer: string, question: string
     return points.map(p => {
       const row = rows.find(x => x.pointId === p.id)
       if (!row || typeof row.credited !== 'boolean' || typeof row.quote !== 'string') return { pointId: p.id, verdict: null, source: null }
-      const verdict: Verdict = { credited: row.credited, quote: row.quote, polarity: (row.polarity as Polarity) ?? 'absent' }
+      // Same shape rule as the single path: an unknown polarity is never read as affirming.
+      const polarity: Polarity = POLARITIES.includes(row.polarity as Polarity) ? (row.polarity as Polarity) : 'absent'
+      const verdict: Verdict = { credited: row.credited, quote: row.quote, polarity }
       return { pointId: p.id, verdict, source }
     })
   } catch {

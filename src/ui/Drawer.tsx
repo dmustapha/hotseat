@@ -1,6 +1,7 @@
 // File: src/ui/Drawer.tsx
 import type { KeyboardEvent } from 'react'
 import { dueQueue } from '../domain/ledger'
+import { isDone } from '../domain/viva'
 import { summariseRoutes } from '../domain/routing'
 import type { LedgerEntry } from '../domain/types'
 import { waiting } from '../store/queue'
@@ -86,7 +87,7 @@ function Report() {
           <p className="help">Bluffs {r.stats.bluffs}, hedges {r.stats.hedges}, unprompted {r.stats.unprompted}, probed {r.stats.probed}, prompted {r.stats.prompted}.</p>
         </>
       ) : (
-        <p className="help">The report appears when the viva ends. It cites a line of your own notes beside every weakness.</p>
+        <p className="help">{app.viva && isDone(app.viva) ? 'No report was kept for this session (the page was reloaded). Run the viva again to get one.' : 'The report appears when the viva ends. It cites a line of your own notes beside every weakness.'}</p>
       )}
       <Queue due={due} scheduled={scheduled} today={today} />
     </div>
@@ -100,6 +101,8 @@ function ReportOrigin({ origin }: { origin: 'cloud' | 'on_device' | 'templated' 
 }
 
 export default function Drawer({ tab, onTab }: { tab: DrawerTab; onTab: (t: DrawerTab) => void }) {
+  const app = useApp()
+  const ready = app.report ? (app.report.origin === 'cloud' ? ' (ready, cloud)' : ' (ready)') : ''
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return
     e.preventDefault()
@@ -111,7 +114,7 @@ export default function Drawer({ tab, onTab }: { tab: DrawerTab; onTab: (t: Draw
     <aside className="drawer card lifted" aria-label="Data Window and Examiner's Report">
       <div role="tablist" aria-label="Drawer" className="tabs" onKeyDown={onKey}>
         {TABS.map(t => (
-          <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => onTab(t.id)}>{t.label}</button>
+          <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => onTab(t.id)}>{t.label}{t.id === 'report' ? ready : ''}</button>
         ))}
       </div>
       {tab === 'window' ? <DataWindow /> : <Report />}

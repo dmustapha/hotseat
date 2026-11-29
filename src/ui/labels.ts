@@ -33,7 +33,7 @@ export function nanoLabel(a: NanoView): string {
 export function nanoSentence(a: NanoView): string {
   const sentences: Record<NanoView, string> = {
     checking: 'Checking this browser for Gemini Nano.',
-    available: 'Gemini Nano is ready on this laptop, so marking can run without internet.',
+    available: 'Gemini Nano is ready on this laptop, so marking keeps working without internet while this page stays open.',
     downloadable: 'Gemini Nano can be downloaded once. Do it on campus Wi-Fi; after that the viva keeps working if the connection drops while the page is open.',
     downloading: 'Gemini Nano is downloading. Keep this page open.',
     unavailable: 'Gemini Nano is not available in this browser.',
@@ -51,7 +51,28 @@ export function speechLabel(s: SpeechStatus): string {
   return labels[s]
 }
 
-export const kbLabel = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`
+export const kbLabel = (bytes: number): string => (bytes === 0 ? '0 KB' : `${(bytes / 1024).toFixed(1)} KB`)
+
+/** The microphone line when local recognition is not ready, one plain sentence per state. */
+export function micOffNote(s: SpeechStatus): string {
+  const notes: Record<SpeechStatus, string> = {
+    ready: '',
+    downloadable: 'Microphone off: the speech pack for this laptop is not installed yet (Diagnostics can install it). Type your answer.',
+    downloading: 'Microphone off: the speech pack is still downloading. Type your answer for now.',
+    unavailable: 'Microphone off: this browser cannot recognise speech on the laptop, so typing is the way.',
+  }
+  return notes[s]
+}
+
+/** Plain words for the errors a student can actually hit; the raw message stays in the console. */
+export function friendlyError(message: string): string {
+  if (/nothing was sent/i.test(message)) return message
+  if (/did not answer within/i.test(message)) return 'The model took too long to answer, so nothing was marked. Try again.'
+  if (/429|quota|resource.?exhausted|rate/i.test(message)) return 'The free cloud quota is busy right now. Wait a minute and try again.'
+  if (/app.?check|recaptcha|403|permission/i.test(message)) return 'The cloud refused this browser\'s security check. Reload the page and try again.'
+  if (/fetch|network|offline|failed to fetch|unavailable/i.test(message)) return 'The cloud could not be reached. Check the connection and try again.'
+  return message
+}
 
 export function appealLabel(state: AppealState): string {
   const labels: Record<AppealState, string> = {
@@ -79,9 +100,22 @@ export function examLine(days: number | null): string {
 /** The one-line condition shown under a Routing Board row, or null when the row needs no remark. */
 export function rowNote(feature: Feature, o: { online: boolean; privacy: boolean; nano: NanoView }): string | null {
   if (feature === 'marking' && o.privacy && o.nano !== 'available') return 'Locked: Never send my answers is on and Nano is not ready'
+  // Offline marking needs the model ready on THIS laptop: never claim it for a machine still downloading or without Nano.
+  if (feature === 'marking' && !o.online && o.nano !== 'available') return 'Needs Gemini Nano on this laptop or a connection'
   if (feature === 'marking' && o.nano === 'unavailable') return 'Cloud marking on this device'
   if (o.privacy && (feature === 'appeal' || feature === 'report')) return 'Locked by the privacy switch'
   if (o.online) return null
   const offline: Record<Feature, string> = { forge: 'Locked while offline', marking: 'Keeps working offline', appeal: 'Queued while offline', report: 'Templated while offline' }
   return offline[feature]
+}
+
+/** "Mozilla/5.0 ... Chrome/158.0.0.0 ..." becomes "Chrome 158"; anything else stays as the browser said it. */
+export function browserLabel(ua: string): string {
+  const m = /Chrome\/(\d+)/.exec(ua)
+  return m ? `Chrome ${m[1]}` : ua
+}
+
+export function dateLabel(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }

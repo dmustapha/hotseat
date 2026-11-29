@@ -107,7 +107,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
   button.quiet:not(:disabled):hover { background: var(--amber-soft); box-shadow: none; }
 }
 button:not(:disabled):active { transform: translateY(0); }
-:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* A transparent outline stays visible in Windows forced-colors mode, where box-shadow is dropped. */
+:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
 button:focus-visible { box-shadow: var(--focus-ring); }
 
 input, textarea {
