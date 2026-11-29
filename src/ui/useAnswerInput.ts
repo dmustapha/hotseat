@@ -18,7 +18,7 @@ export interface AnswerInput {
   submit(): Promise<void>
 }
 
-export function useAnswerInput(promptText: string, spoken: boolean, lang: string): AnswerInput {
+export function useAnswerInput(promptText: string, spoken: boolean, lang: string, hints: string[] = []): AnswerInput {
   const [text, setText] = useState('')
   const [recognised, setRecognised] = useState('')
   const [mic, setMic] = useState<Listening | null>(null)
@@ -48,6 +48,7 @@ export function useAnswerInput(promptText: string, spoken: boolean, lang: string
     if (mic) return stopMic()
     const l = listen({
       lang,
+      hints,
       onText: t => {
         setRecognised(t)
         setText(t)

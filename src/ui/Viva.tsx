@@ -14,6 +14,7 @@ import Icon from './Icon'
 import MarkSheet from './MarkSheet'
 import { useApp } from './hooks'
 import { speechLabel } from './labels'
+import { speechHints } from '../domain/speechhints'
 import { useAnswerInput } from './useAnswerInput'
 import type { AnswerInput } from './useAnswerInput'
 
@@ -112,7 +113,7 @@ export default function Viva() {
   const app = useApp()
   const viva = app.viva
   const [tab, setTab] = useState<DrawerTab>('window')
-  const input = useAnswerInput(viva?.prompt.text ?? '', app.settings.spoken, app.settings.lang)
+  const input = useAnswerInput(viva?.prompt.text ?? '', app.settings.spoken, app.settings.lang, speechHints(app.rubric))
   if (!viva) {
     return <EmptyState title="No viva running" action={<a className="btn-link" href="#/rubric">Open the rubric</a>}>Pick a topic first. The sample topic works with no account and no cloud call.</EmptyState>
   }

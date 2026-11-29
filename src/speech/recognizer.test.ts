@@ -1,7 +1,7 @@
 // Pure-logic tests with a FAKE SpeechRecognition injected through the `self` global.
 // These prove the guard logic only. They are NOT a live mic check: that is DAMI-ASSIST (#/smoke).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installLocalPack, listen, localSpeechStatus, speechDebug } from './recognizer'
+import { HINT_BOOST, installLocalPack, listen, localSpeechStatus, speechDebug } from './recognizer'
 
 interface FakeOpts {
   available?: (o: unknown) => Promise<string>
@@ -92,6 +92,41 @@ describe('install local pack', () => {
     install(fakeCtor({ available: vi.fn().mockResolvedValue('unavailable'), install: inst }).Rec)
     expect(await installLocalPack('en-NG')).toBe(false)
     expect(inst).not.toHaveBeenCalled()
+  })
+})
+
+describe('listen with phrase hints', () => {
+  class Phrase {
+    text: string
+    boost: number
+    constructor(text: string, boost: number) {
+      this.text = text
+      this.boost = boost
+    }
+  }
+  const opts = (hints?: string[]) => ({ lang: 'en-NG', hints, onText: vi.fn(), onEnd: vi.fn(), onError: vi.fn() })
+
+  it('passes each hint to the recognizer with the gentle boost', () => {
+    const { Rec, instances } = fakeCtor()
+    const pushed: unknown[] = []
+    ;(Rec.prototype as unknown as { phrases: unknown }).phrases = { push: (...x: unknown[]) => pushed.push(...x) }
+    vi.stubGlobal('self', { SpeechRecognition: Rec, SpeechRecognitionPhrase: Phrase })
+    expect(listen(opts(['pantoprazole', 'warfarin']))).not.toBeNull()
+    expect(instances).toHaveLength(1)
+    expect(pushed).toEqual([new Phrase('pantoprazole', HINT_BOOST), new Phrase('warfarin', HINT_BOOST)])
+    expect(HINT_BOOST).toBe(2)
+  })
+  it('still listens locally when the browser has no phrase support', () => {
+    const { Rec } = fakeCtor()
+    vi.stubGlobal('self', { SpeechRecognition: Rec })
+    expect(listen(opts(['pantoprazole']))).not.toBeNull()
+    expect(speechDebug.processLocally).toBe(true)
+  })
+  it('survives a browser that rejects the hints', () => {
+    const { Rec } = fakeCtor()
+    ;(Rec.prototype as unknown as { phrases: unknown }).phrases = { push: () => { throw new Error('nope') } }
+    vi.stubGlobal('self', { SpeechRecognition: Rec, SpeechRecognitionPhrase: Phrase })
+    expect(listen(opts(['pantoprazole']))).not.toBeNull()
   })
 })
 
