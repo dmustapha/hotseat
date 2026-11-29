@@ -1,0 +1,4 @@
+{
+  "note": "Stub kept for the pipeline layout. The live ledger is CLAIMS.md; machine output is evidence/claims.json written by scripts/verify-claims.mjs.",
+  "claims": []
+}
