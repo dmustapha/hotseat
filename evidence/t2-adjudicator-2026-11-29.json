@@ -1,0 +1,15 @@
+{
+  "tripwire": "T2 cloud adjudicator on the 66 (answer, point) pairs",
+  "date": "2026-11-29",
+  "where": "https://hotseat-viva.web.app/#/calibration, button 'Run the adjudicator spike', desktop Chrome 158 on the demo Mac, driven by the lead",
+  "model": "gemini-3.5-flash-lite (only_in_cloud, structured JSON, quote verified in code)",
+  "result": { "pairs": 66, "fakesCredited": 0, "trueMissed": 11, "upheldSharePercent": 24.2 },
+  "pass_rule": "fakesCredited 0 and upheldShare consistent with disputes under about 40 percent",
+  "verdict": "PASS on the pass rule",
+  "honest_notes": [
+    "One run, non-deterministic, one hand-authored rubric (6 points, 11 answers): not an accuracy claim.",
+    "trueMissed 11 means the cloud judge is strict: of the true point/answer pairs it upheld the rest; a strict judge can deny a fair appeal.",
+    "The per-pair rows were not exported (the export button downloads a file; not captured). The summary line is what was read from the page.",
+    "gemini-3.8-flash was tried first as the appeals model (critique E-1) and hung over 25 s through AI Logic, so it was reverted. See DECISIONS ADR-E1 outcome."
+  ]
+}
