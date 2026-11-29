@@ -28,7 +28,7 @@ function StatusCluster() {
   )
 }
 
-function Board() {
+function Board({ route }: { route: string }) {
   const app = useApp()
   const checked = useDeviceChecked()
   const sum = summariseRoutes(app.routes)
@@ -51,7 +51,8 @@ function Board() {
           )
         })}
       </ul>
-      <p className="why" role="status">{whyCloud(progress)}</p>
+      {/* The answer to "why the cloud" belongs to the viva that raised it, not to every page the student visits afterwards. */}
+      {route === 'viva' && <p className="why" role="status">{whyCloud(progress)}</p>}
     </section>
   )
 }
@@ -64,7 +65,7 @@ export default function RoutingBar({ route }: { route: string }) {
         <Nav route={route} />
       </div>
       <StatusCluster />
-      <Board />
+      <Board route={route} />
     </header>
   )
 }

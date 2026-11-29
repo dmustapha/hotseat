@@ -4,17 +4,19 @@ import { summariseRoutes } from './domain/routing'
 import { speechDebug } from './speech/recognizer'
 import { actions, store } from './store/session-store'
 import CalibrationPage from './ui/CalibrationPage'
+import Closing from './ui/Closing'
 import EmptyState from './ui/EmptyState'
 import Home from './ui/Home'
 import RoutingBar from './ui/RoutingBar'
 import RubricCard from './ui/RubricCard'
 import SmokePage from './ui/SmokePage'
+import ThemeToggle from './ui/ThemeToggle'
 import Viva from './ui/Viva'
 import { markDeviceChecked } from './ui/deviceChecked'
 import { useRoute } from './ui/hooks'
 import './App.css'
 
-const TITLES: Record<string, string> = { home: 'Home', rubric: 'Rubric', viva: 'Viva', calibration: 'Calibration', smoke: 'Diagnostics' }
+const TITLES: Record<string, string> = { home: 'Home', rubric: 'Rubric', viva: 'Viva', calibration: 'Calibration', close: 'Closing', smoke: 'Diagnostics' }
 
 function exposeDebugHook(): void {
   const hook = {
@@ -34,6 +36,7 @@ function Screen({ route }: { route: string }) {
   if (route === 'rubric') return <RubricCard />
   if (route === 'viva') return <Viva />
   if (route === 'calibration') return <CalibrationPage />
+  if (route === 'close') return <Closing />
   if (route === 'smoke') return <SmokePage />
   return <EmptyState title="That page does not exist" action={<a className="btn-link" href="#/">Go home</a>}>Check the address, or start from Home.</EmptyState>
 }
@@ -51,7 +54,7 @@ function Footer() {
           <li>English only. No accounts, no patient data, nothing is stored outside this browser except what you send to the cloud.</li>
         </ul>
       </details>
-      <p><a href="#/calibration">Judge it yourself</a> <a href="#/smoke">Diagnostics</a></p>
+      <p className="foot-links"><a href="#/calibration">Judge it yourself</a> <a href="#/smoke">Diagnostics</a> <ThemeToggle /></p>
     </footer>
   )
 }
@@ -82,6 +85,8 @@ export default function App() {
   const route = useRoute()
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
+  // The closing card is a presentation state: no routing bar, no footer, nothing competing with the line.
+  const presenting = route === 'close'
   useEffect(() => {
     void actions.refreshDevice().finally(markDeviceChecked)
   }, [])
@@ -95,16 +100,16 @@ export default function App() {
     if (first.current) first.current = false
     else focusMain(main.current, true)
   }, [route])
-  useEffect(trackBarHeight, [])
+  useEffect(trackBarHeight, [presenting])
 
   return (
     <div className="shell">
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); focusMain(main.current, false) }}>Skip to the main content</a>
-      <RoutingBar route={route} />
+      {!presenting && <RoutingBar route={route} />}
       <main id="main" ref={main} tabIndex={-1}>
         <Screen route={route} />
       </main>
-      <Footer />
+      {!presenting && <Footer />}
     </div>
   )
 }

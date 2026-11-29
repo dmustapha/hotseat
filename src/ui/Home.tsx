@@ -38,6 +38,8 @@ function Hero() {
       <div className="cta">
         <button className="primary big" disabled={busy} onClick={useSample}>Try a sample topic</button>
         <Chip tone="draft">DRAFT topic</Chip>
+      </div>
+      <div className="cta cta-quiet">
         <button className="quiet" disabled={busy} onClick={judgeQuickStart}>Judge quick-start: straight to the first question</button>
       </div>
     </div>
@@ -147,6 +149,7 @@ export default function Home() {
       {app.error && (
         <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
       )}
+      <p className="present"><a className="btn-link" href="#/close">Show the closing card</a></p>
     </div>
   )
 }
