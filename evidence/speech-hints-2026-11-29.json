@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-29",
+  "where": "hosted page, Chrome 158 on the demo Mac, local recognizer (processLocally true, en-NG pack), audio = macOS 'say' voice Daniel played through the speakers into the mic, driven by the lead",
+  "install": "quality 'dictation' reports unavailable on this Mac; default level reports downloadable and installs: the recognizer now falls back from dictation to the default level",
+  "sentences": [
+    "Give intravenous pantoprazole and arrange endoscopy within twenty four hours.",
+    "Stop warfarin and aspirin, and reverse anticoagulants with vitamin K.",
+    "Secure two large bore cannulae and send bloods for group and crossmatch."
+  ],
+  "no_hints": ["And arranging dos to be within 24 hours", "Stop watering and aspirin and reverse anticoagulants with vitamin K", "(third sentence lost)"],
+  "boost_10": ["Free pantoprazole vitamin K NSAIDs cannulae vitamin K NSAIDs given proton", "Stop warfarin' warfarin vitamin Kent anticoagulants with vitamin K", "It's a good haemoglobinch ball cannulaeley and send Glasgow-Blatch", "Mm haem"],
+  "boost_2": ["Give intravenous pantoprazole and arrange endoscopy within 24 hours", "Stop warfarin and aspirin and reverse anticoagulants with vitamin K", "Secure two large ball cannulae and send Bloods for group and crossmatch"],
+  "decision": "HINT_BOOST = 2 (hints built from the rubric's anchor terms, max 40). Boost 10 invented words that nobody said, which could earn a mark; no hints lost the rare drug names.",
+  "in_app_run": {"heard": "I would secure two large bore cannulae send Bloodsville group and cross-match give intravenous pantoprazole and arrange endoscopy within 24 hours I would also stop watering and aspirin", "marks": "3.00 of 8: cannulae, bloods, endoscopy credited with the student's quoted words; stop/reverse point refused (NO QUOTE, NO MARK)"},
+  "honest_notes": ["one synthetic British voice through speakers, 3 sentences, one run: not an accuracy claim", "real accents (Nigerian English) are NOT measured", "an unrelated interim phrase appeared before the voice started (ambient noise): transcripts must stay editable before marking"]
+}
