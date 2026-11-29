@@ -1,6 +1,6 @@
 // Pure-logic tests with a FAKE speechSynthesis. Not a live voice check (DAMI-ASSIST on #/smoke).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pickVoice, speak, stopSpeaking } from './voice'
+import { pickVoice, rankVoice, speak, stopSpeaking } from './voice'
 
 const voice = (lang: string, localService = true, name = lang) => ({ lang, localService, name }) as SpeechSynthesisVoice
 
@@ -25,6 +25,23 @@ function fakeSynth(voices: SpeechSynthesisVoice[]) {
 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+describe('voice ranking', () => {
+  it('prefers Premium and Enhanced voices over the basic ones', () => {
+    fakeSynth([voice('en-GB', true, 'Daniel'), voice('en-US', true, 'Ava (Premium)'), voice('en-GB', true, 'Serena (Enhanced)')])
+    expect(pickVoice()?.name).toMatch(/Premium|Enhanced/)
+  })
+  it('never picks a novelty voice when a normal one exists', () => {
+    fakeSynth([voice('en-GB', true, 'Eddy (English (United Kingdom))'), voice('en-GB', true, 'Grandpa (English (United Kingdom))'), voice('en-US', true, 'Samantha')])
+    expect(pickVoice()?.name).toBe('Samantha')
+    expect(rankVoice({ name: 'Zarvox', lang: 'en-US', localService: true })).toBe(-1)
+  })
+  it('rejects online voices and falls back to a non-novelty voice when no English one exists', () => {
+    expect(rankVoice({ name: 'Google UK English Male', lang: 'en-GB', localService: false })).toBe(-1)
+    fakeSynth([voice('de-DE', true, 'Anna'), voice('en-GB', false, 'Google UK English Female')])
+    expect(pickVoice()?.name).toBe('Anna')
+  })
+})
 
 describe('voice', () => {
   it('prefers en-GB over en-NG over en-US among local voices, ignoring remote ones', () => {
