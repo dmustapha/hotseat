@@ -1,0 +1,20 @@
+{
+  "name": "Hot Seat",
+  "tagline": "The examiner you cannot bluff or flatter.",
+  "oneLine": "An oral examiner that marks you only when two checkers on your laptop agree, on-device first and cloud when it must.",
+  "url": "https://hotseat-viva.web.app/",
+  "mark": { "symbol": "lamp dot", "files": ["public/favicon.svg", "public/logo.svg", "public/apple-touch-icon.png", "public/og-image.png"] },
+  "colors": {
+    "dark": { "bg": "#12100d", "surface-1": "#1b1612", "surface-2": "#251e18", "surface-3": "#30271f", "ink": "#f4ebde", "ink-2": "#b9ab98", "amber": "#e8a93a", "amber-ink": "#1b1206", "green": "#79c97d", "red": "#f59a92", "cloud": "#82b6ff" },
+    "paper": { "bg": "#f5efe3", "surface-1": "#fbf8f1", "surface-2": "#fffdf8", "surface-3": "#e9dfcc", "ink": "#241d14", "ink-2": "#5a4d3d", "amber": "#7a4a00", "amber-fill": "#e8a93a", "green": "#19601f", "red": "#9e2018", "cloud": "#174f98" }
+  },
+  "routeChips": { "on_device": "green", "in_cloud": "blue", "locked": "grey", "disputed": "amber" },
+  "fonts": {
+    "display": "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
+    "body": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "mono": "ui-monospace, 'SF Mono', Consolas, monospace",
+    "note": "System stacks only, no web fonts are downloaded."
+  },
+  "radius": { "sm": "6px", "md": "10px", "lg": "18px", "full": "999px" },
+  "source": "src/index.css and src/App.css"
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="a" cx="14%" cy="0%" r="70%"><stop offset="0" stop-color="#e8a93a" stop-opacity=".22"/><stop offset="1" stop-color="#e8a93a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8a93a" stop-opacity=".6"/><stop offset="1" stop-color="#e8a93a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#12100d"/>
+  <rect width="1200" height="630" fill="url(#a)"/>
+  <circle cx="150" cy="215" r="70" fill="url(#g)"/>
+  <circle cx="150" cy="215" r="26" fill="#e8a93a"/>
+  <text x="205" y="244" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="96" font-weight="700" fill="#f4ebde" letter-spacing="-2">Hot Seat</text>
+  <text x="100" y="365" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="52" fill="#f4ebde">The examiner you cannot bluff or flatter.</text>
+  <rect x="100" y="410" width="120" height="4" rx="2" fill="#e8a93a"/>
+  <text x="100" y="480" font-family="-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" fill="#b9ab98">Firebase AI Logic hybrid inference: on-device Gemini Nano plus cloud</text>
+</svg>
