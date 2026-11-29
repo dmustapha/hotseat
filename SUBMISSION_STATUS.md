@@ -1,18 +1,21 @@
 # Submission status
-_Last updated: forge, 2026-11-29 (nothing below is built except the T1 hybrid smoke page)_
+_Last updated: 2026-11-29, after build, debug, wire and the first verify pass_
 
 ## Status
-- [x] Firebase AI Logic hybrid smoke test (three modes, source and latency per call) on Dami's Chrome, T1, 2026-11-29: ONLY_ON_DEVICE on_device 1.9 s, PREFER_ON_DEVICE on_device 10.3 s cold, ONLY_IN_CLOUD in_cloud 2.0 s (local run, not the hosted URL)
-- [ ] Domain core with tests (receipts, two-voter marking, ladder, appeals)
-- [ ] Rubric Forge, marker and adjudicator through Firebase AI Logic
-- [ ] Routing Board, Mark Sheet, Data Window
-- [ ] Hosted at https://hotseat-viva.web.app with App Check (currently 404, nothing deployed)
-- [ ] Spoken loop, ledger, report, Calibration page with a saved run
+- [x] Hosted at https://hotseat-viva.web.app on Firebase Hosting with App Check (reCAPTCHA Enterprise); hosted smoke passes: cloud call in_cloud, on-device call on_device
+- [x] Domain core with tests (receipts, two-checker marking, direction check, ladder, appeals); 383 tests pass
+- [x] Rubric Forge, per-point marker and cloud adjudicator through Firebase AI Logic hybrid inference (inferenceSource shown on every result)
+- [x] Routing Board, Mark Sheet, Data Window (offline queue drains by itself when data returns), Examiner's Report, Tomorrow's queue
+- [x] Spoken loop: on-device speech recognition (en-NG pack) and a local examiner voice, typed twin always available
+- [x] Calibration page with a saved 20-run measurement from the builder's laptop, recompute-verified by scripts/verify-claims.mjs
+- [ ] Real Wi-Fi-off run on camera (offline behaviour so far proven with an in-page simulated offline)
+- [ ] Design polish pass and palette
 - [ ] Demo video, Devpost text, public repo with README
 
 ## Known limitations / blockers
-- The hosted URL does not exist yet. Reason: nothing deployed; needs the second Hosting site and the reCAPTCHA domains (tripwire T1b).
-- STAGE-0 receipt for the 8 Open Decisions is not yet typed by Dami. Reason: user-only gate; decisions are recorded as provisional.
-- Seed topic is a draft. Reason: not signed by a clinician.
-- Pilot with real students has not happened. Reason: depends on Dami's WhatsApp message; no number will be claimed until it is real.
-- Identity domain and project X handle are undecided. Reason: only Dami can rule; social weight is 0.00.
+- The offline scene has been proven with a simulated offline inside the page, not yet with the Mac's Wi-Fi switched off. Reason: switching Wi-Fi off cuts the tooling used to drive the tests; it is done on camera.
+- Speech accuracy is measured only with a synthetic voice through speakers on one laptop (3 sentences, one run). Reason: no Nigerian-accent recordings yet. No accuracy figure is claimed.
+- The seed topic (Upper GI bleed) is a draft. Reason: not signed by a clinician.
+- No pilot with real students has run, so no usage claim is made. Reason: depends on a message to students that is not yet sent.
+- Appeals run on the same cloud model as the other cloud calls (gemini-3.5-flash-lite). Reason: gemini-3.8-flash was tried and hung for more than 25 seconds through Firebase AI Logic, so it was reverted.
+- Identity domain and project X handle are undecided. Reason: only the owner can rule; social weight is 0.00.

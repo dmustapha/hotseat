@@ -18,6 +18,8 @@
 - A validated accuracy figure. Reason: the only measurement is one hand-authored rubric, 66 checks, one run, non-deterministic.
 
 ## Known weaknesses stated up front
-- Strict local marking denies about 1 in 5 correct points until appealed (6 of 27 measured on one rubric).
-- Cloud adjudicator accuracy, cloud-forged anchor quality and accented-speech accuracy are unmeasured until tripwires T2 and the mic test report.
+- Strict local marking misses some correct points until they are appealed; the saved 20-run calibration on the Calibration page shows how many (2 to 4 of 27 true points missed by the two checkers together on one rubric).
+- The checkers disagree on a small share of checks (3 to 7 of 66 in the saved runs); only those go to the cloud. This is one hand-authored rubric on one laptop, non-deterministic, and not an accuracy claim.
+- Cloud-written keyword anchors can be loose. A direction check stops an answer that says "give" from earning a "stop" point, but other loose anchors are possible; every mark still needs a quote from the student's own words.
+- Speech recognition mishears rare drug names without help. The app hands the recognizer the rubric's own terms as gentle hints, and the transcript stays editable before marking. Accuracy with real accents is unmeasured.
 - On the Nano-less path marking is a cloud batch call, which is more generous than per-point Nano.
