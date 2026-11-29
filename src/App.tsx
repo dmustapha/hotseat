@@ -10,6 +10,7 @@ import RoutingBar from './ui/RoutingBar'
 import RubricCard from './ui/RubricCard'
 import SmokePage from './ui/SmokePage'
 import Viva from './ui/Viva'
+import { markDeviceChecked } from './ui/deviceChecked'
 import { useRoute } from './ui/hooks'
 import './App.css'
 
@@ -60,7 +61,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
   useEffect(() => {
-    void actions.refreshDevice()
+    void actions.refreshDevice().finally(markDeviceChecked)
   }, [])
   useEffect(() => {
     if (import.meta.env.DEV || route === 'smoke') exposeDebugHook()

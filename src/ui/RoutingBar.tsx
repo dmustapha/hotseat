@@ -3,6 +3,7 @@ import { POLICY, effectiveMode, summariseRoutes, whyCloud } from '../domain/rout
 import { actions } from '../store/session-store'
 import { Chip, SourceChip } from './Chip'
 import Nav from './Nav'
+import { useDeviceChecked } from './deviceChecked'
 import { useApp } from './hooks'
 import { kbLabel, modeLabel, nanoLabel, rowNote } from './labels'
 import { useAppCheck } from './useAppCheck'
@@ -11,11 +12,12 @@ function StatusCluster() {
   const app = useApp()
   const appCheck = useAppCheck()
   const sum = summariseRoutes(app.routes)
-  const nano = app.device.availability
+  const checked = useDeviceChecked()
+  const nano = checked ? app.device.availability : 'checking'
   return (
     <div className="status" role="group" aria-label="Connection, device and privacy">
       <Chip tone={app.online ? 'ok' : 'off'}>{app.online ? 'Online' : 'Offline'}</Chip>
-      <Chip tone={nano === 'available' ? 'ok' : nano === 'unavailable' ? 'idle' : 'warn'} title="Gemini Nano, the on-device model">Nano: {nanoLabel(nano)}</Chip>
+      <Chip tone={nano === 'available' ? 'ok' : nano === 'unavailable' || nano === 'checking' ? 'idle' : 'warn'} title="Gemini Nano, the on-device model">Nano: {nanoLabel(nano)}</Chip>
       <Chip tone={appCheck.tone} title={appCheck.detail}>App Check: {appCheck.text}</Chip>
       <Chip tone="idle" title="Approximate data sent to the cloud this session">Cloud used {kbLabel(sum.cloudBytes)}</Chip>
       <label className="switch">
@@ -28,6 +30,7 @@ function StatusCluster() {
 
 function Board() {
   const app = useApp()
+  const checked = useDeviceChecked()
   const sum = summariseRoutes(app.routes)
   const progress = app.viva ? app.viva.order.map(id => app.viva!.progress[id]) : []
   return (
@@ -37,7 +40,7 @@ function Board() {
         {POLICY.map(p => {
           const last = sum.last[p.feature]
           const mode = effectiveMode(p.feature, app.settings.privacy)
-          const note = rowNote(p.feature, { online: app.online, privacy: app.settings.privacy, nano: app.device.availability })
+          const note = rowNote(p.feature, { online: app.online, privacy: app.settings.privacy, nano: checked ? app.device.availability : 'checking' })
           return (
             <li key={p.feature} title={`Offline: ${p.offline}. No Nano: ${p.noNano}`}>
               <span className="feat">{p.label}</span>

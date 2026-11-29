@@ -6,6 +6,7 @@ import { SEED_NOTES } from '../seed/upper-gi-bleed'
 import { actions } from '../store/session-store'
 import { Chip } from './Chip'
 import KeywordStrip from './KeywordStrip'
+import { useDeviceChecked } from './deviceChecked'
 import { go, useApp } from './hooks'
 import { examLine, nanoSentence, speechLabel } from './labels'
 import { useToday } from './useToday'
@@ -14,6 +15,7 @@ const MIN_NOTES = 80
 
 function Hero() {
   const app = useApp()
+  const checked = useDeviceChecked()
   const busy = app.busy !== null
   const useSample = () => {
     actions.loadSeed()
@@ -29,7 +31,7 @@ function Hero() {
       <p className="eyebrow">Oral exam practice for final-year health students</p>
       <h1 className="display">The examiner you cannot bluff or flatter.</h1>
       <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two checkers on your laptop agree you really said it, and asks a bigger online model when they disagree.</p>
-      {app.device.availability === 'unavailable' && (
+      {checked && app.device.availability === 'unavailable' && (
         <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
       )}
       <p className="who">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
@@ -103,14 +105,15 @@ function PasteNotes() {
 
 function Laptop() {
   const app = useApp()
+  const checked = useDeviceChecked()
   const d = app.device
   const waking = d.progress !== null
   return (
     <section className="card" aria-labelledby="laptop-title">
       <h2 id="laptop-title">Your laptop</h2>
-      <p>{nanoSentence(d.availability)}</p>
+      <p>{nanoSentence(checked ? d.availability : 'checking')}</p>
       <p>Speech: {speechLabel(d.speech)}.</p>
-      <button disabled={app.busy === 'wake' || d.woken || d.availability === 'unavailable'} onClick={() => void actions.wake()}>
+      <button disabled={app.busy === 'wake' || d.woken || !checked || d.availability === 'unavailable'} onClick={() => void actions.wake()}>
         {waking ? `Waking the examiner ${Math.round((d.progress ?? 0) * 100)}%` : d.woken ? 'Examiner awake' : 'Wake the examiner'}
       </button>
       {waking && <div className="meter" role="progressbar" aria-label="Examiner download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((d.progress ?? 0) * 100)}><span style={{ width: `${Math.round((d.progress ?? 0) * 100)}%` }} /></div>}

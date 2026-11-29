@@ -1,14 +1,21 @@
+/// <reference types="node" />
 // DOM-free structural checks for the UI (React rendering itself is verified in a real browser, see UI-COVERAGE.md).
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const SRC = join(__dirname, '..')
-const read = (rel: string): string => readFileSync(join(SRC, rel), 'utf8')
-const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
-const uiFiles = walk(SRC).filter(f => /\.(tsx|css)$/.test(f))
+// Every source file as raw text, keyed by its path relative to src/ (vite feature, no Node types needed).
+const RAW = import.meta.glob<string>('../**/*.{ts,tsx}', { query: '?raw', eager: true, import: 'default' })
+// Stylesheets are read from disk: the test runner replaces imported CSS with an empty string.
+const CSS: Record<string, string> = Object.fromEntries(['index.css', 'App.css'].map(f => [`../${f}`, readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')]))
+const FILES: Record<string, string> = Object.fromEntries(Object.entries({ ...RAW, ...CSS }).map(([k, v]) => [k.startsWith('./') ? `ui/${k.slice(2)}` : k.replace('../', ''), v]))
+const read = (rel: string): string => FILES[rel] ?? ''
+const uiFiles = Object.keys(FILES).filter(f => /\.(tsx|css)$/.test(f))
 
 describe('ui structure', () => {
+  it('reads the stylesheets (guards the CSS checks below against passing on empty input)', () => {
+    expect(read('index.css').length).toBeGreaterThan(1000)
+    expect(read('App.css').length).toBeGreaterThan(1000)
+  })
   it('every route in the shell is reachable from the nav or the footer', () => {
     const app = read('App.tsx')
     const nav = read('ui/Nav.tsx')
@@ -32,14 +39,14 @@ describe('ui structure', () => {
     ;['SourceChip', 'Online', 'Nano:', 'App Check:', 'Never send my answers', 'useAppCheck'].forEach(t => expect(bar).toContain(t))
   })
   it('chip values come from the response: no UI file sets a source literal on a chip', () => {
-    const offenders = uiFiles.filter(f => f.endsWith('.tsx')).filter(f => /<SourceChip source=["'{]+(on_device|in_cloud)/.test(readFileSync(f, 'utf8')) && !f.endsWith('Drawer.tsx'))
+    const offenders = uiFiles.filter(f => f.endsWith('.tsx') && /<SourceChip source=["'{]+(on_device|in_cloud)/.test(read(f)) && !f.endsWith('Drawer.tsx'))
     expect(offenders).toEqual([])
   })
   it('the Nano-less line from E-6 is on Home', () => {
     expect(read('ui/Home.tsx')).toContain('On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.')
   })
   it('no em dash or en dash in any UI source or stylesheet', () => {
-    const bad = uiFiles.filter(f => new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`).test(readFileSync(f, 'utf8')))
+    const bad = uiFiles.filter(f => new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`).test(read(f)))
     expect(bad).toEqual([])
   })
   it('radius literals live only in :root, components use tokens', () => {
@@ -57,7 +64,7 @@ describe('ui structure', () => {
   })
   it('no staged verdict tokens anywhere in src', () => {
     const tokens = new RegExp([['fake', 'Verdict'], ['planted', 'Failure'], ['staged', 'Dispute']].map(p => p.join('')).join('|'))
-    const bad = walk(SRC).filter(f => tokens.test(readFileSync(f, 'utf8')))
+    const bad = Object.keys(FILES).filter(f => tokens.test(read(f)))
     expect(bad).toEqual([])
   })
 })

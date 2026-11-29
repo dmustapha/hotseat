@@ -17,8 +17,11 @@ export function modeLabel(mode: Mode | 'locked'): string {
 
 export const sourcePhrase = (source: Source): string => (source === 'on_device' ? 'on this laptop' : 'in the cloud')
 
-export function nanoLabel(a: DeviceAvailability): string {
-  const labels: Record<DeviceAvailability, string> = {
+export type NanoView = DeviceAvailability | 'checking'
+
+export function nanoLabel(a: NanoView): string {
+  const labels: Record<NanoView, string> = {
+    checking: 'checking',
     available: 'ready',
     downloadable: 'download once',
     downloading: 'downloading',
@@ -27,8 +30,9 @@ export function nanoLabel(a: DeviceAvailability): string {
   return labels[a]
 }
 
-export function nanoSentence(a: DeviceAvailability): string {
-  const sentences: Record<DeviceAvailability, string> = {
+export function nanoSentence(a: NanoView): string {
+  const sentences: Record<NanoView, string> = {
+    checking: 'Checking this browser for Gemini Nano.',
     available: 'Gemini Nano is ready on this laptop, so marking can run without internet.',
     downloadable: 'Gemini Nano can be downloaded once. Do it on campus Wi-Fi; after that the viva keeps working if the connection drops while the page is open.',
     downloading: 'Gemini Nano is downloading. Keep this page open.',
@@ -73,7 +77,7 @@ export function examLine(days: number | null): string {
 
 
 /** The one-line condition shown under a Routing Board row, or null when the row needs no remark. */
-export function rowNote(feature: Feature, o: { online: boolean; privacy: boolean; nano: DeviceAvailability }): string | null {
+export function rowNote(feature: Feature, o: { online: boolean; privacy: boolean; nano: NanoView }): string | null {
   if (feature === 'marking' && o.privacy && o.nano !== 'available') return 'Locked: Never send my answers is on and Nano is not ready'
   if (feature === 'marking' && o.nano === 'unavailable') return 'Cloud marking on this device'
   if (o.privacy && (feature === 'appeal' || feature === 'report')) return 'Locked by the privacy switch'
