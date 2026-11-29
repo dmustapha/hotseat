@@ -57,8 +57,9 @@ export function citeItems(draft: ReportDraft, state: VivaState): { items: CitedI
   const items: CitedItem[] = []
   let dropped = 0
   draft.items.forEach(item => {
-    const known = state.order.includes(item.pointId)
-    if (!known || item.text.trim().length === 0) {
+    // Model output: a null item or a non-string field is dropped, never thrown.
+    const usable = typeof item?.pointId === 'string' && typeof item?.text === 'string' && (item.kind === 'strength' || item.kind === 'weakness')
+    if (!usable || !state.order.includes(item.pointId) || item.text.trim().length === 0) {
       dropped += 1
       return
     }

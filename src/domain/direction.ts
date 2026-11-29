@@ -1,6 +1,6 @@
 // File: src/domain/direction.ts
 import { termMatcher } from './anchors'
-import { normalise } from './text'
+import { NEGATORS, expandContractions as stripContractions, normalise } from './text'
 import type { AnchorGroup, DirectionHold, RubricPoint } from './types'
 
 export type Direction = DirectionHold['wanted']
@@ -8,32 +8,50 @@ export type Direction = DirectionHold['wanted']
 /** Explainable cue words, no model. A trailing * is a prefix. Negation flips a cue ("not give" is a stop). */
 const STOP_CUES = ['stop*', 'withhold*', 'withheld', 'hold*', 'held', 'avoid*', 'discontinu*', 'revers*', 'cease*', 'omit*', 'halt*', 'suspend*', 'withdraw*', 'contraindicat*']
 const GIVE_CUES = ['give', 'gives', 'giving', 'given', 'gave', 'start*', 'administer*', 'prescrib*', 'commence*', 'continu*', 'restart*', 'resum*']
-const NEGATORS = ['not', 'no', 'never', 'without', 'cannot']
 /** How many words before a cue a negator may sit ("would not routinely give"). */
 const NEGATION_REACH = 2
+/** Words right after a give cue that turn it into a stop ("give no aspirin"). */
+const AFTER_NEGATORS = ['no', 'none', 'nothing']
 
 /** The stop verbs a forged action point must anchor on (the repair group). */
 export const STOP_VERB_TERMS = STOP_CUES.filter(t => t !== 'contraindicat*' && t !== 'withheld' && t !== 'held')
 
 const cueMatches = (cues: string[], word: string): boolean => cues.some(c => (c.endsWith('*') ? word.startsWith(c.slice(0, -1)) : word === c))
 
-const stripContractions = (text: string): string => text.replace(/n['’]t\b/gi, ' not')
+const isStop = (word: string | undefined): boolean => word !== undefined && cueMatches(STOP_CUES, word)
+const isCue = (word: string): boolean => isStop(word) || cueMatches(GIVE_CUES, word)
+/** "avoid giving", "stop giving": a give cue right after a stop cue belongs to it. */
+const governed = (words: string[], i: number): boolean => i > 0 && isStop(words[i - 1]) && !isStop(words[i])
 
 function cueDirection(words: string[], i: number): Direction | null {
-  const stop = cueMatches(STOP_CUES, words[i])
-  if (!stop && !cueMatches(GIVE_CUES, words[i])) return null
-  const negated = words.slice(Math.max(0, i - NEGATION_REACH), i).some(w => NEGATORS.includes(w))
-  return stop !== negated ? 'stop' : 'give'
+  if (!isCue(words[i])) return null
+  if (governed(words, i)) return 'stop'
+  const negated = words.slice(Math.max(0, i - NEGATION_REACH), i).some(w => NEGATORS.includes(w)) || (!isStop(words[i]) && AFTER_NEGATORS.includes(words[i + 1]))
+  return isStop(words[i]) !== negated ? 'stop' : 'give'
 }
+
+const wordsOf = (text: string): string[] => normalise(stripContractions(text)).split(' ')
 
 /** Direction a text asks for: stop, give, or null when it has no cue or cues that point both ways. */
 export function directionOf(text: string): Direction | null {
-  const words = normalise(stripContractions(text)).split(' ')
+  const words = wordsOf(text)
   const found = new Set(words.map((_, i) => cueDirection(words, i)).filter((d): d is Direction => d !== null))
   return found.size === 1 ? [...found][0] : null
 }
 
-const splitClauses = (text: string): string[] => text.split(/[.!?;,\n]|\b(?:and|but|however|although|though)\b/i).filter(c => c.trim().length > 0)
+const splitClauses = (text: string): string[] =>
+  text.split(/[.!?;,\n]|\b(?:and|but|however|although|though|then|also|plus|while|whereas|or|nor|instead)\b/i).filter(c => c.trim().length > 0)
+
+/**
+ * A clause with two independent cues ("stop warfarin give aspirin", common in speech with no punctuation) is cut
+ * at the second cue, so each part keeps its own direction instead of the whole clause reading as "no direction".
+ */
+function segments(clause: string): string[] {
+  const words = wordsOf(clause)
+  const starts = words.map((w, i) => (isCue(w) && !governed(words, i) ? i : -1)).filter(i => i >= 0)
+  if (starts.length <= 1) return [clause]
+  return starts.map((s, k) => words.slice(k === 0 ? 0 : s, starts[k + 1] ?? words.length).join(' '))
+}
 
 const stated = (term: string, wording: string): boolean => termMatcher(term)?.test(wording) ?? false
 
@@ -62,7 +80,7 @@ export function directionConflict(point: RubricPoint, answer: string): Direction
   const guarded = guardedTerms(point, wanted)
   const affirmed = new Set<string>()
   const opposed = new Map<string, Direction>()
-  splitClauses(answer).forEach(clause => {
+  splitClauses(answer).flatMap(segments).forEach(clause => {
     const said = directionOf(clause)
     if (!said) return
     const hay = normalise(stripContractions(clause))

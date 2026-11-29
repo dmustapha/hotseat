@@ -1,6 +1,7 @@
 // File: src/domain/marking.ts
+import { anyGroupMatches } from './anchors'
 import { directionConflict } from './direction'
-import { quoteInText } from './text'
+import { quoteAffirmedInText, quoteInText } from './text'
 import type { DirectionHold, Outcome, Polarity, Rubric, Rung, Verdict } from './types'
 
 type Point = Rubric['points'][number]
@@ -20,7 +21,7 @@ export interface Checked {
 export function checkVerdict(verdict: Verdict, answer: string): Checked {
   const affirms = verdict.credited && verdict.polarity === 'affirms'
   const quoted = quoteInText(verdict.quote, answer)
-  return { verified: affirms && quoted, refusedClaim: affirms && !quoted }
+  return { verified: affirms && quoteAffirmedInText(verdict.quote, answer), refusedClaim: affirms && !quoted }
 }
 
 export interface Decision {
@@ -49,9 +50,11 @@ export function decide(anchorHit: boolean, verdict: Verdict, answer: string): De
  * to the point on a term it names ("give aspirin" against "stop aspirin"): the point becomes disputed and
  * only the cloud appeal can credit it. A point with no direction behaves exactly as decide().
  */
-export function decideForPoint(point: Point, anchorHit: boolean, verdict: Verdict, answer: string): Decision & { hold: DirectionHold | null } {
-  const d = decide(anchorHit, verdict, answer)
-  const hold = directionConflict(point, answer)
+export function decideForPoint(point: Point, anchorHit: boolean, verdict: Verdict, answer: string, directionText = answer): Decision & { hold: DirectionHold | null } {
+  const raw = decide(anchorHit, verdict, answer)
+  // A full mark needs the quoted evidence itself to carry one of the point's terms ("the" proves nothing).
+  const d = raw.outcome === 'full' && !anyGroupMatches(point, raw.quote ?? '') ? { ...raw, outcome: 'disputed' as const, quote: null } : raw
+  const hold = directionConflict(point, directionText)
   if (!hold || d.outcome === 'none') return { ...d, hold: null }
   return { ...d, outcome: 'disputed', quote: null, hold }
 }

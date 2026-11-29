@@ -64,7 +64,8 @@ function grade(state: VivaState, answer: string, hedged: boolean, g: Graded): Po
   // ("You named transfusion. At what haemoglobin?" then "under seven"); the quote must still be in the new answer.
   const asked = state.prompt.kind === 'targeted' && state.prompt.pointId === g.pointId
   const context = asked ? `${transcriptOf(state)}. ${answer}` : answer
-  const d = decideForPoint(point, anchorsMatch(point, context), g.verdict ?? NO_VOTE, answer)
+  // Direction is read over the same context, so 'give aspirin' said on an earlier turn still holds the stop point.
+  const d = decideForPoint(point, anchorsMatch(point, context), g.verdict ?? NO_VOTE, answer, context)
   const named = namedWord(point, answer) ?? before.namedWord
   const base = { ...before, outcome: d.outcome, source: g.source ?? before.source, hedged, namedWord: named, refusedClaim: d.refusedClaim, directionHold: d.hold }
   if (d.outcome === 'full') {

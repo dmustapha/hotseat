@@ -58,12 +58,16 @@ function expandToWord(text: string, start: number, end: number): string {
  * "Named is not answered": some group matched but not all. Returns the word the
  * student said (from the first matched group), or null when nothing or everything matched.
  */
+const NUMBER_WORDS = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|\d+(\.\d+)?)$/
+
 export function namedWord(point: RubricPoint, text: string): string | null {
   const haystack = normalise(text)
   const hits = point.groups.map(g => firstHit(g, haystack))
   const matched = hits.filter((h): h is RegExpExecArray => h !== null)
   if (matched.length === 0 || matched.length === hits.length) return null
-  const first = matched[0]
+  // A bare number is a detail, not a named topic: "within 24 hours" must not become "You named 24".
+  const first = matched.find(h => !NUMBER_WORDS.test(h[0].trim()))
+  if (!first) return null
   const lead = first[0].length - first[0].trimStart().length
   return expandToWord(haystack, first.index + lead, first.index + first[0].length)
 }

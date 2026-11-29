@@ -12,10 +12,35 @@ export function normalise(input: string): string {
 
 export const MIN_QUOTE_LENGTH = 3
 
-/** True when the quote appears word for word in the text after normalisation. */
+/** Words that negate what follows. Typed answers often drop the apostrophe ("dont", "wouldnt"). */
+export const NEGATORS = ['not', 'no', 'never', 'without', 'cannot', 'nor', 'neither', 'dont', 'doesnt', 'didnt', 'wont', 'wouldnt', 'shouldnt', 'couldnt', 'cant', 'isnt', 'arent', 'wasnt', 'werent', 'mustnt', 'neednt', 'havent', 'hasnt']
+
+/** "don't" becomes "do not" so the negator survives normalisation. */
+export const expandContractions = (text: string): string => text.replace(/n['’]t\b/gi, ' not')
+
+/** True when the quote appears in the text after normalisation (substring; the credit check below is stricter). */
 export function quoteInText(quote: string, text: string): boolean {
   const needle = normalise(quote)
   return needle.length >= MIN_QUOTE_LENGTH && normalise(text).includes(needle)
+}
+
+/** How many words before a quote a negator may sit and still flip it ("I would not | transfuse below 7"). */
+const QUOTE_NEGATION_REACH = 2
+
+/**
+ * The quote is in the text as whole words ("ion" is not in "transfusion") AND at least one occurrence is not
+ * negated just before it. A model that cuts "I would not transfuse below 7" down to "transfuse below 7" and calls
+ * it affirming does not get the mark.
+ */
+export function quoteAffirmedInText(quote: string, text: string): boolean {
+  if (normalise(quote).length < MIN_QUOTE_LENGTH) return false
+  const needle = normalise(expandContractions(quote)).split(' ')
+  const words = normalise(expandContractions(text)).split(' ')
+  for (let i = 0; i + needle.length <= words.length; i++) {
+    if (words.slice(i, i + needle.length).join(' ') !== needle.join(' ')) continue
+    if (!words.slice(Math.max(0, i - QUOTE_NEGATION_REACH), i).some(w => NEGATORS.includes(w))) return true
+  }
+  return false
 }
 
 export function wordCount(input: string): number {

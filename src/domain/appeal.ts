@@ -1,8 +1,8 @@
 // File: src/domain/appeal.ts
-import { anchorsMatch } from './anchors'
+import { anchorsMatch, anyGroupMatches } from './anchors'
 import { directionConflict, directionOf, directionReason } from './direction'
 import { creditFor } from './marking'
-import { quoteInText } from './text'
+import { quoteAffirmedInText } from './text'
 import { pointById, transcriptOf } from './viva'
 import type { AppealVerdict, PointProgress, RubricPoint, Source, VivaState } from './types'
 
@@ -41,15 +41,18 @@ function wrongWayReason(point: RubricPoint, p: PointProgress, quote: string): st
  */
 export function applyAppeal(state: VivaState, pointId: string, verdict: AppealVerdict, source: Source): VivaState {
   const p = state.progress[pointId]
+  // One verdict per point: a duplicate or late job can never re-roll a final verdict or touch a point that is not Disputed.
+  if (!p || p.status !== 'disputed' || p.appeal.state === 'upheld' || p.appeal.state === 'denied') return state
   const point = pointById(state, pointId)
   const transcript = transcriptOf(state)
-  const verified = verdict.verdict === 'upheld' && verdict.polarity === 'affirms' && quoteInText(verdict.quote, transcript)
+  // The quote must sit inside ONE of the student's answers (never stitched across two turns) and not be negated there.
+  const verified = verdict.verdict === 'upheld' && verdict.polarity === 'affirms' && state.turns.some(t => quoteAffirmedInText(verdict.quote, t.answer))
   const wrongWay = verified ? wrongWayReason(point, p, verdict.quote) : null
   if (!verified || wrongWay) {
     const reason = wrongWay ?? (verdict.verdict === 'upheld' ? 'The cloud upheld but its quote is not in your words, so the mark stays.' : verdict.reason)
     return markAppealState(state, pointId, { state: 'denied', quote: null, reason, source })
   }
-  const outcome = anchorsMatch(point, transcript) ? 'full' : 'paraphrase'
+  const outcome = anchorsMatch(point, transcript) && anyGroupMatches(point, verdict.quote) ? 'full' : 'paraphrase'
   const rung = p.rungAtDispute ?? 'prompted'
   const next: PointProgress = {
     ...p,
