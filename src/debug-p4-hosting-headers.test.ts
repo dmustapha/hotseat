@@ -30,3 +30,21 @@ describe('debug p4: hosting security headers', () => {
     expect(value('Content-Security-Policy')).not.toMatch(/script-src|default-src|connect-src/)
   })
 })
+
+// Wire: Firebase's default max-age=3600 on index.html means a visitor who loaded the page before a redeploy keeps
+// an index that names a bundle hash the new release no longer serves. The entry document must revalidate; the
+// hashed assets are content-addressed and may be cached for good.
+describe('wire: cache headers keep a redeploy from stranding a cached index.html', () => {
+  const rule = (source: string): Header[] => config.hosting.headers.find(h => h.source === source)?.headers ?? []
+  const cache = (source: string): string | undefined => rule(source).find(h => h.key.toLowerCase() === 'cache-control')?.value
+  it('the entry document is never served from cache without revalidation', () => {
+    expect(cache('/')).toBe('no-cache')
+    expect(cache('/index.html')).toBe('no-cache')
+  })
+  it('fingerprinted assets are immutable', () => {
+    expect(cache('/assets/**')).toContain('immutable')
+  })
+  it('the security headers still apply to everything', () => {
+    expect(value('X-Frame-Options')).toBe('DENY')
+  })
+})
