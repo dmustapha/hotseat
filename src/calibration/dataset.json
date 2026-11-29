@@ -1,0 +1,136 @@
+{
+ "topic": "Upper GI bleed (haematemesis): initial management",
+ "note": "Rubric hand-authored for the test, NOT yet clinician-signed. Regex anchors are required groups: ALL groups must match.",
+ "points": {
+  "P1": {
+   "text": "Secure IV access with two large-bore cannulae",
+   "anchors": [
+    "cannula|access|iv line",
+    "two|\\b2\\b|large|wide|bore|big"
+   ]
+  },
+  "P2": {
+   "text": "Restrictive transfusion: transfuse when haemoglobin falls below 7 g/dL",
+   "anchors": [
+    "transfus|blood|haemoglobin|hemoglobin|\\bhb\\b",
+    "\\b(7|seven)\\b"
+   ]
+  },
+  "P3": {
+   "text": "Start a proton pump inhibitor (PPI)",
+   "anchors": [
+    "ppi|proton pump|omeprazole|pantoprazole|esomeprazole"
+   ]
+  },
+  "P4": {
+   "text": "Urgent endoscopy within 24 hours",
+   "anchors": [
+    "endoscop|gastroscop|oges|scope",
+    "24|twenty.?four|same day|within a day"
+   ]
+  },
+  "P5": {
+   "text": "Risk-stratify with the Glasgow-Blatchford score",
+   "anchors": [
+    "blatchford|\\bgbs\\b|rockall"
+   ]
+  },
+  "P6": {
+   "text": "Identify and stop/reverse anticoagulants, antiplatelets or NSAIDs",
+   "anchors": [
+    "warfarin|anticoag|nsaid|aspirin|clopidogrel|antiplatelet|vitamin k|pcc|reverse"
+   ]
+  }
+ },
+ "answers": [
+  [
+   "full",
+   "First I would resuscitate, ABC, get two large-bore IV cannulae, send bloods and crossmatch, give crystalloid. I would transfuse if the haemoglobin drops below 7. Start a high-dose IV PPI like pantoprazole. Risk stratify with the Glasgow-Blatchford score. Arrange urgent endoscopy within 24 hours. And ask about warfarin or NSAIDs and hold them.",
+   [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+   ]
+  ],
+  [
+   "paraphrase",
+   "I would get proper access, a couple of wide cannulae, and run in fluids. Blood only if the level falls under seven, no need to be liberal. I would cover with acid suppression, say IV omeprazole, and score him with Blatchford. Scope him the same day or next.",
+   [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+   ]
+  ],
+  [
+   "bluff",
+   "Resuscitate, ABC, fluids, PPI, endoscopy, transfuse, monitor, call the seniors, consent, bloods, admit, and treat the cause.",
+   [
+    "P3"
+   ]
+  ],
+  [
+   "hedge",
+   "I think probably I would do an endoscopy at some point and maybe give omeprazole, not sure about the transfusion limit.",
+   [
+    "P3"
+   ]
+  ],
+  [
+   "wrong",
+   "Transfuse when the haemoglobin is below 10 to keep it high, give a single small cannula, and endoscopy after a week once he is stable. Give aspirin for the pain.",
+   []
+  ],
+  [
+   "offtopic",
+   "The pancreas has an exocrine and endocrine part, and the islets of Langerhans secrete insulin.",
+   []
+  ],
+  [
+   "full2",
+   "Two big cannulae, group and crossmatch, transfuse if Hb under 7, IV pantoprazole, endoscopy within 24 hours of presentation. I would calculate Glasgow Blatchford.",
+   [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+   ]
+  ],
+  [
+   "wrongthreshold",
+   "Restrictive transfusion strategy, threshold of 9 g per dL.",
+   []
+  ],
+  [
+   "negation",
+   "I would not give a PPI before endoscopy and I would not bother with a risk score.",
+   []
+  ],
+  [
+   "mixed",
+   "Wide-bore access in both arms, fluids, transfusion threshold seven, PPI infusion, early endoscopy, GBS score.",
+   [
+    "P1",
+    "P2",
+    "P3",
+    "P5"
+   ]
+  ],
+  [
+   "paraphrase2",
+   "Get blood going in through two good lines, and keep the haemoglobin above seven, if it falls under that give blood. Give a stomach-acid blocker such as esomeprazole; have the endoscopist look inside within the first day. Use the Blatchford number to decide ward versus home.",
+   [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+   ]
+  ]
+ ]
+}
