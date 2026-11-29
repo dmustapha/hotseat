@@ -1,0 +1,35 @@
+# Delete-smoke proofs, T2.12, 2026-11-29
+## step 1: four smoke tests pass
+ Test Files  12 passed (12)
+      Tests  47 passed (47)
+## step 2: remove each feature call, the test must fail
+forge rc=1
+marker rc=1
+adjudicator rc=1
+git diff --stat src/ai: []
+## step 3: remove the adapter call
+hybrid rc=1
+git diff --stat src/ai: []
+## step 4: structural proof
+PASS delete-smoke: remove getGenerativeModel from hybrid.ts breaks a check
+PASS delete-smoke: stop reading inferenceSource breaks a check
+PASS delete-smoke: remove the forge call breaks a check
+PASS delete-smoke: remove the marking call breaks a check
+PASS delete-smoke: remove the appeal call breaks a check
+PASS delete-smoke: remove the report call breaks a check
+rc=0
+## sanity: the deleted text exists in each file (so rc=1 is the mutation, not a no-op or a typo) and the failing assertion
+src/ai/forge.ts:1
+src/ai/reporter.ts:1
+src/ai/adjudicator.ts:1
+src/ai/marker.ts:2
+1
+ FAIL  src/ai/forge.smoke.test.ts > Rubric Forge > makes exactly one only_in_cloud call and returns a receipted rubric
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ FAIL  src/ai/forge.smoke.test.ts > Rubric Forge > drops a forged point whose note line is invented
+## extra: reporter (the fourth feature, not in the plan's three)
+reporter rc=1
+git diff --stat src/ai: []
+## restored tree: src/ai tests pass again
+ Test Files  12 passed (12)
+      Tests  47 passed (47)
