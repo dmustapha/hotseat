@@ -51,13 +51,16 @@
   --space-6: 2.25rem;
   --ease: 150ms ease-out;
   --touch: 2.75rem;
+  /* height of the sticky routing bar; App measures it. Anything scrolled or focused into view clears it. */
+  --bar-h: 0px;
+  --scroll-clear: calc(var(--bar-h) + var(--space-3));
 
   font-family: var(--font-body);
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--scroll-clear); }
 body {
   margin: 0;
   min-height: 100vh;

@@ -39,6 +39,8 @@ main > section > h1, .home h1 { margin-bottom: var(--space-3); }
 @media (min-width: 640px) { .board { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .bar { position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 85%, transparent); } .board { grid-template-columns: repeat(4, 1fr); } }
 
+main { scroll-margin-top: var(--scroll-clear); }
+
 /* home */
 .hero-grid { display: grid; gap: var(--space-5); align-items: start; margin-bottom: var(--space-5); }
 .display { font-size: var(--fs-display); letter-spacing: -0.025em; line-height: 1.05; margin-bottom: var(--space-4); }
@@ -125,6 +127,8 @@ button.big { min-height: 3.25rem; padding-inline: var(--space-5); font-size: var
 [role='tabpanel']:focus-visible { border-radius: var(--radius-md); }
 
 /* tables on diagnostic pages */
+/* A status line that reserves its row so the page does not jump when a run starts. */
+.progress { min-height: 1.5em; margin: var(--space-2) 0; color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .cal { width: 100%; border-collapse: collapse; margin: var(--space-4) 0; font-size: var(--fs-sm); background: var(--surface-2); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--elev-1); }
 .cal caption { text-align: left; padding: var(--space-2) var(--space-3); font-weight: 650; }
 .cal th, .cal td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--hairline); }

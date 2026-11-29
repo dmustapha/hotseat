@@ -18,6 +18,11 @@ function download(name: string, data: unknown): void {
   URL.revokeObjectURL(url)
 }
 
+/** A visible, polite status line beside the work that is running. The region stays mounted so screen readers hear changes. */
+function Progress({ text }: { text: string }) {
+  return <p className="progress" role="status" aria-live="polite">{text}</p>
+}
+
 function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary; title: string; nano?: string }) {
   return (
     <table className="cal">
@@ -40,31 +45,33 @@ function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary
 export default function CalibrationPage() {
   const [runs, setRuns] = useState<CalibrationRun[]>([])
   const [count, setCount] = useState(1)
-  const [progress, setProgress] = useState('')
+  const [progress, setProgress] = useState({ checks: '', spike: '' })
   const [busy, setBusy] = useState(false)
   const [spike, setSpike] = useState<SpikeResult | null>(null)
   const savedRun = (saved as SavedRun).run
 
   const rerun = async () => {
     setBusy(true)
+    setProgress(p => ({ ...p, checks: `run 1 of ${count}, starting` }))
     try {
       for (let i = 0; i < count; i++) {
-        const r = await runCalibration(seedRubric(), (d, t) => setProgress(`run ${i + 1} of ${count}, ${d} of ${t} checks`))
+        const r = await runCalibration(seedRubric(), (d, t) => setProgress(p => ({ ...p, checks: `run ${i + 1} of ${count}, ${d} of ${t} checks` })))
         setRuns(prev => [...prev, r])
       }
     } finally {
       setBusy(false)
-      setProgress('')
+      setProgress(p => ({ ...p, checks: '' }))
     }
   }
 
   const runSpike = async () => {
     setBusy(true)
+    setProgress(p => ({ ...p, spike: 'adjudicator starting' }))
     try {
-      setSpike(await runAdjudicatorSpike(seedRubric(), (d, t) => setProgress(`adjudicator ${d} of ${t}`)))
+      setSpike(await runAdjudicatorSpike(seedRubric(), (d, t) => setProgress(p => ({ ...p, spike: `adjudicator ${d} of ${t}` }))))
     } finally {
       setBusy(false)
-      setProgress('')
+      setProgress(p => ({ ...p, spike: '' }))
     }
   }
 
@@ -77,7 +84,8 @@ export default function CalibrationPage() {
       <h1>Judge it yourself</h1>
       <p className="label">{LABEL} Measured on a hand-authored rubric by the builder. Not an accuracy claim.</p>
       <label>Repeat <input type="number" min={1} max={20} value={count} onChange={e => setCount(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} /> times</label>
-      <button disabled={busy} onClick={rerun}>{busy ? `Running ${progress}` : 'Run the 66 checks on this machine'}</button>
+      <button disabled={busy} onClick={rerun}>{progress.checks ? 'Running the checks' : 'Run the 66 checks on this machine'}</button>
+      <Progress text={progress.checks} />
       {runs.length > 0 && <p>Runs so far: {runs.length}, answered from <span className={`chip ${runs[runs.length - 1].ranOn}`}>{runs[runs.length - 1].ranOn}</span>.</p>}
       {last && <Table s={last} title="Your latest run" nano={onDevice ? 'Gemini Nano alone' : 'Cloud model alone (no Nano here, not a Nano measurement)'} />}
       {range && range.runs > 1 && (
@@ -85,7 +93,8 @@ export default function CalibrationPage() {
       )}
       <button disabled={!onDevice} onClick={() => download('saved-run.json', buildExport(runs, navigator.userAgent))}>Export this run (on-device runs only)</button>
       <h2>Tripwire T2: cloud adjudicator on the 66 pairs</h2>
-      <button disabled={busy} onClick={runSpike}>Run the adjudicator spike</button>
+      <button disabled={busy} onClick={runSpike}>{progress.spike ? 'Running the adjudicator spike' : 'Run the adjudicator spike'}</button>
+      <Progress text={progress.spike} />
       {spike && (
         <>
           <p>{spike.pairs} pairs. Fakes credited: {spike.fakesCredited}. True points missed: {spike.trueMissed}. Upheld share: {spike.upheldShare}%.</p>

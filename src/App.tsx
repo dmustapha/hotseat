@@ -56,6 +56,28 @@ function Footer() {
   )
 }
 
+/** Keep --bar-h equal to the sticky routing bar's height (0 when the bar is not sticky, as on narrow screens). */
+function trackBarHeight(): () => void {
+  const bar = document.querySelector<HTMLElement>('.bar')
+  if (!bar) return () => undefined
+  const measure = () => document.documentElement.style.setProperty('--bar-h', getComputedStyle(bar).position === 'sticky' ? `${bar.offsetHeight}px` : '0px')
+  measure()
+  const watcher = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+  watcher?.observe(bar)
+  window.addEventListener('resize', measure)
+  return () => {
+    watcher?.disconnect()
+    window.removeEventListener('resize', measure)
+  }
+}
+
+/** Move focus to main for keyboard and screen-reader users without letting the browser scroll it under the sticky bar. */
+function focusMain(main: HTMLElement | null, toTop: boolean): void {
+  main?.focus({ preventScroll: true })
+  if (toTop) window.scrollTo({ top: 0 })
+  else main?.scrollIntoView({ block: 'start' })
+}
+
 export default function App() {
   const route = useRoute()
   const main = useRef<HTMLElement>(null)
@@ -69,12 +91,13 @@ export default function App() {
   useEffect(() => {
     document.title = `${TITLES[route] ?? 'Not found'} | Hot Seat`
     if (first.current) first.current = false
-    else main.current?.focus()
+    else focusMain(main.current, true)
   }, [route])
+  useEffect(trackBarHeight, [])
 
   return (
     <div className="shell">
-      <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to the main content</a>
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); focusMain(main.current, false) }}>Skip to the main content</a>
       <RoutingBar route={route} />
       <main id="main" ref={main} tabIndex={-1}>
         <Screen route={route} />
