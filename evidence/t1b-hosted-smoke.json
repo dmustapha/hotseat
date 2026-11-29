@@ -1,0 +1,15 @@
+{
+  "task": "T1.0/T2.13 hosted smoke (T1b)",
+  "url": "https://hotseat-viva.web.app",
+  "date": "2026-11-29",
+  "browser": "desktop Chrome 158 on the demo Mac (Dami's profile), #/smoke page",
+  "rows": [
+    {"mode": "prefer_on_device", "source": "on_device", "ms": [9770, 293, 353, 316], "note": "first call woke the model; later calls warm", "seen_by": "Dami screenshot 18:01"},
+    {"mode": "only_on_device", "source": "on_device", "ms": 684, "seen_by": "Dami screenshot 18:01"},
+    {"mode": "only_in_cloud", "source": "in_cloud", "ms": 1372, "ok": true, "seen_by": "lead, driven Chrome, after clearing stale App Check throttle"},
+    {"appCheckStatus": "ok", "seen_by": "lead, driven Chrome"}
+  ],
+  "direct_exchange_probe": "POST firebaseappcheck.googleapis.com exchangeRecaptchaEnterpriseToken with a fresh reCAPTCHA Enterprise token from the hosted origin returned HTTP 200 and a 3600s token",
+  "incident": "Earlier 403 / appCheck/throttled came from a wrong value (the reCAPTCHA secret key) used as the site key in the first deploys; the SDK throttles for 24h after one 403 and stores it in IndexedDB firebase-app-check-database. Fixed by using the key ID, registering it in Firebase App Check, redeploying and deleting the stored throttle.",
+  "limits": "Wi-Fi-off rows (E-2) not run here; a fresh incognito run after the fix not yet captured by screenshot (the direct exchange probe stands in for it)."
+}
