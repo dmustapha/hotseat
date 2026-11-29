@@ -73,6 +73,6 @@ describe('marker edges', () => {
     expect((await markOnePoint(seedRubric().points[0], 'a', 'only_on_device')).verdict).toBeNull()
   })
   it('the appeals model is one switchable string constant defaulting to flash-lite', () => {
-    expect(APPEALS_MODEL).toBe('gemini-3.5-flash-lite')
+    expect(APPEALS_MODEL).toBe('gemini-3.8-flash')
   })
 })
