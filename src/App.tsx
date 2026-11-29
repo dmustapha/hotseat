@@ -1,27 +1,45 @@
-import { useState } from 'react'
-import { hybridModel, InferenceMode } from './firebase'
+// File: src/App.tsx
+// TEMPORARY two-route shell (PLAN T2.6b part B): task 2.10 overwrites it with the full S13 file.
+import { useEffect } from 'react'
+import { summariseRoutes } from './domain/routing'
+import { speechDebug } from './speech/recognizer'
+import { actions, store } from './store/session-store'
+import CalibrationPage from './ui/CalibrationPage'
+import SmokePage from './ui/SmokePage'
+import { useRoute } from './ui/hooks'
+import './App.css'
 
-type Row = { mode: string; source?: string; ms: number; text: string }
-
-// T1 smoke test: one call per mode, shows which path (on_device / in_cloud) actually answered.
-export default function App() {
-  const [rows, setRows] = useState<Row[]>([])
-  const run = async (label: string, mode: Parameters<typeof hybridModel>[0]) => {
-    const t = performance.now()
-    try {
-      const res = await hybridModel(mode).generateContent('Reply with exactly: ready')
-      setRows(r => [...r, { mode: label, source: res.response.inferenceSource, ms: Math.round(performance.now() - t), text: res.response.text() }])
-    } catch (e) {
-      setRows(r => [...r, { mode: label, ms: Math.round(performance.now() - t), text: 'ERROR: ' + String(e) }])
-    }
+function exposeDebugHook(): void {
+  const hook = {
+    get routes() {
+      return summariseRoutes(store.get().routes).last
+    },
+    get state() {
+      return store.get()
+    },
+    speech: speechDebug,
   }
+  ;(window as unknown as { __hotseat: typeof hook }).__hotseat = hook
+}
+
+export default function App() {
+  const route = useRoute()
+  useEffect(() => {
+    void actions.refreshDevice()
+  }, [])
+  useEffect(() => {
+    if (import.meta.env.DEV || route === 'smoke') exposeDebugHook()
+  }, [route])
+
   return (
-    <main style={{ fontFamily: 'system-ui', padding: 24 }}>
-      <h1>Hot Seat: T1 smoke test</h1>
-      <button onClick={() => run('PREFER_ON_DEVICE', InferenceMode.PREFER_ON_DEVICE)}>Prefer on-device</button>{' '}
-      <button onClick={() => run('ONLY_ON_DEVICE', InferenceMode.ONLY_ON_DEVICE)}>Only on-device</button>{' '}
-      <button onClick={() => run('ONLY_IN_CLOUD', InferenceMode.ONLY_IN_CLOUD)}>Only cloud</button>
-      <pre>{rows.map(r => `${r.mode} -> ${r.source ?? '?'} ${r.ms}ms: ${r.text}`).join('\n')}</pre>
-    </main>
+    <div className="shell">
+      <main>
+        {route === 'calibration' ? <CalibrationPage /> : <SmokePage />}
+      </main>
+      <footer>
+        Exam practice against your own notes. Seed topics are drafts.{' '}
+        <a href="#/calibration">Judge it yourself</a> <a href="#/smoke">Diagnostics</a>
+      </footer>
+    </div>
   )
 }
