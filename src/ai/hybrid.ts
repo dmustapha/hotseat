@@ -30,6 +30,8 @@ export interface CallOptions {
   prompt: string
   /** Cloud model for this call. Defaults to CLOUD_MODEL (the appeals model is a single constant in marker.ts / adjudicator.ts, ADR-E1). */
   cloudModel?: string
+  /** Diagnostics calls (the #/smoke page) must not appear on the Routing Board as real marks. */
+  diagnostic?: boolean
 }
 
 const models = new Map<string, GenerativeModel>()
@@ -107,7 +109,7 @@ export async function callFeature(o: CallOptions): Promise<CallResult> {
   const ms = Math.round(performance.now() - started)
   const bytes = source === 'in_cloud' ? utf8(o.system) + utf8(o.prompt) + utf8(text) : 0
   const event: RouteEvent = { feature: o.feature, mode: o.mode, source, ms, bytes, at: Date.now() }
-  listeners.forEach(fn => fn(event))
+  if (!o.diagnostic) listeners.forEach(fn => fn(event))
   // Defence in depth for SDK issue 10635: an on-device-only call that the cloud answered is discarded, never used.
   if (o.mode === 'only_on_device' && source !== 'on_device') throw new Error('The cloud answered an on-device-only call, so the result was discarded.')
   return { text, source, ms, bytes }

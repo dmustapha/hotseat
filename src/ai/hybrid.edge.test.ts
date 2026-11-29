@@ -43,6 +43,16 @@ describe('hybrid adapter edges', () => {
     expect(seen).toContain('only_on_device:in_cloud')
   })
 
+  it('does not publish a diagnostic call to the Routing Board', async () => {
+    h.generateContent.mockResolvedValue(reply('in_cloud'))
+    const seen: string[] = []
+    const off = onRoute(e => seen.push(e.feature))
+    await callFeature({ ...base, mode: 'only_in_cloud', diagnostic: true })
+    await callFeature({ ...base, mode: 'only_in_cloud' })
+    off()
+    expect(seen).toHaveLength(1)
+  })
+
   it('uses the default cloud model, and a per-call cloud model when given (ADR-E1 switch)', async () => {
     h.generateContent.mockResolvedValue(reply('in_cloud'))
     await callFeature({ ...base, feature: 'forge', mode: 'only_in_cloud' })

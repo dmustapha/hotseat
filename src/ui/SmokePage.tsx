@@ -23,7 +23,7 @@ export default function SmokePage() {
   const run = async (mode: Mode) => {
     const t = performance.now()
     try {
-      const r = await callFeature({ feature: 'marking', mode, schema: SCHEMA, system: 'Reply with JSON {"ok": true}.', prompt: 'ready?' })
+      const r = await callFeature({ feature: 'marking', mode, schema: SCHEMA, system: 'Reply with JSON {"ok": true}.', prompt: 'ready?', diagnostic: true })
       setRows(x => [...x, { mode, source: r.source, ms: r.ms, text: r.text }])
     } catch (e) {
       setRows(x => [...x, { mode, ms: Math.round(performance.now() - t), text: `ERROR: ${String(e)}` }])
