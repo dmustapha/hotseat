@@ -125,5 +125,13 @@ describe('stress offline: privacy switched on mid-drain', () => {
     const states = v.order.filter(id => v.progress[id].status === 'disputed').map(id => v.progress[id].appeal.state)
     expect(states.filter(s => s === 'locked').length).toBe(queued - 1)
     expect(mod.store.get().queue.filter(j => j.status !== 'done')).toEqual([])
+    // Switch off again: a locked point is appealable, and it is sent exactly once.
+    mod.actions.setPrivacy(false)
+    const locked = v.order.find(id => v.progress[id].appeal.state === 'locked')!
+    mod.actions.appealPoint(locked)
+    mod.actions.appealPoint(locked)
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(h.adjudicate).toHaveBeenCalledTimes(2)
+    expect(mod.store.get().viva!.progress[locked].appeal.state).toBe('denied')
   })
 })
