@@ -16,7 +16,7 @@ if (import.meta.env.DEV) {
   ;(self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true
 }
 
-initializeAppCheck(app, {
+export const appCheck = initializeAppCheck(app, {
   provider: new ReCaptchaEnterpriseProvider(import.meta.env.VITE_RECAPTCHA_SITE_KEY),
   isTokenAutoRefreshEnabled: true,
 })
@@ -26,4 +26,4 @@ export const ai = getAI(app, { backend: new GoogleAIBackend() })
 export function hybridModel(mode: (typeof InferenceMode)[keyof typeof InferenceMode]) {
   return getGenerativeModel(ai, { mode, inCloudParams: { model: 'gemini-3.5-flash-lite' } })
 }
-export { InferenceMode }
+export { InferenceMode, app }
