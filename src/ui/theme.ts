@@ -1,0 +1,37 @@
+// File: src/ui/theme.ts
+// Two palettes live in index.css (dark examiner room, light paper). The choice is a per-browser convenience, never a setting that leaves the machine.
+export type Theme = 'dark' | 'paper'
+
+export const THEME_KEY = 'hotseat.v1.theme'
+
+/** A stored choice always wins. With none, follow the display's light preference; otherwise the dark examiner room. */
+export function resolveTheme(stored: string | null, prefersLight: boolean): Theme {
+  if (stored === 'dark' || stored === 'paper') return stored
+  return prefersLight ? 'paper' : 'dark'
+}
+
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(THEME_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function currentTheme(): Theme {
+  const light = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches
+  return resolveTheme(readStored(), light)
+}
+
+export function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme
+}
+
+export function chooseTheme(theme: Theme): void {
+  try {
+    localStorage.setItem(THEME_KEY, theme)
+  } catch {
+    // Private mode: the choice lasts for this page view only.
+  }
+  applyTheme(theme)
+}

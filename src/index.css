@@ -1,24 +1,73 @@
-/* Hot Seat base: tokens and primitives. One palette, one file: the later design pass (T6.6) edits only the colour block. */
+/* Hot Seat base: tokens and primitives. One palette block (two themes) at the top of this file: a palette swap edits only PALETTE below. */
+/* PALETTE: dark examiner room (default). Every text pair clears 4.5:1, checked by src/ui/contrast.test.ts. */
 :root {
-  /* colour */
   --bg: #12100d;
   --bg-glow: rgba(232, 169, 58, 0.11);
+  --bg-glow-2: rgba(130, 182, 255, 0.05);
   --surface-1: #1b1612;
   --surface-2: #251e18;
   --surface-3: #30271f;
+  --surface-hover: #3a3025;
   --hairline: rgba(244, 235, 222, 0.09);
+  --hairline-strong: rgba(244, 235, 222, 0.14);
   --ink: #f4ebde;
   --ink-2: #b9ab98;
   --amber: #e8a93a;
+  --amber-fill: #e8a93a;
+  --amber-fill-hover: #f0b64e;
   --amber-ink: #1b1206;
   --amber-soft: rgba(232, 169, 58, 0.14);
+  --amber-line: rgba(232, 169, 58, 0.55);
+  --lamp-glow: rgba(232, 169, 58, 0.6);
   --green: #79c97d;
   --green-soft: rgba(121, 201, 125, 0.13);
-  --red: #ee7a72;
+  --red: #f59a92;
   --red-soft: rgba(238, 122, 114, 0.13);
+  --red-line: rgba(238, 122, 114, 0.4);
   --cloud: #82b6ff;
   --cloud-soft: rgba(130, 182, 255, 0.13);
-
+  --cloud-line: rgba(130, 182, 255, 0.25);
+  --shadow-rgb: 0, 0, 0;
+  --inset-hi: rgba(255, 255, 255, 0.05);
+  --inset-hi-strong: rgba(255, 255, 255, 0.25);
+  --well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+/* PALETTE: light paper, a safety net for bright displays. Chosen in the footer, never the default. */
+:root[data-theme='paper'] {
+  --bg: #f5efe3;
+  --bg-glow: rgba(200, 140, 30, 0.14);
+  --bg-glow-2: rgba(23, 79, 152, 0.06);
+  --surface-1: #fbf8f1;
+  --surface-2: #fffdf8;
+  --surface-3: #e9dfcc;
+  --surface-hover: #ddd1ba;
+  --hairline: rgba(60, 40, 10, 0.14);
+  --hairline-strong: rgba(60, 40, 10, 0.24);
+  --ink: #241d14;
+  --ink-2: #5a4d3d;
+  --amber: #7a4a00;
+  --amber-fill: #e8a93a;
+  --amber-fill-hover: #f0b64e;
+  --amber-ink: #1b1206;
+  --amber-soft: rgba(122, 74, 0, 0.12);
+  --amber-line: rgba(122, 74, 0, 0.55);
+  --lamp-glow: rgba(200, 140, 30, 0.55);
+  --green: #19601f;
+  --green-soft: rgba(25, 96, 31, 0.12);
+  --red: #9e2018;
+  --red-soft: rgba(158, 32, 24, 0.1);
+  --red-line: rgba(158, 32, 24, 0.4);
+  --cloud: #174f98;
+  --cloud-soft: rgba(23, 79, 152, 0.1);
+  --cloud-line: rgba(23, 79, 152, 0.3);
+  --shadow-rgb: 70, 45, 10;
+  --inset-hi: rgba(255, 255, 255, 0.7);
+  --inset-hi-strong: rgba(255, 255, 255, 0.45);
+  --well: inset 0 1px 2px rgba(70, 45, 10, 0.22);
+  color-scheme: light;
+}
+:root {
   /* radius scale, by role: control, card, overlay, pill */
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -26,9 +75,9 @@
   --radius-full: 999px;
 
   /* elevation, pure-glow world: lighter surface steps plus layered shadow */
-  --elev-1: 0 0 0 1px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
-  --elev-2: 0 0 0 1px rgba(244, 235, 222, 0.14), 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 40px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --glow-amber: 0 0 0 1px rgba(232, 169, 58, 0.55), 0 6px 22px -6px rgba(232, 169, 58, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --elev-1: 0 0 0 1px var(--hairline), 0 1px 2px rgba(var(--shadow-rgb), 0.45), 0 10px 24px -14px rgba(var(--shadow-rgb), 0.7);
+  --elev-2: 0 0 0 1px var(--hairline-strong), 0 2px 4px rgba(var(--shadow-rgb), 0.5), 0 18px 40px -16px rgba(var(--shadow-rgb), 0.8), inset 0 1px 0 var(--inset-hi);
+  --glow-amber: 0 0 0 1px var(--amber-line), 0 6px 22px -6px var(--amber-line), inset 0 1px 0 var(--inset-hi-strong);
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--amber);
 
   /* type scale */
@@ -50,13 +99,13 @@
   --space-5: 1.5rem;
   --space-6: 2.25rem;
   --ease: 150ms ease-out;
+  --ease-in: 200ms ease-out;
   --touch: 2.75rem;
   /* height of the sticky routing bar; App measures it. Anything scrolled or focused into view clears it. */
   --bar-h: 0px;
   --scroll-clear: calc(var(--bar-h) + var(--space-3));
 
   font-family: var(--font-body);
-  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -69,7 +118,7 @@ body {
   line-height: 1.55;
   background:
     radial-gradient(60rem 28rem at 12% -6%, var(--bg-glow), transparent 70%),
-    radial-gradient(40rem 24rem at 100% 0%, rgba(130, 182, 255, 0.05), transparent 70%),
+    radial-gradient(40rem 24rem at 100% 0%, var(--bg-glow-2), transparent 70%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -98,18 +147,20 @@ button {
   font-weight: 550;
   transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
 }
-button.primary { background: var(--amber); color: var(--amber-ink); box-shadow: var(--glow-amber); font-weight: 650; }
+button.primary { background: var(--amber-fill); color: var(--amber-ink); box-shadow: var(--glow-amber); font-weight: 650; }
 button.quiet { background: transparent; box-shadow: none; color: var(--amber); text-decoration: underline; text-underline-offset: 3px; padding-inline: var(--space-2); }
 button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 @media (hover: hover) {
-  button:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--elev-2); background: #3a3025; }
-  button.primary:not(:disabled):hover { background: #f0b64e; box-shadow: var(--glow-amber), 0 10px 26px -8px rgba(232, 169, 58, 0.6); }
+  button:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--elev-2); background: var(--surface-hover); }
+  button.primary:not(:disabled):hover { background: var(--amber-fill-hover); box-shadow: var(--glow-amber), 0 10px 26px -8px var(--amber-line); }
   button.quiet:not(:disabled):hover { background: var(--amber-soft); box-shadow: none; }
 }
 button:not(:disabled):active { transform: translateY(0); }
 /* A transparent outline stays visible in Windows forced-colors mode, where box-shadow is dropped. */
 :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
 button:focus-visible { box-shadow: var(--focus-ring); }
+/* main takes focus only so a route change moves the reader to the top; it is not a control, so it shows no ring. */
+main[tabindex='-1']:focus-visible, main[tabindex='-1']:focus { outline: none; box-shadow: none; }
 
 input, textarea {
   width: 100%;
@@ -117,12 +168,12 @@ input, textarea {
   border: 0;
   border-radius: var(--radius-md);
   padding: var(--space-3);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline);
+  box-shadow: var(--well), 0 0 0 1px var(--hairline);
   transition: box-shadow var(--ease);
 }
 textarea { resize: vertical; line-height: 1.5; }
 input::placeholder, textarea::placeholder { color: var(--ink-2); opacity: 0.8; }
-input:focus-visible, textarea:focus-visible { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), var(--focus-ring); }
+input:focus-visible, textarea:focus-visible { box-shadow: var(--well), var(--focus-ring); }
 input[type='number'], input[type='date'] { width: auto; min-height: var(--touch); }
 label { display: block; font-size: var(--fs-sm); color: var(--ink-2); }
 label > input, label > textarea { margin-top: var(--space-2); color: var(--ink); }
@@ -137,7 +188,7 @@ input[type='checkbox'] {
   padding: 0;
   border-radius: var(--radius-full);
   background: var(--surface-3);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--hairline);
+  box-shadow: var(--well), 0 0 0 1px var(--hairline);
   position: relative;
   cursor: pointer;
   transition: background-color var(--ease);
@@ -153,8 +204,8 @@ input[type='checkbox']::after {
   background: var(--ink-2);
   transition: transform var(--ease), background-color var(--ease);
 }
-input[type='checkbox']:checked { background: var(--amber-soft); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--amber); }
-input[type='checkbox']:checked::after { transform: translateX(1rem); background: var(--amber); }
+input[type='checkbox']:checked { background: var(--amber-soft); box-shadow: var(--well), 0 0 0 1px var(--amber); }
+input[type='checkbox']:checked::after { transform: translateX(1rem); background: var(--amber-fill); box-shadow: 0 0 0 1px var(--amber-line); }
 input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .switch { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); color: var(--ink); cursor: pointer; }
@@ -184,6 +235,15 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 .chip.plain::before { display: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* motion: opacity and transform only, 150 to 250 ms, and only when the user has not asked for less */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.chip { transition: background-color var(--ease), color var(--ease), box-shadow var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+  .chip.on_device, .chip.in_cloud { animation: settle var(--ease-in) both; }
+  .mark-row, .strip-result > *, .report-items li { animation: rise 220ms ease-out both; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
