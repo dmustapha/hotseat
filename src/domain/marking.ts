@@ -1,6 +1,9 @@
 // File: src/domain/marking.ts
+import { directionConflict } from './direction'
 import { quoteInText } from './text'
-import type { Outcome, Polarity, Rung, Verdict } from './types'
+import type { DirectionHold, Outcome, Polarity, Rubric, Rung, Verdict } from './types'
+
+type Point = Rubric['points'][number]
 
 export const NO_VOTE: Verdict = { credited: false, quote: '', polarity: 'absent' }
 export const PARAPHRASE_CAP = 0.5
@@ -39,6 +42,18 @@ export function decide(anchorHit: boolean, verdict: Verdict, answer: string): De
   const quote = verified ? verdict.quote.trim() : null
   if (verified) return { outcome: anchorHit ? 'full' : 'paraphrase', quote, refusedClaim }
   return { outcome: anchorHit ? 'disputed' : 'none', quote, refusedClaim }
+}
+
+/**
+ * decide() plus the direction guard. Two voters agreeing is not enough when the answer goes the opposite way
+ * to the point on a term it names ("give aspirin" against "stop aspirin"): the point becomes disputed and
+ * only the cloud appeal can credit it. A point with no direction behaves exactly as decide().
+ */
+export function decideForPoint(point: Point, anchorHit: boolean, verdict: Verdict, answer: string): Decision & { hold: DirectionHold | null } {
+  const d = decide(anchorHit, verdict, answer)
+  const hold = directionConflict(point, answer)
+  if (!hold || d.outcome === 'none') return { ...d, hold: null }
+  return { ...d, outcome: 'disputed', quote: null, hold }
 }
 
 export function creditFor(outcome: Outcome, rung: Rung, hedged: boolean): number {

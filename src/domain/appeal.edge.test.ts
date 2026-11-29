@@ -5,7 +5,7 @@ import { applyGrades, startViva } from './viva'
 import type { Graded } from './types'
 
 const no = (pointId: string): Graded => ({ pointId, verdict: { credited: false, quote: '', polarity: 'absent' }, source: 'on_device' })
-const disputed = () => applyGrades(startViva(seedRubric()), 'I would give aspirin for the pain', [no('P6')], 0, 1)
+const disputed = () => applyGrades(startViva(seedRubric()), 'I would stop the aspirin', [no('P6')], 0, 1)
 const denial = { verdict: 'denied' as const, quote: '', polarity: 'negates' as const, reason: 'no' }
 
 describe('appeal edges', () => {
@@ -18,7 +18,7 @@ describe('appeal edges', () => {
     expect(canAppeal(s, 'P6')).toBe(false)
   })
   it('an upheld verdict with a negating polarity changes nothing', () => {
-    const s = applyAppeal(disputed(), 'P6', { verdict: 'upheld', quote: 'give aspirin', polarity: 'negates', reason: 'x' }, 'in_cloud')
+    const s = applyAppeal(disputed(), 'P6', { verdict: 'upheld', quote: 'stop the aspirin', polarity: 'negates', reason: 'x' }, 'in_cloud')
     expect(s.progress.P6.status).toBe('disputed')
   })
 })

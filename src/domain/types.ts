@@ -6,6 +6,13 @@ export type Rung = 'unprompted' | 'probed' | 'prompted' | 'revealed'
 export type Outcome = 'full' | 'paraphrase' | 'disputed' | 'none'
 export type Polarity = 'affirms' | 'negates' | 'absent'
 
+/** The examiner's direction check found the answer going the opposite way to the point on one term. */
+export interface DirectionHold {
+  wanted: 'give' | 'stop'
+  said: 'give' | 'stop'
+  term: string
+}
+
 /** One alternative-terms group. A trailing * means prefix match. All groups of a point must match. */
 export interface AnchorGroup {
   terms: string[]
@@ -75,6 +82,8 @@ export interface PointProgress {
   namedWord: string | null
   /** The model said credited but its quote is not in the answer: NO QUOTE, NO MARK. */
   refusedClaim: boolean
+  /** Set when the answer goes the opposite way to the point (say give vs stop): never credited by agreement. */
+  directionHold: DirectionHold | null
   appeal: Appeal
 }
 

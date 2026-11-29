@@ -18,6 +18,9 @@ const SYSTEM = [
   '- groups: required-term groups. Each group is a list of 2 to 6 alternative words or short phrases a student might say',
   '  (synonyms, abbreviations, numbers as digits AND as words). Put a required number or threshold in its own group.',
   '  Every group must contain at least one term that appears in the noteLine. Use a trailing * for a word stem, for example transfus*.',
+  '- For a point about a drug or action the student must STOP, WITHHOLD, HOLD, REVERSE or AVOID, the action verb is its own group and the',
+  '  drug terms are another group, so both must be said. Example: group A = stop*, withhold*, hold*, revers*, discontinu*; group B = aspirin, warfarin, nsaid*, antiplatelet*, anticoag*.',
+  '  A drug name alone must never be enough to earn that point, because "give aspirin" mentions the drug and means the opposite.',
 ].join('\n')
 
 export async function forgeRubric(notes: string, id: string): Promise<ForgeResult> {

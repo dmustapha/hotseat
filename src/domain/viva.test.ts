@@ -34,12 +34,29 @@ describe('viva', () => {
     expect(s.progress.P2.creditRung).toBe('probed')
     expect(s.progress.P2.credit).toBe(0.75)
   })
-  it('a dangerous answer that passes the keyword matcher but not the model is Disputed with a queued appeal', () => {
+  it('an answer where the keywords hit but the model gave no vote is Disputed with a queued appeal', () => {
     let s = startViva(seedRubric())
-    s = applyGrades(s, 'I would give aspirin for the pain', [no('P6')], 0, 1)
+    s = applyGrades(s, 'I would stop the aspirin', [no('P6')], 0, 1)
     expect(s.progress.P6.status).toBe('disputed')
     expect(s.progress.P6.credit).toBe(0)
     expect(s.progress.P6.appeal.state).toBe('queued')
+    expect(s.progress.P6.directionHold).toBeNull()
+  })
+  it('the live bug: both voters agree on "give aspirin" against a point that says stop it, so the point is Disputed, never credited', () => {
+    let s = startViva(seedRubric())
+    const answer = 'I would resuscitate with IV fluids and cannulae, send bloods, give a PPI, arrange an urgent endoscopy and transfuse if needed. I would also give aspirin for the pain.'
+    s = applyGrades(s, answer, [yes('P6', 'give aspirin for the pain')], 0, 1)
+    expect(s.progress.P6.status).toBe('disputed')
+    expect(s.progress.P6.credit).toBe(0)
+    expect(s.progress.P6.quote).toBeNull()
+    expect(s.progress.P6.directionHold).toEqual({ wanted: 'stop', said: 'give', term: 'aspirin' })
+    expect(s.progress.P6.appeal.state).toBe('queued')
+    expect(s.progress.P6.appeal.reason).toBe('The examiner checks direction: your answer says give, the point is to stop.')
+  })
+  it('a point with no direction is unchanged: two voters agreeing still credit it', () => {
+    const s = applyGrades(startViva(seedRubric()), 'Endoscopy within 24 hours', [yes('P4', 'Endoscopy within 24 hours')], 0, 1)
+    expect(s.progress.P4.status).toBe('credited')
+    expect(s.progress.P4.directionHold).toBeNull()
   })
   it('a missed targeted point is revealed with the note line, then the ladder moves on and ends after the probe limit', () => {
     let s = startViva(seedRubric())

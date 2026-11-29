@@ -1,9 +1,10 @@
 // File: src/domain/appeal.ts
 import { anchorsMatch } from './anchors'
+import { directionConflict, directionOf, directionReason } from './direction'
 import { creditFor } from './marking'
 import { quoteInText } from './text'
 import { pointById, transcriptOf } from './viva'
-import type { AppealVerdict, PointProgress, Source, VivaState } from './types'
+import type { AppealVerdict, PointProgress, RubricPoint, Source, VivaState } from './types'
 
 /**
  * Only a Disputed point can be appealed (the two voters disagreed). A point the examiner revealed or skipped,
@@ -23,6 +24,17 @@ export function markAppealState(state: VivaState, pointId: string, appeal: Parti
 }
 
 /**
+ * Direction guard on an upheld quote: it must not go against the point, and a point held for direction
+ * needs a quote that states the wanted direction itself.
+ */
+function wrongWayReason(point: RubricPoint, p: PointProgress, quote: string): string | null {
+  const clash = directionConflict(point, quote)
+  if (clash) return directionReason(clash)
+  if (p.directionHold && directionOf(quote) !== p.directionHold.wanted) return directionReason(p.directionHold)
+  return null
+}
+
+/**
  * Apply a cloud verdict. An upheld verdict changes the mark only if its quote exists in the student's
  * words and its polarity affirms; the credit is FULL when the anchors match the transcript, capped otherwise.
  * Anything else leaves the mark unchanged and records why.
@@ -32,8 +44,9 @@ export function applyAppeal(state: VivaState, pointId: string, verdict: AppealVe
   const point = pointById(state, pointId)
   const transcript = transcriptOf(state)
   const verified = verdict.verdict === 'upheld' && verdict.polarity === 'affirms' && quoteInText(verdict.quote, transcript)
-  if (!verified) {
-    const reason = verdict.verdict === 'upheld' ? 'The cloud upheld but its quote is not in your words, so the mark stays.' : verdict.reason
+  const wrongWay = verified ? wrongWayReason(point, p, verdict.quote) : null
+  if (!verified || wrongWay) {
+    const reason = wrongWay ?? (verdict.verdict === 'upheld' ? 'The cloud upheld but its quote is not in your words, so the mark stays.' : verdict.reason)
     return markAppealState(state, pointId, { state: 'denied', quote: null, reason, source })
   }
   const outcome = anchorsMatch(point, transcript) ? 'full' : 'paraphrase'
@@ -47,6 +60,7 @@ export function applyAppeal(state: VivaState, pointId: string, verdict: AppealVe
     quote: verdict.quote.trim(),
     source,
     refusedClaim: false,
+    directionHold: null,
     appeal: { state: 'upheld', quote: verdict.quote.trim(), reason: verdict.reason, source },
   }
   return { ...state, progress: { ...state.progress, [pointId]: next } }

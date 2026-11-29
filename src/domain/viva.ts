@@ -2,7 +2,8 @@
 import { anyGroupMatches, anchorsMatch, namedWord } from './anchors'
 import { isHedged } from './hedge'
 import { MAX_PROBES, donePrompt, morePrompt, openingPrompt, revealPrompt, targetedPrompt } from './ladder'
-import { NO_VOTE, creditFor, decide } from './marking'
+import { directionReason } from './direction'
+import { NO_VOTE, creditFor, decideForPoint } from './marking'
 import type { Graded, PointProgress, Rubric, RubricPoint, Rung, VivaState } from './types'
 
 const emptyProgress = (pointId: string): PointProgress => ({
@@ -17,6 +18,7 @@ const emptyProgress = (pointId: string): PointProgress => ({
   hedged: false,
   namedWord: null,
   refusedClaim: false,
+  directionHold: null,
   appeal: { state: 'none', quote: null, reason: null, source: null },
 })
 
@@ -62,14 +64,14 @@ function grade(state: VivaState, answer: string, hedged: boolean, g: Graded): Po
   // ("You named transfusion. At what haemoglobin?" then "under seven"); the quote must still be in the new answer.
   const asked = state.prompt.kind === 'targeted' && state.prompt.pointId === g.pointId
   const context = asked ? `${transcriptOf(state)}. ${answer}` : answer
-  const d = decide(anchorsMatch(point, context), g.verdict ?? NO_VOTE, answer)
+  const d = decideForPoint(point, anchorsMatch(point, context), g.verdict ?? NO_VOTE, answer)
   const named = namedWord(point, answer) ?? before.namedWord
-  const base = { ...before, outcome: d.outcome, source: g.source ?? before.source, hedged, namedWord: named, refusedClaim: d.refusedClaim }
+  const base = { ...before, outcome: d.outcome, source: g.source ?? before.source, hedged, namedWord: named, refusedClaim: d.refusedClaim, directionHold: d.hold }
   if (d.outcome === 'full') {
-    return { ...base, status: 'credited', credit: creditFor(d.outcome, rung, hedged), creditRung: rung, quote: d.quote, namedWord: null, refusedClaim: false }
+    return { ...base, status: 'credited', credit: creditFor(d.outcome, rung, hedged), creditRung: rung, quote: d.quote, namedWord: null, refusedClaim: false, directionHold: null }
   }
   if (d.outcome === 'disputed' || d.outcome === 'paraphrase') {
-    return { ...base, status: 'disputed', rungAtDispute: rung, appeal: { state: 'queued', quote: null, reason: null, source: null } }
+    return { ...base, status: 'disputed', rungAtDispute: rung, appeal: { state: 'queued', quote: null, reason: d.hold ? directionReason(d.hold) : null, source: null } }
   }
   return base
 }

@@ -2,7 +2,8 @@
 import { anchorsMatch } from '../domain/anchors'
 import { summariseChecks } from '../domain/calibration'
 import type { CalibrationSummary } from '../domain/calibration'
-import { NO_VOTE, checkVerdict, decide } from '../domain/marking'
+import { directionConflict } from '../domain/direction'
+import { NO_VOTE, checkVerdict, decideForPoint } from '../domain/marking'
 import { quoteInText } from '../domain/text'
 import type { AppealVerdict, CheckResult, Mode, Rubric } from '../domain/types'
 import { adjudicateAnswer } from '../ai/adjudicator'
@@ -47,7 +48,7 @@ export async function runCalibration(rubric: Rubric, onProgress: (done: number, 
     for (const point of rubric.points) {
       const g = await markOnePoint(point, a.text, mode)
       const verdict = g.verdict ?? NO_VOTE
-      const codeYes = anchorsMatch(point, a.text)
+      const codeYes = anchorsMatch(point, a.text) && directionConflict(point, a.text) === null
       rows.push({
         answerLabel: a.label,
         pointId: point.id,
@@ -55,7 +56,7 @@ export async function runCalibration(rubric: Rubric, onProgress: (done: number, 
         codeYes,
         nanoYes: verdict.credited,
         nanoVerified: checkVerdict(verdict, a.text).verified,
-        outcome: decide(codeYes, verdict, a.text).outcome,
+        outcome: decideForPoint(point, anchorsMatch(point, a.text), verdict, a.text).outcome,
       })
       onProgress(rows.length, total)
     }

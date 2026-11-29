@@ -4,7 +4,7 @@ import { dueQueue, intervalFor, updateLedger } from './ledger'
 import type { PointProgress } from './types'
 
 const prog = (pointId: string, status: PointProgress['status'], creditRung: PointProgress['creditRung']): PointProgress => ({
-  pointId, status, credit: 1, creditRung, rungAtDispute: null, outcome: null, quote: null, source: null, hedged: false, namedWord: null, refusedClaim: false,
+  pointId, status, credit: 1, creditRung, rungAtDispute: null, outcome: null, quote: null, source: null, hedged: false, namedWord: null, refusedClaim: false, directionHold: null,
   appeal: { state: 'none', quote: null, reason: null, source: null },
 })
 

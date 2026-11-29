@@ -1,4 +1,5 @@
 // File: src/domain/forge.ts
+import { ensureActionVerb } from './direction'
 import { groupsWithReceipt, lineInNotes } from './receipts'
 import type { RubricPoint, Rubric, Source } from './types'
 
@@ -6,7 +7,7 @@ export const MIN_POINTS = 3
 export const MAX_POINTS = 20
 export const MAX_GROUPS = 5
 
-export type DropReason = 'not_an_object' | 'note_line_missing' | 'no_group_with_receipt' | 'empty_text' | 'over_limit'
+export type DropReason = 'not_an_object' | 'note_line_missing' | 'no_group_with_receipt' | 'action_without_verb' | 'empty_text' | 'over_limit'
 export interface Dropped {
   reason: DropReason
   text: string
@@ -40,8 +41,10 @@ function buildPoint(raw: RawPoint, notes: string): RubricPoint | Dropped {
   if (text.length === 0) return { reason: 'empty_text', text: '' }
   const noteLine = str(raw.noteLine)
   if (!lineInNotes(noteLine, notes)) return { reason: 'note_line_missing', text }
-  const groups = groupsWithReceipt(rawGroups(raw.groups), noteLine).slice(0, MAX_GROUPS)
-  if (groups.length === 0) return { reason: 'no_group_with_receipt', text }
+  const receipted = groupsWithReceipt(rawGroups(raw.groups), noteLine).slice(0, MAX_GROUPS)
+  if (receipted.length === 0) return { reason: 'no_group_with_receipt', text }
+  const groups = ensureActionVerb(text, noteLine, receipted, MAX_GROUPS)
+  if (!groups) return { reason: 'action_without_verb', text }
   const ask = str(raw.ask) || `What do you do about this: ${text}?`
   const cue = str(raw.cue) || ask
   return { id: 'P0', text, noteLine, ask, cue, groups }
