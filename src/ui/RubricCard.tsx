@@ -42,7 +42,7 @@ export default function RubricCard() {
       <p className="meta"><Provenance rubric={rubric} /></p>
       <p className="counts" role="status">
         {kept} must-say point{kept === 1 ? '' : 's'} kept, each tied to a line of your own notes.
-        {rubric.dropped > 0 && ` ${rubric.dropped} forged point${rubric.dropped === 1 ? ' was' : 's were'} dropped because its note line was not found in your notes.`}
+        {rubric.dropped > 0 && ` ${rubric.dropped} forged point${rubric.dropped === 1 ? ' was' : 's were'} dropped because its note line was not found in your notes, or it said to stop something without naming the action.`}
       </p>
       {kept === 0 ? (
         <p className="callout" role="status">Every point has been removed. Go home to build a new rubric.</p>
