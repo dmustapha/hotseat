@@ -10,9 +10,7 @@ import type { Graded, Mode, Polarity, Rubric, RubricPoint, Source, Verdict } fro
  * Switching to 'gemini-3.8-flash' needs Dami's approval of critique elevation E-1 and a fall back to
  * 'gemini-3.5-flash-lite' on any 429; until then this stays unchanged.
  */
-// E-1 (approved by Dami 2026-11-29): the appeal judge is a stronger model than the cheap per-point voter.
-export const APPEALS_MODEL = 'gemini-3.8-flash'
-export const APPEALS_FALLBACK_MODEL = 'gemini-3.5-flash-lite'
+export const APPEALS_MODEL = 'gemini-3.5-flash-lite'
 
 const SYSTEM = [
   'You are a strict assistant to an oral examiner. You check whether a student\'s spoken answer states one required fact.',
