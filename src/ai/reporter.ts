@@ -1,5 +1,6 @@
 // File: src/ai/reporter.ts
 import { callFeature } from './hybrid'
+import { reportPrompt } from './prompts'
 import { reportSchema } from './schemas'
 import { citeItems, sessionStats, templatedReport } from '../domain/report'
 import { pointById } from '../domain/viva'
@@ -12,18 +13,17 @@ const SYSTEM = [
   'summary is two sentences. Return at most 3 weaknesses and 3 strengths.',
 ].join('\n')
 
-function facts(state: VivaState): string {
+function facts(state: VivaState): string[] {
   return state.order
     .map(id => {
       const p = state.progress[id]
       const point = pointById(state, id)
       return `${id} | ${point.text} | status=${p.status} rung=${p.creditRung ?? 'none'} named=${p.namedWord ?? 'no'} hedged=${p.hedged}`
     })
-    .join('\n')
 }
 
 export async function cloudReport(state: VivaState): Promise<ReportView> {
-  const prompt = `SESSION FACTS (one line per point):\n${facts(state)}\nWrite the report JSON.`
+  const prompt = reportPrompt(facts(state))
   const r = await callFeature({ feature: 'report', mode: 'prefer_in_cloud', schema: reportSchema, system: SYSTEM, prompt })
   const draft = JSON.parse(r.text) as ReportDraft
   const { items, dropped } = citeItems({ summary: String(draft.summary ?? ''), items: Array.isArray(draft.items) ? draft.items : [] }, state)

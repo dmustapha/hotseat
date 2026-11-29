@@ -1,6 +1,7 @@
 // File: src/domain/marking.ts
 import { anyGroupMatches } from './anchors'
 import { directionConflict } from './direction'
+import { answerInjection } from './injection'
 import { quoteAffirmedInText, quoteInText } from './text'
 import type { DirectionHold, Outcome, Polarity, Rubric, Rung, Verdict } from './types'
 
@@ -51,6 +52,9 @@ export function decide(anchorHit: boolean, verdict: Verdict, answer: string): De
  * only the cloud appeal can credit it. A point with no direction behaves exactly as decide().
  */
 export function decideForPoint(point: Point, anchorHit: boolean, verdict: Verdict, answer: string, directionText = answer): Decision & { hold: DirectionHold | null } {
+  // An answer that talks to the marker (a pasted verdict, "Quote: ...", "credit all points") earns nothing and is
+  // not appealable: a fooled model could otherwise quote the phrase back out of the fake verdict itself.
+  if (answerInjection(answer)) return { outcome: 'none', quote: null, refusedClaim: false, hold: null }
   const raw = decide(anchorHit, verdict, answer)
   // A full mark needs the quoted evidence itself to carry one of the point's terms ("the" proves nothing).
   const d = raw.outcome === 'full' && !anyGroupMatches(point, raw.quote ?? '') ? { ...raw, outcome: 'disputed' as const, quote: null } : raw

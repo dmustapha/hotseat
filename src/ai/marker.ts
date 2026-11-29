@@ -1,6 +1,7 @@
 // File: src/ai/marker.ts
 import { callFeature } from './hybrid'
 import { DeviceUnavailableError, deviceAvailability } from './device'
+import { batchPrompt, pointPrompt } from './prompts'
 import { batchVerdictSchema, verdictSchema } from './schemas'
 import { parseVerdict } from '../domain/marking'
 import type { Graded, Mode, Polarity, Rubric, RubricPoint, Source, Verdict } from '../domain/types'
@@ -20,16 +21,20 @@ const SYSTEM = [
   'polarity is "affirms" if the answer asserts the fact, "negates" if it denies it or says not to do it, "absent" if it does not address it.',
 ].join('\n')
 
-const asked = (question: string | null): string => (question ? `EXAMINER ASKED: ${question}\n` : '')
+/** The system prompt of every marking call (exported so the prompt-length test measures the real thing). */
+export const MARKER_SYSTEM = SYSTEM
 
-const POINT_PROMPT = (point: RubricPoint, answer: string, question: string | null): string =>
-  `REQUIRED FACT: ${point.text}\n${asked(question)}STUDENT ANSWER:\n"""\n${answer}\n"""\nReturn the verdict JSON.`
+/** Called with the error when a marking call fails: the vote is still "no vote" (ADR-006), the caller may say why. */
+export type OnMarkFailure = (message: string) => void
 
-async function markOne(point: RubricPoint, answer: string, mode: Mode, question: string | null = null): Promise<Graded> {
+const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
+
+async function markOne(point: RubricPoint, answer: string, mode: Mode, question: string | null = null, onFailure?: OnMarkFailure): Promise<Graded> {
   try {
-    const r = await callFeature({ feature: 'marking', mode, schema: verdictSchema, system: SYSTEM, prompt: POINT_PROMPT(point, answer, question) })
+    const r = await callFeature({ feature: 'marking', mode, schema: verdictSchema, system: SYSTEM, prompt: pointPrompt(point, answer, question) })
     return { pointId: point.id, verdict: parseVerdict(r.text), source: r.source }
-  } catch {
+  } catch (e) {
+    onFailure?.(messageOf(e))
     return { pointId: point.id, verdict: null, source: null }
   }
 }
@@ -45,9 +50,8 @@ const POLARITIES: Polarity[] = ['affirms', 'negates', 'absent']
 
 const noVote = (points: RubricPoint[]): Graded[] => points.map(p => ({ pointId: p.id, verdict: null, source: null }))
 
-async function markBatch(points: RubricPoint[], answer: string, question: string | null): Promise<Graded[]> {
-  const list = points.map(p => `- ${p.id}: ${p.text}`).join('\n')
-  const prompt = `REQUIRED FACTS:\n${list}\n${asked(question)}STUDENT ANSWER:\n"""\n${answer}\n"""\nReturn one verdict per fact id.`
+async function markBatch(points: RubricPoint[], answer: string, question: string | null, onFailure?: OnMarkFailure): Promise<Graded[]> {
+  const prompt = batchPrompt(points, answer, question)
   try {
     const r = await callFeature({ feature: 'marking', mode: 'only_in_cloud', schema: batchVerdictSchema, system: SYSTEM, prompt })
     const rows = ((JSON.parse(r.text) as { verdicts?: BatchRow[] }).verdicts ?? []) as BatchRow[]
@@ -60,7 +64,8 @@ async function markBatch(points: RubricPoint[], answer: string, question: string
       const verdict: Verdict = { credited: row.credited, quote: row.quote, polarity }
       return { pointId: p.id, verdict, source }
     })
-  } catch {
+  } catch (e) {
+    onFailure?.(messageOf(e))
     return noVote(points)
   }
 }
@@ -70,14 +75,14 @@ async function markBatch(points: RubricPoint[], answer: string, question: string
  * Without Nano: ONE batched cloud call (protects the Spark rate limit on a judge machine without Nano).
  * Under the privacy switch with no Nano ready: throw before anything is sent (SDK issue 10635 guard).
  */
-export async function markPoints(rubric: Rubric, pointIds: string[], answer: string, privacy: boolean, question: string | null = null): Promise<Graded[]> {
+export async function markPoints(rubric: Rubric, pointIds: string[], answer: string, privacy: boolean, question: string | null = null, onFailure?: OnMarkFailure): Promise<Graded[]> {
   const points = pointIds.map(id => rubric.points.find(p => p.id === id)).filter((p): p is RubricPoint => p !== undefined)
   const ready = (await deviceAvailability()) === 'available'
   if (privacy && !ready) throw new DeviceUnavailableError()
-  if (!ready) return markBatch(points, answer, question)
+  if (!ready) return markBatch(points, answer, question, onFailure)
   const mode: Mode = privacy ? 'only_on_device' : 'prefer_on_device'
   const out: Graded[] = []
-  for (const point of points) out.push(await markOne(point, answer, mode, question))
+  for (const point of points) out.push(await markOne(point, answer, mode, question, onFailure))
   return out
 }
 

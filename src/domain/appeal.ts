@@ -1,6 +1,7 @@
 // File: src/domain/appeal.ts
 import { anchorsMatch, anyGroupMatches } from './anchors'
 import { directionConflict, directionOf, directionReason } from './direction'
+import { answerInjection } from './injection'
 import { creditFor } from './marking'
 import { quoteAffirmedInText } from './text'
 import { pointById, transcriptOf } from './viva'
@@ -46,7 +47,8 @@ export function applyAppeal(state: VivaState, pointId: string, verdict: AppealVe
   const point = pointById(state, pointId)
   const transcript = transcriptOf(state)
   // The quote must sit inside ONE of the student's answers (never stitched across two turns) and not be negated there.
-  const verified = verdict.verdict === 'upheld' && verdict.polarity === 'affirms' && state.turns.some(t => quoteAffirmedInText(verdict.quote, t.answer))
+  // A turn that talks to the marker (a pasted verdict or quote label) is never evidence for an appeal.
+  const verified = verdict.verdict === 'upheld' && verdict.polarity === 'affirms' && state.turns.some(t => !answerInjection(t.answer) && quoteAffirmedInText(verdict.quote, t.answer))
   const wrongWay = verified ? wrongWayReason(point, p, verdict.quote) : null
   if (!verified || wrongWay) {
     const reason = wrongWay ?? (verdict.verdict === 'upheld' ? 'The cloud upheld but its quote is not in your words, so the mark stays.' : verdict.reason)

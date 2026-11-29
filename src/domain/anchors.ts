@@ -1,4 +1,5 @@
 // File: src/domain/anchors.ts
+import { MAX_NAMED_WORD_CHARS } from './limits'
 import { normalise } from './text'
 import type { AnchorGroup, RubricPoint } from './types'
 
@@ -69,5 +70,7 @@ export function namedWord(point: RubricPoint, text: string): string | null {
   const first = matched.find(h => !NUMBER_WORDS.test(h[0].trim()))
   if (!first) return null
   const lead = first[0].length - first[0].trimStart().length
-  return expandToWord(haystack, first.index + lead, first.index + first[0].length)
+  const word = expandToWord(haystack, first.index + lead, first.index + first[0].length)
+  // A run-on blob is not a word the examiner should repeat back ("You named transfusionaaaa...").
+  return word.length > MAX_NAMED_WORD_CHARS ? null : word
 }

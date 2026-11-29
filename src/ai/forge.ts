@@ -1,10 +1,12 @@
 // File: src/ai/forge.ts
 import { callFeature } from './hybrid'
+import { forgePrompt } from './prompts'
 import { forgeSchema } from './schemas'
 import { verifyForged } from '../domain/forge'
 import type { ForgeResult } from '../domain/forge'
+import { MAX_NOTES_CHARS } from '../domain/limits'
 
-export const MAX_NOTES_CHARS = 12_000
+export { MAX_NOTES_CHARS }
 
 const SYSTEM = [
   'You turn a student\'s revision notes into an oral-exam rubric.',
@@ -25,7 +27,7 @@ const SYSTEM = [
 
 export async function forgeRubric(notes: string, id: string): Promise<ForgeResult> {
   const trimmed = notes.slice(0, MAX_NOTES_CHARS)
-  const prompt = `NOTES:\n"""\n${trimmed}\n"""\nReturn the rubric JSON.`
+  const prompt = forgePrompt(trimmed)
   const result = await callFeature({ feature: 'forge', mode: 'only_in_cloud', schema: forgeSchema, system: SYSTEM, prompt })
   let raw: unknown
   try {

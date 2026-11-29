@@ -1,6 +1,7 @@
 // File: src/ai/adjudicator.ts
 import { callFeature } from './hybrid'
 import { APPEALS_MODEL } from './marker'
+import { appealPrompt } from './prompts'
 import { appealSchema } from './schemas'
 import { pointById, transcriptOf } from '../domain/viva'
 import type { AppealVerdict, Polarity, RubricPoint, Source, VivaState } from '../domain/types'
@@ -15,7 +16,7 @@ const SYSTEM = [
 ].join('\n')
 
 export async function adjudicateAnswer(point: RubricPoint, transcript: string): Promise<{ verdict: AppealVerdict; source: Source }> {
-  const prompt = `REQUIRED FACT: ${point.text}\nFROM THE STUDENT'S NOTES: ${point.noteLine}\nSTUDENT ANSWERS:\n"""\n${transcript}\n"""\nDecide the appeal.`
+  const prompt = appealPrompt(point, transcript)
   const r = await callFeature({ feature: 'appeal', mode: 'only_in_cloud', schema: appealSchema, system: SYSTEM, prompt, cloudModel: APPEALS_MODEL })
   const raw = JSON.parse(r.text) as Partial<AppealVerdict>
   if ((raw.verdict !== 'upheld' && raw.verdict !== 'denied') || typeof raw.quote !== 'string') {
