@@ -4,7 +4,12 @@
   "method": "SIMULATED offline in the page: window.fetch replaced by a rejecting function, navigator.onLine=false, 'offline' event dispatched. This is NOT a real Wi-Fi-off run; the video scene must be filmed with real Wi-Fi off (livetest).",
   "offline_observed": {
     "chip": "Offline",
-    "routing_board": {"Rubric Forge": "Locked while offline", "Marking": "Keeps working offline (on_device 1131 ms)", "Appeals": "Queued while offline", "Examiner's Report": "Templated while offline"},
+    "routing_board": {
+      "Rubric Forge": "Locked while offline",
+      "Marking": "Keeps working offline (on_device 1131 ms)",
+      "Appeals": "Queued while offline",
+      "Examiner's Report": "Templated while offline"
+    },
     "network_attempts_while_offline": 0,
     "typed_answer_marking": "on_device, six points credited with the student's own quoted words, no cloud call",
     "dispute_while_offline": "Glasgow-Blatchford point Disputed on-device: 'Appeal queued. It runs when data is available.' (2 cloud jobs waiting)"
@@ -14,5 +19,17 @@
     "appeal": "in_cloud 1659 ms, upheld, Credited 0.50 prompted (paraphrase, capped), quote shown",
     "score": "6.00 -> 6.50 of 8"
   },
-  "honest_notes": ["one run, one answer; simulated offline only", "the 'NO QUOTE, NO MARK' refusal fired correctly on the stop/reverse point: the model claimed credit but could not quote the student"]
+  "honest_notes": [
+    "one run, one answer; simulated offline only",
+    "the 'NO QUOTE, NO MARK' refusal fired correctly on the stop/reverse point: the model claimed credit but could not quote the student"
+  ],
+  "examiners_report_online": {
+    "route": "in_cloud 1463 ms",
+    "content": "7 of 8 points credited, 6 unprompted, 0 probed, 1 after a prompt; strengths and weaknesses each cite the student's own note line; Tomorrow's queue: 8 more scheduled, next in 1 day"
+  },
+  "privacy_switch_proof": {
+    "method": "wrapped window.fetch to log every request and flag any body containing the canary word ZEBRA77, switched 'Never send my answers' on, typed an answer containing the canary and a paraphrase that would normally trigger an appeal",
+    "result": "0 network requests during the whole answer (fetch log empty), canary never sent; Marking chip 'Laptop only, on_device 956 ms'; Appeals 'Locked by the privacy switch'; Examiner's Report 'Locked by the privacy switch'; page line 'Every mark so far was decided on this laptop.'",
+    "limit": "one run, JS-level request log (does not see requests made by browser internals); on-device inference makes no HTTP request by design"
+  }
 }

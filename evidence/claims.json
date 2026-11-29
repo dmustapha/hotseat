@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-29T19:19:18.658Z",
+  "at": "2026-11-29T20:51:10.210Z",
   "results": [
     {
       "name": "sponsor-adapter: hybrid.ts imports firebase/ai and calls getGenerativeModel",
