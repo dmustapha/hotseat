@@ -4,10 +4,9 @@ export type Theme = 'dark' | 'paper'
 
 export const THEME_KEY = 'hotseat.v1.theme'
 
-/** A stored choice always wins. With none, follow the display's light preference; otherwise the dark examiner room. */
-export function resolveTheme(stored: string | null, prefersLight: boolean): Theme {
-  if (stored === 'dark' || stored === 'paper') return stored
-  return prefersLight ? 'paper' : 'dark'
+/** A stored choice always wins. With none, the dark examiner room: the look is the product's signature and the demo video must not change with the recording machine's display setting. */
+export function resolveTheme(stored: string | null, _prefersLight?: boolean): Theme {
+  return stored === 'dark' || stored === 'paper' ? stored : 'dark'
 }
 
 function readStored(): string | null {

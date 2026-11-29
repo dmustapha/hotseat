@@ -70,7 +70,7 @@ describe('theme choice', () => {
   it('a stored choice wins, otherwise the display preference, otherwise dark', () => {
     expect(resolveTheme('paper', false)).toBe('paper')
     expect(resolveTheme('dark', true)).toBe('dark')
-    expect(resolveTheme(null, true)).toBe('paper')
+    expect(resolveTheme(null, true)).toBe('dark')
     expect(resolveTheme(null, false)).toBe('dark')
     expect(resolveTheme('neon', false)).toBe('dark')
   })
