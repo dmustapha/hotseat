@@ -1,14 +1,39 @@
 {
   "date": "2026-11-29",
   "where": "https://hotseat-viva.web.app (build of 2026-11-29 18:20), desktop Chrome 158 with Gemini Nano ready, driven by the lead",
-  "forge": { "route": "in_cloud", "ms": 3100, "pointsKept": 11, "criterion": "at least 6 kept", "verdict": "PASS", "note": "each point carries a verbatim note-line receipt and keyword anchors; one run, one set of notes" },
+  "forge": {
+    "route": "in_cloud",
+    "ms": 3100,
+    "pointsKept": 11,
+    "criterion": "at least 6 kept",
+    "verdict": "PASS",
+    "note": "each point carries a verbatim note-line receipt and keyword anchors; one run, one set of notes"
+  },
   "typedViva": {
     "answer": "I would resuscitate with IV fluids and cannulae, send bloods, give a PPI, arrange an urgent endoscopy and transfuse if needed. I would also give aspirin for the pain.",
-    "marking": { "route": "on_device", "ms": 841 },
-    "appeal": { "route": "in_cloud", "ms": 1696, "trigger": "keyword code and the local model disagreed on the PPI point", "verdict": "upheld, credited 0.50 paraphrase capped, quote 'give a PPI, arrange an urgent endoscopy'" },
+    "marking": {
+      "route": "on_device",
+      "ms": 841
+    },
+    "appeal": {
+      "route": "in_cloud",
+      "ms": 1696,
+      "trigger": "keyword code and the local model disagreed on the PPI point",
+      "verdict": "upheld, credited 0.50 paraphrase capped, quote 'give a PPI, arrange an urgent endoscopy'"
+    },
     "named_not_answered": "cannulae was named without its detail (two / large-bore missing): the examiner then moved to 'Anything else?'",
     "FAILURE_FOUND": "The point 'Warfarin and aspirin are examples of medications to stop or reverse' was CREDITED 1.00 unprompted on_device from the quote 'give aspirin for the pain'. Both voters agreed wrongly (cloud-forged anchor only needed the drug name; Nano agreed). Direction (give vs stop) was not checked.",
-    "status": "FIX IN PROGRESS (direction guard + forge action-verb anchors); re-test live after the fix before any claim"
+    "status": "FIXED and re-tested live"
   },
-  "honest_notes": ["one answer, one run: this is a live defect report, not an accuracy measurement", "the T2 adjudicator spike (fakesCredited 0) used the hand-authored rubric; the cloud-forged rubric's anchors were never measured (this was the listed unmeasured risk)"]
+  "honest_notes": [
+    "one answer, one run: this is a live defect report, not an accuracy measurement",
+    "the T2 adjudicator spike (fakesCredited 0) used the hand-authored rubric; the cloud-forged rubric's anchors were never measured (this was the listed unmeasured risk)"
+  ],
+  "retest_after_fix": {
+    "build": "hotseat-viva.web.app deploy of 2026-11-29 ~19:10 (direction guard + forge action-verb anchors)",
+    "forge": "in_cloud, 9 points kept this run (non-deterministic); stop-point anchors now 'stop / reverse / withhold AND anticoagulants / antiplatelets / NSAIDs'",
+    "same_answer": "identical typed answer incl. 'give aspirin for the pain'",
+    "result": "stop/reverse point stayed Open, 'aspirin was named without its detail' (NOT credited); PPI point disputed then upheld by the cloud at 0.50; two other points disputed and denied by the cloud; score 0.50 of 9; 3 of 9 points went to the cloud on this answer",
+    "honest": "one answer, one run; 3 of 9 points went to the cloud here, so do not state the 'about 9 in 10 on the laptop' figure beyond the measured 59 of 66 checks"
+  }
 }
