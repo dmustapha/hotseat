@@ -89,6 +89,8 @@ export default function App() {
   const presenting = route === 'close'
   useEffect(() => {
     void actions.refreshDevice().finally(markDeviceChecked)
+    // Appeals and the report that were waiting when the page was reloaded run again by themselves.
+    void actions.resumeQueue()
   }, [])
   useEffect(() => {
     if (import.meta.env.DEV || route === 'smoke') exposeDebugHook()

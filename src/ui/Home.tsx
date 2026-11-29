@@ -1,6 +1,7 @@
 // File: src/ui/Home.tsx
 import { useState } from 'react'
-import { daysUntil, dueQueue } from '../domain/ledger'
+import { daysToExam, dueQueue } from '../domain/ledger'
+import { MAX_NOTES_CHARS } from '../domain/limits'
 import { isDone } from '../domain/viva'
 import { SEED_NOTES } from '../seed/upper-gi-bleed'
 import { actions } from '../store/session-store'
@@ -8,7 +9,7 @@ import { Chip } from './Chip'
 import KeywordStrip from './KeywordStrip'
 import { useDeviceChecked } from './deviceChecked'
 import { go, useApp } from './hooks'
-import { examLine, friendlyError, nanoSentence, speechLabel } from './labels'
+import { examLine, friendlyError, nanoSentence, notesCapNote, speechLabel } from './labels'
 import { useToday } from './useToday'
 
 const MIN_NOTES = 80
@@ -68,7 +69,7 @@ function Resume() {
 function ExamDate() {
   const app = useApp()
   const today = useToday()
-  const days = daysUntil(app.settings.examDate, today)
+  const days = daysToExam(app.settings.examDate, today)
   return (
     <section className="card" aria-labelledby="exam-title">
       <h2 id="exam-title">{examLine(days)}</h2>
@@ -85,6 +86,7 @@ function PasteNotes() {
   const [notes, setNotes] = useState('')
   const forging = app.busy === 'forge'
   const short = notes.trim().length < MIN_NOTES
+  const capNote = notesCapNote(notes.length, MAX_NOTES_CHARS)
   const forge = async () => {
     if (await actions.forge(notes)) go('rubric')
   }
@@ -101,6 +103,7 @@ function PasteNotes() {
       </div>
       {!app.online && <p className="help" role="status">You are offline, so a new rubric cannot be built. The sample topic still works.</p>}
       {app.online && short && <p className="help">{notes.trim().length} of {MIN_NOTES} characters. A few full lines are enough.</p>}
+      {capNote && <p className="help" role="status">{capNote}</p>}
     </section>
   )
 }

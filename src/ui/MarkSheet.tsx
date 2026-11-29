@@ -6,7 +6,7 @@ import { actions } from '../store/session-store'
 import { SourceChip } from './Chip'
 import Icon from './Icon'
 import { useApp } from './hooks'
-import { appealLabel, creditLabel } from './labels'
+import { appealLabel, creditLabel, friendlyError } from './labels'
 
 function Status({ p }: { p: PointProgress }) {
   const hedge = p.hedged && <span className="hedge"> hedged</span>
@@ -37,7 +37,8 @@ function Appeal({ viva, id, p }: { viva: VivaState; id: string; p: PointProgress
         <button onClick={() => actions.appealPoint(id)} aria-describedby={`why-${id}`}>Appeal{app.online ? '' : ' (will queue)'}</button>
       )}
       <span id={`why-${id}`} role="status" className="appeal-text">
-        {text}{p.appeal.reason && p.appeal.state !== 'locked' ? ` ${p.appeal.reason}` : ''}
+        {/* A failed appeal's reason is a raw SDK message ("[429 Too Many Requests]"): the student reads plain words. */}
+        {text}{p.appeal.reason && p.appeal.state !== 'locked' ? ` ${p.appeal.state === 'error' ? friendlyError(p.appeal.reason) : p.appeal.reason}` : ''}
       </span>
       {askable && app.settings.privacy && <span className="appeal-text">{appealLabel('locked')}</span>}
     </div>

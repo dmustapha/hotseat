@@ -1,5 +1,6 @@
 // File: src/domain/speechhints.ts
 // Pure: the words the examiner expects, handed to the on-device recognizer as gentle hints.
+import { normalise } from './text'
 import type { Rubric } from './types'
 
 export const MAX_HINTS = 40
@@ -27,3 +28,15 @@ export function speechHints(rubric: Rubric | null): string[] {
   }
   return out
 }
+
+/**
+ * Hint-echo guard. A biased recogniser can "hear" the hint list itself. A spoken transcript made ONLY of hint words
+ * (three or more, nothing else) is treated as a possible mishearing and is not marked; the student says it again.
+ */
+export function isHintEcho(transcript: string, hints: string[]): boolean {
+  const vocab = new Set(hints.flatMap(h => normalise(h).split(' ')).filter(w => w.length > 0))
+  const words = normalise(transcript).split(' ').filter(w => w.length > 0)
+  return words.length >= 3 && words.every(w => vocab.has(w))
+}
+
+export const HINT_ECHO_NOTE = 'The recogniser returned only the words the examiner expects, which can be a mishearing, so nothing was marked. Say it again in a sentence, or type it.'

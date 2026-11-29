@@ -8,11 +8,13 @@ export function load<T>(key: string, fallback: T): T {
   }
 }
 
-export function save(key: string, value: unknown): void {
+/** False when the browser refused the write (quota, private window): the app keeps working in memory and says so. */
+export function save(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
-    // Storage unavailable (private window or quota): the app keeps working in memory.
+    return false
   }
 }
 

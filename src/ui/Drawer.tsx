@@ -9,7 +9,7 @@ import type { Job } from '../store/queue'
 import { actions } from '../store/session-store'
 import { SourceChip } from './Chip'
 import { useApp } from './hooks'
-import { kbLabel } from './labels'
+import { friendlyError, kbLabel } from './labels'
 import { useToday } from './useToday'
 
 export type DrawerTab = 'window' | 'report'
@@ -42,7 +42,7 @@ function DataWindow() {
           {pending.map(j => (
             <li key={j.id}>
               <span>{jobName(j, texts)}</span>
-              <span className="job-state">{JOB_STATE[j.status]}{j.error ? `: ${j.error}` : ''}</span>
+              <span className="job-state">{JOB_STATE[j.status]}{j.error ? `: ${friendlyError(j.error)}` : ''}</span>
             </li>
           ))}
         </ul>

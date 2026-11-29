@@ -1,6 +1,7 @@
 // File: src/ui/useAnswerInput.ts
 // Owns the answer box: typed text, optional local speech, and the examiner's voice. Typed and spoken answers share one submit path.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { micErrorNote, toggleListening } from '../speech/micControl'
 import { listen } from '../speech/recognizer'
 import type { Listening } from '../speech/recognizer'
 import { speak, stopSpeaking } from '../speech/voice'
@@ -43,30 +44,38 @@ export function useAnswerInput(promptText: string, spoken: boolean, lang: string
 
   const stopMic = useCallback(() => {
     micRef.current?.stop()
+    micRef.current = null
     setMic(null)
   }, [])
 
   const toggleMic = (): void => {
-    if (mic) return stopMic()
-    stopSpeaking() // the mic must not hear the examiner's own voice
-    const l = listen({
-      lang,
-      hints,
-      onText: t => {
-        setRecognised(t)
-        setText(t)
-      },
-      onEnd: () => setMic(null),
-      onError: m => setMicNote(`The microphone stopped: ${m}. You can keep typing.`),
+    // The ref, not the rendered state: two presses in one frame must not start two recognisers.
+    const wasListening = micRef.current !== null
+    const l = toggleListening(micRef, () => {
+      stopSpeaking() // the mic must not hear the examiner's own voice
+      return listen({
+        lang,
+        hints,
+        onText: t => {
+          setRecognised(t)
+          setText(t)
+        },
+        onEnd: () => {
+          micRef.current = null
+          setMic(null)
+        },
+        onError: code => setMicNote(micErrorNote(code)),
+      })
     })
-    setMicNote(l ? '' : 'This browser cannot recognise speech on the laptop only, so the microphone is off. Type your answer instead.')
+    if (!wasListening) setMicNote(l ? '' : 'This browser cannot recognise speech on the laptop only, so the microphone is off. Type your answer instead.')
     setMic(l)
   }
 
   const submit = async (): Promise<void> => {
     stopMic()
     const sent = text
-    await actions.submitAnswer(sent, recognised || sent)
+    const fromSpeech = recognised !== '' && recognised === sent
+    await actions.submitAnswer(sent, recognised || sent, fromSpeech)
     if (store.get().error === null) {
       // Keep anything the student typed while the answer was being marked.
       setText(t => (t === sent ? '' : t))

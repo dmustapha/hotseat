@@ -67,7 +67,12 @@ export function micOffNote(s: SpeechStatus): string {
 /** Plain words for the errors a student can actually hit; the raw message stays in the console. */
 export function friendlyError(message: string): string {
   if (/nothing was sent/i.test(message)) return message
+  // A marking call that failed keeps the turn: say what went wrong AND that the answer is still there.
+  const failed = /^Nothing was marked: (.*)$/s.exec(message)
+  if (failed) return `Nothing was marked, and your answer is still in the box. ${friendlyError(failed[1])}`
   if (/did not answer within/i.test(message)) return 'The model took too long to answer, so nothing was marked. Try again.'
+  // Chrome's Prompt API rejects an over-window input with QuotaExceededError: that is length, not the cloud quota.
+  if (/input is too large|too long|context window|QuotaExceededError/i.test(message)) return 'The answer is too long for the model on this laptop. Shorten it and answer again.'
   if (/429|quota|resource.?exhausted|rate/i.test(message)) return 'The free cloud quota is busy right now. Wait a minute and try again.'
   if (/app.?check|recaptcha|403|permission/i.test(message)) return 'The cloud refused this browser\'s security check. Reload the page and try again.'
   if (/fetch|network|offline|failed to fetch|unavailable/i.test(message)) return 'The cloud could not be reached. Check the connection and try again.'
@@ -92,6 +97,7 @@ export const creditLabel = (credit: number, rung: Rung | null): string => `${cre
 /** The exam-date line on Home. */
 export function examLine(days: number | null): string {
   if (days === null) return 'When is your viva? Set the date and the revision queue paces itself.'
+  if (days < 0) return 'That viva date has passed. Set the next one and the revision queue paces itself.'
   if (days === 0) return 'Your viva is today. Who is examining you?'
   return `Your viva is in ${days} day${days === 1 ? '' : 's'}. Who is examining you?`
 }
@@ -118,4 +124,16 @@ export function browserLabel(ua: string): string {
 export function dateLabel(iso: string): string {
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** Shown under the notes box when the notes are longer than the forge reads. */
+export function notesCapNote(length: number, cap: number): string | null {
+  if (length <= cap) return null
+  return `Your notes are ${length.toLocaleString('en-GB')} characters. Only the first ${cap.toLocaleString('en-GB')} go to the forge, so later lines cannot become points. Paste one topic at a time.`
+}
+
+/** Shown under the answer box near and over the cap. */
+export function answerLengthNote(length: number, cap: number): string | null {
+  if (length <= cap * 0.9) return null
+  return length > cap ? `${length} of ${cap} characters: shorten the answer to send it.` : `${length} of ${cap} characters.`
 }

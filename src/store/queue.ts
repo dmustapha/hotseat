@@ -23,7 +23,7 @@ export const loadQueue = (): Job[] => {
   const raw = load<unknown>(KEYS.queue, [])
   return (Array.isArray(raw) ? raw.filter(isJob) : []).map(j => (j.status === 'running' ? { ...j, status: 'queued' as const } : j))
 }
-export const saveQueue = (jobs: Job[]): void => save(KEYS.queue, jobs)
+export const saveQueue = (jobs: Job[]): boolean => save(KEYS.queue, jobs)
 
 export const MAX_TRIES = 3
 

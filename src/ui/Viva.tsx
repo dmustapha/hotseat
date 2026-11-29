@@ -13,7 +13,8 @@ import EmptyState from './EmptyState'
 import Icon from './Icon'
 import MarkSheet from './MarkSheet'
 import { useApp } from './hooks'
-import { friendlyError, micOffNote } from './labels'
+import { answerLengthNote, friendlyError, micOffNote } from './labels'
+import { MAX_ANSWER_CHARS } from '../domain/limits'
 import { speechHints } from '../domain/speechhints'
 import { useAnswerInput } from './useAnswerInput'
 import type { AnswerInput } from './useAnswerInput'
@@ -59,7 +60,9 @@ function AnswerBox({ input }: { input: AnswerInput }) {
   const prompt = app.viva?.prompt.kind
   const ref = useRef<HTMLTextAreaElement>(null)
   const marking = app.busy === 'mark'
-  const canSend = !marking && input.text.trim().length > 0
+  const tooLong = input.text.length > MAX_ANSWER_CHARS
+  const lengthNote = answerLengthNote(input.text.length, MAX_ANSWER_CHARS)
+  const canSend = !marking && !tooLong && input.text.trim().length > 0
   const edited = input.recognised ? editedWordCount(input.recognised, input.text) : 0
   const send = async () => {
     await input.submit()
@@ -77,6 +80,7 @@ function AnswerBox({ input }: { input: AnswerInput }) {
       <textarea id="typed-input" data-testid="typed-input" ref={ref} rows={4} value={input.text} onChange={e => input.setText(e.target.value)} onKeyDown={onKey} aria-describedby="answer-help" placeholder="Type your answer, or press Speak" />
       <p id="answer-help" className="help">Press Control or Command plus Enter to send. Typing and speaking go through the same marking.</p>
       {isHedged(input.text) && <p className="hedge" role="status">{COMMIT_LINE}</p>}
+      {lengthNote && <p className="help" role="status">{lengthNote}</p>}
       {input.recognised && <small>{edited} word{edited === 1 ? '' : 's'} corrected. The corrected text is what gets marked.</small>}
       <div className="cta">
         <button className="primary" disabled={!canSend} onClick={() => void send()} aria-busy={marking}>{marking ? 'Marking' : 'Answer'}</button>

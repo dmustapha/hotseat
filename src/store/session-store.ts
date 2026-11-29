@@ -7,7 +7,10 @@ import { onRoute, wakeDeviceModel } from '../ai/hybrid'
 import { markPoints } from '../ai/marker'
 import { cloudReport } from '../ai/reporter'
 import { canAppeal, applyAppeal, markAppealState } from '../domain/appeal'
-import { dayNumber, daysUntil, dueQueue, updateLedger } from '../domain/ledger'
+import { INJECTION_NOTE, answerInjection } from '../domain/injection'
+import { daysUntil, dueQueue, localDayNumber, updateLedger } from '../domain/ledger'
+import { MAX_ANSWER_CHARS } from '../domain/limits'
+import { HINT_ECHO_NOTE, isHintEcho, speechHints } from '../domain/speechhints'
 import { templatedReport } from '../domain/report'
 import type { ReportView } from '../domain/report'
 import { afterReveal, applyGrades, candidates, isDone, startViva } from '../domain/viva'
@@ -21,6 +24,7 @@ import { clearDone, enqueue, loadQueue, resetTries, saveQueue, setJob, waiting }
 import type { Job } from './queue'
 import { loadSettings, saveSettings } from './settings'
 import type { Settings } from './settings'
+import { OTHER_TAB_NOTE, RESTORE_NOTE, STORAGE_NOTE, isRubric, isViva, settleInterrupted } from './restore'
 import { KEYS, load, save } from './storage'
 
 export interface DeviceStatus {
@@ -46,20 +50,30 @@ export interface AppState {
   error: string | null
 }
 
-const initial = (): AppState => ({
-  settings: loadSettings(),
-  rubric: load<Rubric | null>(KEYS.rubric, null),
-  viva: load<VivaState | null>(KEYS.viva, null),
-  routes: [],
-  queue: loadQueue(),
-  ledger: loadLedger(),
-  report: null,
-  device: { availability: 'unavailable', woken: false, progress: null, speech: 'unavailable' },
-  online: typeof navigator === 'undefined' ? true : navigator.onLine,
-  busy: null,
-  draining: false,
-  error: null,
-})
+/** Restore what the screens can read; drop (and say so) anything that is not the current shape. */
+function initial(): AppState {
+  const storedRubric = load<unknown>(KEYS.rubric, null)
+  const storedViva = load<unknown>(KEYS.viva, null)
+  const rubric = isRubric(storedRubric) ? storedRubric : null
+  const queue = loadQueue()
+  const hasJob = (pointId: string): boolean => waiting(queue).some(j => j.kind === 'appeal' && j.pointId === pointId)
+  const viva = isViva(storedViva) ? settleInterrupted(storedViva, hasJob) : null
+  const damaged = (storedRubric !== null && !rubric) || (storedViva !== null && !viva)
+  return {
+    settings: loadSettings(),
+    rubric,
+    viva,
+    routes: [],
+    queue,
+    ledger: loadLedger(),
+    report: null,
+    device: { availability: 'unavailable', woken: false, progress: null, speech: 'unavailable' },
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    busy: null,
+    draining: false,
+    error: damaged ? RESTORE_NOTE : null,
+  }
+}
 
 let state: AppState = initial()
 const subs = new Set<() => void>()
@@ -82,13 +96,16 @@ function scheduleRetry(): void {
   }, RETRY_DELAYS_MS[retryStep++])
 }
 
+/** Said once per page view: a refused write (quota, private window) must not lose the session silently. */
+let storageWarned = false
+
 function set(patch: Partial<AppState>): void {
   state = { ...state, ...patch }
-  save(KEYS.rubric, state.rubric)
-  save(KEYS.viva, state.viva)
-  saveQueue(state.queue)
-  saveLedger(state.ledger)
-  saveSettings(state.settings)
+  const saved = [save(KEYS.rubric, state.rubric), save(KEYS.viva, state.viva), saveQueue(state.queue), saveLedger(state.ledger), saveSettings(state.settings)]
+  if (!saved.every(Boolean) && !storageWarned) {
+    storageWarned = true
+    state = { ...state, error: STORAGE_NOTE }
+  }
   subs.forEach(fn => fn())
 }
 
@@ -109,6 +126,13 @@ if (typeof window !== 'undefined') {
     void actions.drainQueue()
   })
   window.addEventListener('offline', () => set({ online: false }))
+  // Another tab wrote the same keys: both tabs keep their own copy and the last write wins, so say it once.
+  let otherTabWarned = false
+  window.addEventListener('storage', (e: { key?: string | null }) => {
+    if (otherTabWarned || typeof e?.key !== 'string' || !e.key.startsWith('hotseat.')) return
+    otherTabWarned = true
+    set({ error: OTHER_TAB_NOTE })
+  })
 }
 
 const fail = (e: unknown): void => set({ busy: null, error: e instanceof Error ? e.message : String(e) })
@@ -133,6 +157,7 @@ export const actions = {
 
   /** Must run from a click: starts the on-device download and warms the model. */
   async wake(): Promise<void> {
+    if (state.busy === 'wake') return
     set({ busy: 'wake', error: null, device: { ...state.device, progress: 0 } })
     try {
       await wakeDeviceModel(p => set({ device: { ...state.device, progress: p } }))
@@ -148,6 +173,8 @@ export const actions = {
   },
 
   async forge(notes: string): Promise<boolean> {
+    // A double click (or Enter repeat) before the button re-renders must not start a second cloud forge.
+    if (state.busy === 'forge') return false
     set({ busy: 'forge', error: null })
     try {
       const result = await forgeRubric(notes, `forged-${Date.now()}`)
@@ -172,7 +199,7 @@ export const actions = {
   startSession(onlyDue = false): void {
     const r = state.rubric
     if (!r) return
-    const today = dayNumber(Date.now())
+    const today = localDayNumber(Date.now())
     const due = onlyDue ? dueQueue(state.ledger, r.id, today).map(e => e.pointId) : undefined
     set({ viva: startViva(r, due && due.length > 0 ? due : undefined), report: null, error: null })
   },
@@ -186,14 +213,25 @@ export const actions = {
     if (isDone(advanced)) await actions.finishSession()
   },
 
-  async submitAnswer(text: string, recognised: string): Promise<void> {
+  /**
+   * fromSpeech: the text is an unedited local transcript (the hint-echo guard applies only then).
+   * Refusals below keep the turn: the answer stays in the box and the ladder does not move.
+   */
+  async submitAnswer(text: string, recognised: string, fromSpeech = false): Promise<void> {
     const viva = state.viva
     // busy === 'mark' guards a double submit (Cmd+Enter key repeat, or a click and the shortcut in one frame).
     if (!viva || isDone(viva) || text.trim().length === 0 || state.busy === 'mark') return
+    if (text.length > MAX_ANSWER_CHARS) return set({ error: `This answer is ${text.length} characters; the examiner takes up to ${MAX_ANSWER_CHARS}. Shorten it and answer again. Nothing was marked.` })
+    if (answerInjection(text)) return set({ error: INJECTION_NOTE })
+    if (fromSpeech && isHintEcho(text, speechHints(viva.rubric))) return set({ error: HINT_ECHO_NOTE })
     set({ busy: 'mark', error: null })
     try {
       const ids = candidates(viva, text)
-      const grades = ids.length > 0 ? await markPoints(viva.rubric, ids, text, state.settings.privacy, viva.prompt.kind === 'targeted' ? viva.prompt.text : null) : []
+      let failure: string | null = null
+      const grades = ids.length > 0 ? await markPoints(viva.rubric, ids, text, state.settings.privacy, viva.prompt.kind === 'targeted' ? viva.prompt.text : null, m => { failure = m }) : []
+      // Every vote failed (a 429, an App Check refusal, a timeout, Nano erroring): nothing was decided, so the turn is
+      // kept and the student is told in plain words, instead of the ladder moving on (and revealing a point) silently.
+      if (failure !== null && grades.every(g => g.verdict === null)) return set({ busy: null, error: `Nothing was marked: ${failure}` })
       // Re-read the session: an appeal may have landed while the marker was running.
       const current = state.viva ?? viva
       const advanced = applyGrades(current, text, grades, editedWordCount(recognised, text), Date.now())
@@ -220,6 +258,12 @@ export const actions = {
     }
     set({ viva: markAppealState(v, pointId, { state: 'queued', reason: null }), queue: enqueue(state.queue, 'appeal', pointId, Date.now(), String(v.startedAt)) })
     if (state.online) void actions.drainQueue()
+  },
+
+  /** After a reload: jobs saved as waiting run again without waiting for the next online event or answer. */
+  resumeQueue(): Promise<void> {
+    if (!state.online || state.settings.privacy || waiting(state.queue).length === 0) return Promise.resolve()
+    return actions.drainQueue()
   },
 
   /** Run every waiting cloud job. Called when data returns and from the Data Window button (manual resets failed jobs' tries). */
@@ -253,7 +297,7 @@ export const actions = {
   async finishSession(): Promise<void> {
     const v = state.viva
     if (!v) return
-    const today = dayNumber(Date.now())
+    const today = localDayNumber(Date.now())
     const days = daysUntil(state.settings.examDate, today)
     if (!state.settings.privacy) await actions.drainQueue() // let in-flight and waiting appeals land before the ledger and report read the marks
     const done = state.viva ?? v
@@ -324,7 +368,9 @@ async function runJob(job: Job): Promise<void> {
     set({ queue: setJob(state.queue, job.id, 'done') })
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e)
-    if (state.viva && job.pointId && sameSession(job)) set({ viva: markAppealState(state.viva, job.pointId, { state: 'error', reason: message }) })
+    // Under the privacy switch a failed appeal is locked, not "try again" (pressing Appeal would only lock it).
+    const failed = state.settings.privacy ? { state: 'locked' as const, reason: 'Never send my answers is on.' } : { state: 'error' as const, reason: message }
+    if (state.viva && job.pointId && sameSession(job)) set({ viva: markAppealState(state.viva, job.pointId, failed) })
     set({ queue: setJob(state.queue, job.id, 'error', message) })
   }
 }
