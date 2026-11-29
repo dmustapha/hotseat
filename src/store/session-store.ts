@@ -161,7 +161,8 @@ export const actions = {
 
   async submitAnswer(text: string, recognised: string): Promise<void> {
     const viva = state.viva
-    if (!viva || isDone(viva) || text.trim().length === 0) return
+    // busy === 'mark' guards a double submit (Cmd+Enter key repeat, or a click and the shortcut in one frame).
+    if (!viva || isDone(viva) || text.trim().length === 0 || state.busy === 'mark') return
     set({ busy: 'mark', error: null })
     try {
       const ids = candidates(viva, text)

@@ -100,11 +100,16 @@ async function ensureDevice(model: GenerativeModel, mode: Mode): Promise<void> {
 
 /** A hung cloud request (seen with gemini-3.8-flash on 2026-11-29) must surface as an error, never freeze the UI. */
 export const CLOUD_TIMEOUT_MS = 25_000
+/**
+ * Calls that may run on the laptop get a longer ceiling (a cold Nano create took about 10 s on the demo Mac), but
+ * never none: a hung on-device or prefer_in_cloud call would otherwise leave the viva stuck on "Marking" for good.
+ */
+export const DEVICE_TIMEOUT_MS = 45_000
 
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+function withTimeout<T>(p: Promise<T>, ms: number, who: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`The cloud model did not answer within ${ms / 1000} seconds.`)), ms)
+    timer = setTimeout(() => reject(new Error(`The ${who} did not answer within ${ms / 1000} seconds.`)), ms)
   })
   return Promise.race([p, timeout]).finally(() => clearTimeout(timer))
 }
@@ -113,9 +118,9 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 export async function callFeature(o: CallOptions): Promise<CallResult> {
   const started = performance.now()
   const model = modelFor(o)
-  await ensureDevice(model, o.mode)
-  const generating = model.generateContent(o.prompt)
-  const result = o.mode === 'only_in_cloud' ? await withTimeout(generating, CLOUD_TIMEOUT_MS) : await generating
+  const cloudOnly = o.mode === 'only_in_cloud'
+  const work = ensureDevice(model, o.mode).then(() => model.generateContent(o.prompt))
+  const result = await withTimeout(work, cloudOnly ? CLOUD_TIMEOUT_MS : DEVICE_TIMEOUT_MS, cloudOnly ? 'cloud model' : 'model')
   const text = result.response.text()
   const source: Source = result.response.inferenceSource === InferenceSource.ON_DEVICE ? 'on_device' : 'in_cloud'
   const ms = Math.round(performance.now() - started)
