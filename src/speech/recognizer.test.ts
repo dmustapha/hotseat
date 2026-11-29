@@ -72,12 +72,26 @@ describe('install local pack', () => {
   it('returns false without install support and on a throw, true on success with quality dictation', async () => {
     install(fakeCtor().Rec)
     expect(await installLocalPack('en-NG')).toBe(false)
-    install(fakeCtor({ install: vi.fn().mockRejectedValue(new Error('x')) }).Rec)
+    install(fakeCtor({ available: vi.fn().mockResolvedValue('downloadable'), install: vi.fn().mockRejectedValue(new Error('x')) }).Rec)
     expect(await installLocalPack('en-NG')).toBe(false)
     const inst = vi.fn().mockResolvedValue(true)
-    install(fakeCtor({ install: inst }).Rec)
+    install(fakeCtor({ available: vi.fn().mockResolvedValue('downloadable'), install: inst }).Rec)
     expect(await installLocalPack('en-NG')).toBe(true)
     expect(inst).toHaveBeenCalledWith({ langs: ['en-NG'], processLocally: true, quality: 'dictation' })
+  })
+  it('falls back to the default quality when dictation is unavailable (the demo Mac, Chrome 158)', async () => {
+    const available = vi.fn(async (o: unknown) => ((o as { quality?: string }).quality === 'dictation' ? 'unavailable' : 'downloadable'))
+    const inst = vi.fn().mockResolvedValue(true)
+    install(fakeCtor({ available, install: inst }).Rec)
+    expect(await localSpeechStatus('en-NG')).toBe('downloadable')
+    expect(await installLocalPack('en-NG')).toBe(true)
+    expect(inst).toHaveBeenCalledWith({ langs: ['en-NG'], processLocally: true })
+  })
+  it('does not install when no quality level has a pack', async () => {
+    const inst = vi.fn()
+    install(fakeCtor({ available: vi.fn().mockResolvedValue('unavailable'), install: inst }).Rec)
+    expect(await installLocalPack('en-NG')).toBe(false)
+    expect(inst).not.toHaveBeenCalled()
   })
 })
 

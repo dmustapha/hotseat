@@ -33,13 +33,26 @@ const ctor = (): RecognitionCtor | undefined => {
   return g.SpeechRecognition ?? g.webkitSpeechRecognition
 }
 
+/**
+ * Best on-device quality this machine has a pack for. Measured on the demo Mac (Chrome 158, 2026-11-29): 'dictation'
+ * and 'conversation' report "unavailable" while the default level reports "downloadable", so asking only for
+ * 'dictation' (RB-4) made the install fail. Try dictation first, then fall back to the default level.
+ */
+async function pickQuality(C: RecognitionCtor, lang: string): Promise<{ quality?: string; status: string }> {
+  for (const quality of ['dictation', undefined]) {
+    const status = await C.available!({ langs: [lang], processLocally: true, ...(quality ? { quality } : {}) })
+    if (status !== 'unavailable') return { quality, status }
+  }
+  return { status: 'unavailable' }
+}
+
 export async function localSpeechStatus(lang: string): Promise<SpeechStatus> {
   const C = ctor()
   if (!C || !C.available) return 'unavailable'
   try {
-    const s = await C.available({ langs: [lang], processLocally: true, quality: 'dictation' }) // [VERIFIED option name] RB-4; stays 'downloadable' until install() has run
-    if (s === 'available') return 'ready'
-    if (s === 'downloadable' || s === 'downloading') return s
+    const { status } = await pickQuality(C, lang) // stays 'downloadable' until install() has run
+    if (status === 'available') return 'ready'
+    if (status === 'downloadable' || status === 'downloading') return status
     return 'unavailable'
   } catch {
     return 'unavailable'
@@ -49,9 +62,11 @@ export async function localSpeechStatus(lang: string): Promise<SpeechStatus> {
 /** Download the on-device language pack. Needs a user gesture. */
 export async function installLocalPack(lang: string): Promise<boolean> {
   const C = ctor()
-  if (!C || !C.install) return false
+  if (!C || !C.install || !C.available) return false
   try {
-    return await C.install({ langs: [lang], processLocally: true, quality: 'dictation' }) // [VERIFIED option name] RB-4
+    const { quality, status } = await pickQuality(C, lang)
+    if (status === 'unavailable') return false
+    return await C.install({ langs: [lang], processLocally: true, ...(quality ? { quality } : {}) })
   } catch {
     return false
   }
