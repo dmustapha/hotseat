@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "where": "hosted page https://hotseat-viva.web.app/#/viva, Chrome 158 with Gemini Nano, driven by the lead",
+  "method": "SIMULATED offline in the page: window.fetch replaced by a rejecting function, navigator.onLine=false, 'offline' event dispatched. This is NOT a real Wi-Fi-off run; the video scene must be filmed with real Wi-Fi off (livetest).",
+  "offline_observed": {
+    "chip": "Offline",
+    "routing_board": {"Rubric Forge": "Locked while offline", "Marking": "Keeps working offline (on_device 1131 ms)", "Appeals": "Queued while offline", "Examiner's Report": "Templated while offline"},
+    "network_attempts_while_offline": 0,
+    "typed_answer_marking": "on_device, six points credited with the student's own quoted words, no cloud call",
+    "dispute_while_offline": "Glasgow-Blatchford point Disputed on-device: 'Appeal queued. It runs when data is available.' (2 cloud jobs waiting)"
+  },
+  "back_online": {
+    "queue": "drained automatically to 0",
+    "appeal": "in_cloud 1659 ms, upheld, Credited 0.50 prompted (paraphrase, capped), quote shown",
+    "score": "6.00 -> 6.50 of 8"
+  },
+  "honest_notes": ["one run, one answer; simulated offline only", "the 'NO QUOTE, NO MARK' refusal fired correctly on the stop/reverse point: the model claimed credit but could not quote the student"]
+}
