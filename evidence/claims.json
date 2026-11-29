@@ -1,0 +1,71 @@
+{
+  "at": "2026-11-29T17:23:00.685Z",
+  "results": [
+    {
+      "name": "sponsor-adapter: hybrid.ts imports firebase/ai and calls getGenerativeModel",
+      "ok": true,
+      "detail": "src/ai/hybrid.ts"
+    },
+    {
+      "name": "sponsor-adapter: inferenceSource is read",
+      "ok": true,
+      "detail": "src/ai/hybrid.ts"
+    },
+    {
+      "name": "feature-routing: forge calls Firebase AI Logic through callFeature()",
+      "ok": true,
+      "detail": "src/ai/*.ts"
+    },
+    {
+      "name": "feature-routing: marking calls Firebase AI Logic through callFeature()",
+      "ok": true,
+      "detail": "src/ai/*.ts"
+    },
+    {
+      "name": "feature-routing: appeal calls Firebase AI Logic through callFeature()",
+      "ok": true,
+      "detail": "src/ai/*.ts"
+    },
+    {
+      "name": "feature-routing: report calls Firebase AI Logic through callFeature()",
+      "ok": true,
+      "detail": "src/ai/*.ts"
+    },
+    {
+      "name": "dependency-flow: only src/ai imports src/firebase",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dependency-flow: src/domain imports nothing outward",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dependency-flow: domain does not import seed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-secrets: no API key pattern in src",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy: appeals lock under the privacy switch",
+      "ok": true,
+      "detail": "src/store/session-store.ts"
+    },
+    {
+      "name": "privacy: marker refuses to call when Nano is not ready under privacy",
+      "ok": true,
+      "detail": "src/ai/marker.ts"
+    }
+  ],
+  "calibration": {
+    "state": "NOT_CLAIMED",
+    "lines": [
+      "NO SAVED RUN YET (saved-run.json has run: null)"
+    ]
+  }
+}
