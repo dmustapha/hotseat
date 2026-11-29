@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "verify:claims": "node scripts/verify-claims.mjs --strict",
+    "verify:c0": "node scripts/verify-claims.mjs",
+    "deploy": "npm run build && npx firebase-tools deploy --only hosting:hotseat-viva --project fir-1-9e222"
   },
   "dependencies": {
     "firebase": "^13.4.0",
