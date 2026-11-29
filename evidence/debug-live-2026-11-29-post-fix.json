@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "where": "https://hotseat-viva.web.app deployed after the debug fix round (commits 733b621..cec8d64), Chrome 158 with Gemini Nano, driven by the lead",
+  "headers_live": ["content-security-policy: frame-ancestors 'none'", "permissions-policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()", "x-frame-options: DENY", "x-content-type-options: nosniff", "referrer-policy: strict-origin-when-cross-origin"],
+  "L2_direction_unpunctuated": {
+    "answer": "I would stop warfarin then give aspirin for the pain.",
+    "result": "stop/reverse point Disputed on_device, never credited",
+    "after_privacy_off_and_appeal": "cloud denied in 1371 ms: 'You stopped warfarin but incorrectly stated that you would give aspirin instead of stopping all required medications.'"
+  },
+  "L1_bluff_and_probe": {
+    "bluff": "Resuscitate, ABC, fluids, PPI, endoscopy, transfuse, monitor, call the seniors",
+    "nothing_to_add_button": "examiner pressed: 'You named endoscopy. Within what time?'",
+    "probe_answer": "Within 24 hours.",
+    "credit": "Urgent endoscopy within 24 hours: on_device, Credited 0.75, probed, quote 'Within 24 hours.'"
+  },
+  "privacy_lock_then_unlock": "with the switch on, appeal locked ('Appeals are locked while Never send my answers is on'); after switching off the Appeal button works",
+  "honest_notes": ["one run each, one rubric, one answer each: live defect checks, not accuracy claims", "L3 L5 L6 (layout at 1440, Speak while the examiner talks, real Wi-Fi toggle) not yet run"]
+}
