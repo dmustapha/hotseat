@@ -1,7 +1,10 @@
 // File: src/ui/labels.ts
 // Plain-language wording for the Routing Board and screens. Pure, no React, no SDK.
 import type { DeviceAvailability } from '../ai/device'
+import { INJECTION_NOTE } from '../domain/injection'
+import { HINT_ECHO_NOTE } from '../domain/speechhints'
 import type { AppealState, Feature, Mode, Rung, Source } from '../domain/types'
+import { OTHER_TAB_NOTE, RESTORE_NOTE, STORAGE_NOTE } from '../store/restore'
 import type { SpeechStatus } from '../speech/recognizer'
 
 export function modeLabel(mode: Mode | 'locked'): string {
@@ -64,16 +67,34 @@ export function micOffNote(s: SpeechStatus): string {
   return notes[s]
 }
 
-/** Plain words for the errors a student can actually hit; the raw message stays in the console. */
-export function friendlyError(message: string): string {
-  if (/nothing was sent/i.test(message)) return message
+const GENERIC_ERROR = 'Something went wrong. Try again in a moment.'
+const MAX_ERROR_CHARS = 160
+const MARKED_PREFIX = 'Nothing was marked, and your answer is still in the box. '
+/** Messages the app wrote itself: already plain, so no keyword in them (like "blocked") may reclassify them. */
+const APP_NOTES = new Set([RESTORE_NOTE, STORAGE_NOTE, OTHER_TAB_NOTE, INJECTION_NOTE, HINT_ECHO_NOTE])
+/** Raw JavaScript and stack text: never shown, whatever else the message says. */
+const RAW_JS = /\b(?:Type|Syntax|Range|Reference|Firebase)Error\b|Cannot read|is not defined|is not a function|Unexpected (?:token|end)|undefined|\[object|\bnull\b|\bNaN\b|\bat\s+\S+.*:\d+(?::\d+)?|\.(?:js|ts|tsx|mjs)\b|node_modules/i
+
+/** A passed-through message is shown only when it already reads as one short plain sentence. */
+const isPlain = (m: string): boolean => m.length <= MAX_ERROR_CHARS && /\p{L}{3,}\s+\p{L}{2,}/u.test(m) && !/[\u0000-\u001f]/.test(m) && !looksLikeSdkText(m) && !RAW_JS.test(m)
+
+/** Plain words for the errors a student can actually hit; the raw message stays in the console. Always one short sentence. */
+export function friendlyError(raw: string): string {
+  // Only the head is read: a longer message is never plain, and a megabyte of junk must not cost a regex scan.
+  const message = (typeof raw === 'string' ? raw : String(raw ?? '')).slice(0, 2_000)
+  if (APP_NOTES.has(message)) return message
+  if (/nothing was sent/i.test(message) && isPlain(message)) return message
   // A marking call that failed keeps the turn: say what went wrong AND that the answer is still there.
   const failed = /^Nothing was marked: (.*)$/s.exec(message)
-  if (failed) return `Nothing was marked, and your answer is still in the box. ${friendlyError(failed[1])}`
+  if (failed) {
+    const inner = friendlyError(failed[1])
+    return `${MARKED_PREFIX}${inner}`.length <= MAX_ERROR_CHARS ? `${MARKED_PREFIX}${inner}` : inner
+  }
   if (/did not answer within/i.test(message)) return 'The model took too long to answer, so nothing was marked. Try again.'
   // Chrome's Prompt API rejects an over-window input with QuotaExceededError: that is length, not the cloud quota.
   if (/input is too large|too long|context window|QuotaExceededError/i.test(message)) return 'The answer is too long for the model on this laptop. Shorten it and answer again.'
-  return cloudErrorSentence(message)
+  const sentence = cloudErrorSentence(message)
+  return isPlain(sentence) ? sentence : GENERIC_ERROR
 }
 
 /** The HTTP status the SDK puts in brackets ("[429 ]"), or a message that is only a status. */

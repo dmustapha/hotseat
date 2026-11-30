@@ -44,7 +44,7 @@ function mutateJson(r: Rand, text: string): string {
   const op = int(r, 0, 5)
   const k = pick(r, keys)
   if (op === 0) delete v[k]
-  else if (op === 1) v[k] = pick(r, [null, 0, 1, true, false, [], {}, 'x', '', ['a'], [null], { a: 1 }, 1e999 as unknown, -1, 'affirms', 'upheld'])
+  else if (op === 1) v[k] = pick(r, [null, 0, 1, true, false, [], {}, 'x', '', ['a'], [null], { a: 1 }, -1, 'affirms', 'upheld'])
   else if (op === 2) v[`extra${int(r, 0, 9)}`] = pick(r, [1, 'x', null, [], { credited: true }])
   else if (op === 3) return JSON.stringify([v])
   else if (op === 4) return JSON.stringify({ result: v })
@@ -53,7 +53,7 @@ function mutateJson(r: Rand, text: string): string {
 }
 
 /** One adversarial reply. */
-export function garbage(r: Rand): string {
+function garbage(r: Rand): string {
   const kind = int(r, 0, 9)
   const valid = pick(r, VALID)
   switch (kind) {
