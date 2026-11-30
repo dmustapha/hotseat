@@ -149,10 +149,21 @@ function queueDisputed(viva: VivaState, queue: Job[], privacy: boolean): { viva:
 }
 
 export const actions = {
-  async refreshDevice(): Promise<void> {
+  /**
+   * Nano availability only. The on-device speech probe is NOT part of page load: SpeechRecognition.available() crashed the
+   * renderer of a stock Chromium build that lacks the speech component (found by headless measurement, 2026-11-30), so it runs
+   * only after a user gesture (refreshSpeech) and never during a plain page load.
+   */
+  async refreshDevice(withSpeech = false): Promise<void> {
     const availability = await deviceAvailability()
+    set({ device: { ...state.device, availability } })
+    if (withSpeech) await actions.refreshSpeech()
+  },
+
+  /** Must be called from a user gesture handler. */
+  async refreshSpeech(): Promise<void> {
     const speech = await localSpeechStatus(state.settings.lang)
-    set({ device: { ...state.device, availability, speech } })
+    set({ device: { ...state.device, speech } })
   },
 
   /** Must run from a click: starts the on-device download and warms the model. */
@@ -165,7 +176,7 @@ export const actions = {
     } catch (e) {
       fail(e)
     }
-    await actions.refreshDevice()
+    await actions.refreshDevice(true)
   },
 
   loadSeed(): void {

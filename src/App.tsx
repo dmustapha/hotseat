@@ -89,6 +89,14 @@ export default function App() {
   const presenting = route === 'close'
   useEffect(() => {
     void actions.refreshDevice().finally(markDeviceChecked)
+    // The on-device speech probe waits for the first real interaction (see refreshDevice): a page load alone must never touch it.
+    const probeSpeech = (): void => {
+      window.removeEventListener('pointerdown', probeSpeech)
+      window.removeEventListener('keydown', probeSpeech)
+      void actions.refreshSpeech()
+    }
+    window.addEventListener('pointerdown', probeSpeech)
+    window.addEventListener('keydown', probeSpeech)
     // Appeals and the report that were waiting when the page was reloaded run again by themselves.
     void actions.resumeQueue()
   }, [])
