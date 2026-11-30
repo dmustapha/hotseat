@@ -35,9 +35,10 @@ export const waiting = (jobs: Job[]): Job[] => jobs.filter(j => j.status === 'qu
 /** The Retry button: give every errored job a fresh set of tries. */
 export const resetTries = (jobs: Job[]): Job[] => jobs.map(j => (j.status === 'error' ? { ...j, tries: 0, status: 'queued' as const } : j))
 
-/** Add a job unless an identical one is already waiting. */
+/** Add a job unless an identical one is already waiting or running (a running one that fails goes back to waiting by itself). */
 export function enqueue(jobs: Job[], kind: JobKind, pointId: string | null, now: number, sessionId = ''): Job[] {
-  if (waiting(jobs).some(j => j.kind === kind && j.pointId === pointId && j.sessionId === sessionId)) return jobs
+  const live = [...waiting(jobs), ...jobs.filter(j => j.status === 'running')]
+  if (live.some(j => j.kind === kind && j.pointId === pointId && j.sessionId === sessionId)) return jobs
   return [...jobs, { id: `${kind}-${pointId ?? 'all'}-${now}`, kind, pointId, sessionId, tries: 0, status: 'queued', createdAt: now, error: null }]
 }
 

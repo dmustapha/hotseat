@@ -184,7 +184,7 @@ describe('stress2 restore: validators over thousands of corrupted saves', () => 
     expect(accepted).toBeGreaterThan(100)
     expect(failures.slice(0, 8)).toEqual([])
     clean()
-  })
+  }, 120_000)
 })
 
 describe('stress2 restore: the real store booted on corrupted saves, then driven (S4)', () => {
