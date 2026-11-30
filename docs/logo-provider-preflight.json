@@ -1,0 +1,5 @@
+{ "generation_requests_made": false,
+  "providers_considered": ["fal (mcp__fal__generate)", "agentcash stablestudio.dev", "hand-built SVG"],
+  "chosen": "hand-built SVG",
+  "reason": "fal and stablestudio are paid per call and spend was not approved; the mark is geometric (serif H, pen stroke) and renders crisper at 16px as hand-built SVG than as a traced image.",
+  "date": "2026-11-30" }
