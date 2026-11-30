@@ -1,89 +1,100 @@
 # Hot Seat design system
 
-Source of truth: the tokens at the top of `src/index.css` (palette block, then scale block) and the layout classes in `src/App.css`. This file documents them; it does not redefine them. A palette swap edits only the two `PALETTE` blocks.
+Source of truth: the tokens at the top of `src/index.css` (two palette blocks, then the scale block) and the layout classes in `src/App.css`. This file documents what shipped, extracted from that code on 2026-11-30 after the full `/design` workflow (DESIGN_BRIEF.md, three proposals, SELECTION.md, QA verdict). It does not redefine anything. A palette swap edits only the two `PALETTE` blocks.
 
-Concept: an examiner's room. A dark, warm room with one lamp (amber) is the default; a light paper theme is opt-in from the footer. Colour is never the only signal: every status has text and a shape.
+## Identity
+- **World statement:** the quiet room where a strict examiner reads your own words back to you and refuses to give a mark you cannot quote. Late-night revision, one honest voice, nothing flattering.
+- **Accent:** one hue, the red pen. `--pen-fill` #b83a22 for fills, `--pen` #a8321b for text and lines (darker so it clears 4.5:1 on every paper surface). Every tint is an opacity step of the same hue (`--pen-soft` 10 percent, `--pen-line` 55 percent). The semantic route colours (green, blue) are status colours, not a second brand hue.
+- **Signature element: the red-pen receipt.** A mark appears as the examiner's red underline under the exact words of YOUR answer that earned it (`mark` / `.script-quote`), with the point's "Your words" quote beside it. It is visible in the first viewport on Home (the word "bluff" is underlined in the headline) and is the thing a person describes afterwards: "it underlines what I actually said".
+- **Second signature: the route slip.** A captioned table that says which path decided each feature (laptop or cloud) with a big latency number, drawn as stamps. It must stay legible in a 1080p screen recording.
+- **Invariant phrase:** "No quote, no mark." (reused verbatim in the UI, README, JUDGES.md and the Devpost text).
+- **Dark must re-earn its place** (design-taste style config): the light paper direction beat the dark one in SELECTION.md (22 against 19), so paper is the default and the dark lamp look is an opt-in alternate theme.
 
-## Brand mark
-Amber lamp dot (`.lamp`, 0.8rem, glow `--lamp-glow`) beside the serif wordmark "Hot Seat" (`.brand`, display font, 700). Files: `public/favicon.svg`, `public/logo.svg`, `public/apple-touch-icon.png` (180), `public/og-image.png` (1200x630). `brand.json` carries the same values.
-
-## Palette
-| Token | Dark (default) | Paper | Role |
+## Tokens
+### Palette (default: marked script, paper)
+| Token | Paper (default) | Dark lamp (opt-in) | Role |
 |---|---|---|---|
-| `--bg` | #12100d | #f5efe3 | page, under two soft radial glows |
-| `--surface-1` | #1b1612 | #fbf8f1 | wells, inputs, board |
-| `--surface-2` | #251e18 | #fffdf8 | cards |
-| `--surface-3` | #30271f | #e9dfcc | buttons, lifted cards, selected tab |
-| `--surface-hover` | #3a3025 | #ddd1ba | button hover |
-| `--ink` / `--ink-2` | #f4ebde / #b9ab98 | #241d14 / #5a4d3d | text / secondary text |
-| `--amber` | #e8a93a | #7a4a00 | accent text, links, focus ring |
-| `--amber-fill` / `--amber-ink` | #e8a93a / #1b1206 | same | primary button, lamp |
-| `--green` | #79c97d | #19601f | on device, credited |
-| `--cloud` | #82b6ff | #174f98 | in the cloud |
-| `--red` | #f59a92 | #9e2018 | failed, off, missed stamp |
-Soft fills (`--*-soft`) are 10 to 14 percent tints of the accent; lines (`--*-line`, `--hairline`, `--hairline-strong`) are translucent. Paper uses a darker amber for text because the bright lamp amber fails on cream; the lamp and primary fill keep the bright amber in both themes.
+| `--bg` | #f2ebdb | #12100d | the desk, under a top light and faint ruled lines |
+| `--surface-1` | #fbf7ec | #1b1612 | the page (sheet) |
+| `--surface-2` | #fffdf6 | #251e18 | cards, route slip, margin notes |
+| `--surface-3` | #ece3cf | #30271f | buttons, selected tab |
+| `--surface-hover` | #ddd1b6 | #3a3025 | button hover |
+| `--ink` / `--ink-2` | #231c13 / #5b4e3c | #f4ebde / #b9ab98 | text, secondary text |
+| `--slate` | #5f543f | #b0a28e | captions, idle chips |
+| `--pen` / `--pen-fill` | #a8321b / #b83a22 | #e8a93a / #e8a93a | the one accent |
+| `--green` | #1a5e26 | #79c97d | on device, credited |
+| `--cloud` | #184a8c | #82b6ff | in the cloud |
+| `--red` | #a8321b | #f59a92 | failed, locked, no quote |
+Contrast: every text pair is checked at 4.5:1 or better in both themes by `src/ui/design.test.ts` (minimum 4.53:1, paper pen on its own soft fill). `node docs/contrast-check.mjs` prints the table.
 
-## Type
-Fonts are system stacks (nothing downloaded): display `'Iowan Old Style', Palatino, Georgia, serif` for h1, the examiner's question, the wordmark and point numerals; body `system-ui`; mono `ui-monospace` for chips and code.
-Scale: `--fs-xs` 0.8125rem, `--fs-sm` 0.9375rem, `--fs-md` 1.0625rem (body, line-height 1.55), `--fs-lg` clamp(1.2rem..1.5rem), `--fs-xl` clamp(1.5rem..2.1rem), `--fs-display` clamp(2rem..3.4rem, tracking -0.025em). Sizes are rem so user zoom works.
+### Type (system stacks, nothing downloaded, works offline)
+- Body and display: `'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif` (the examiner's voice and the reading text).
+- UI: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` (controls, labels, chips, nav).
+- Mono: `ui-monospace, 'SF Mono', Consolas, monospace`, for data only (latencies, counts, chip text).
+- Scale tokens: `--fs-xs` 0.8125rem, `--fs-sm` 0.9375rem, `--fs-md` 1.0625rem, `--fs-body` clamp(1.0625rem..1.1875rem), `--fs-lg` clamp(1.2rem..1.4rem), `--fs-xl` clamp(1.6rem..2.3rem), `--fs-display` clamp(2.7rem, 5.6vw, 5rem), `--fs-cap` 0.76rem. Tracking: display -0.03em, titles -0.015em, small caps +0.18em.
 
-## Spacing, radius, elevation, motion
-- Spacing: `--space-1..6` = 0.25, 0.5, 0.75, 1, 1.5, 2.25 rem. Touch target `--touch` 2.75rem minimum.
-- Radius by role: `--radius-sm` 6px (stamps, mark), `--radius-md` 10px (controls), `--radius-lg` 18px (cards), `--radius-full` (chips, switches, meter).
-- Elevation, dark glow world: lighter surface steps plus layered shadow. `--elev-1` (cards), `--elev-2` (hover, lifted), `--glow-amber` (primary), `--well` (inset, inputs), `--focus-ring` (2px bg gap then 2px amber).
-- Motion: `--ease` 150ms, `--ease-in` 200ms, opacity and transform only. `rise` 220ms (mark rows, strip results), `settle` (route chips). All disabled under `prefers-reduced-motion: reduce`.
-- Layout: `.shell` max 72rem; breakpoints 480 (compact cards), 640 (2-col board), 900 (hero and steps), 1024 (4-col board, viva drawer, sticky bar when also 820px tall).
+### Spacing
+`--space-1` 0.25rem, `--space-2` 0.5rem, `--space-3` 0.75rem, `--space-4` 1rem, `--space-5` 1.5rem, `--space-6` 2.25rem, `--space-7` clamp(1.75rem, 5vw, 4.5rem); page gutter `--gutter` clamp(1.125rem, 3vw, 2.25rem); touch target `--touch` 2.75rem.
 
-## Chip semantics
-`.chip` is a mono pill with a leading shape. Never colour alone.
-| Meaning | Class | Colour | Shape |
-|---|---|---|---|
-| On device | `.chip.on_device` (or `.ok`) | green | filled dot |
-| In the cloud | `.chip.in_cloud` | blue | filled square |
-| Locked, not yet run | `.chip` (default) | grey | filled dot |
-| Disputed, needs a look | `.chip.warn` or `.draft`, and `.mark-row.disputed` edge | amber | filled dot |
-| Off or failed | `.chip.off` or `.bad` | red | filled dot |
-| Idle or not applicable | `.chip.idle` | grey | hollow ring |
-Mark rows add a 4px left edge (`.credited` green, `.disputed` amber) next to a text state (`.state.tick`, `.state.amber`).
+### Radius (CF-1, by role)
+`--radius-xs` 3px (stamps, tags), `--radius-sm` 3px, `--radius-md` 6px (controls), `--radius-lg` 10px (pages, cards), `--radius-full` 999px (pills, switch). No ad-hoc `border-radius` literals in components.
 
-## Components (class names)
-- Shell and a11y: `.shell`, `.skip` (skip link), `.sr-only`, `main[tabindex=-1]`.
-- Routing bar: `.bar`, `.bar-top`, `.brand`, `.lamp`, `.nav`, `.status`, `.board-wrap`, `.board`, `.feat`, `.mode`, `.row-note`, `.ms`, `.why`.
-- Buttons: `button` (default), `button.primary`, `button.quiet`, `button.big`, `.btn-link`, `.cta`, `.switch` (restyled checkbox), `.tabs` with `aria-selected`.
-- Surfaces: `.card`, `.card.lifted`, `.callout`, `.error`, `.empty`, `.eyebrow`, `.help`.
-- Home: `.hero-grid`, `.display`, `.lead`, `.who`, `.strip`, `.strip-result`, `.strip-actions`, `.kw` (`.grey`, `.green`), `.ask`, `.steps`, `.grid-2`, `.resume`, `.meter`.
-- Rubric: `.meta`, `.counts`, `.points`, `.notes`, `.notes-text`.
-- Viva: `.viva-head`, `.score`, `.viva-grid`, `.examiner-card`, `.examiner`, `.progress-line`, `.answer`, `.hedge`, `.mic`, `.tray`, `.done`, `.drawer`.
-- Mark sheet: `.marks`, `.mark-row` (`.credited`, `.disputed`), `.mark-head`, `.state`, `.quote`, `.stamp`, `.appeal`, `.appeal-text`.
-- Drawer and diagnostics: `.jobs`, `.job-state`, `.meter-line`, `.report-items`, `.cal`, `.progress`, `.label`.
-- Footer and close: `.foot`, `.foot-links`, `.limits`, `.closing`, `.closing-rule`, `.closing-back`.
+### Shadow philosophy (CF-5): soft-elevation ladder
+One lit edge, one contact shadow, one long soft fall. `--elev-1` rests (route slip, cards), `--elev-2` is the page and anything lifted. In the dark theme the same ladder runs with `--shadow-k: 4` so depth also comes from lighter surfaces. No single-blur orphan shadows, no pixel-offset, no glow except the primary button (`--glow-pen`).
 
-## Contrast (WCAG 2.x)
-Computed by `node docs/contrast-check.mjs` (tokens copied from `src/index.css`; translucent chip fills composited over the surface they sit on). Every pair used for text passes AA (4.5:1).
-| Pair | Dark | Paper |
+### Ready-to-paste block (this project uses plain CSS custom properties, not Tailwind `@theme`; the same names map 1:1)
+```css
+:root {
+  --bg: #f2ebdb; --surface-1: #fbf7ec; --surface-2: #fffdf6; --surface-3: #ece3cf;
+  --ink: #231c13; --ink-2: #5b4e3c; --slate: #5f543f;
+  --pen: #a8321b; --pen-fill: #b83a22; --pen-ink: #fff8f3;
+  --green: #1a5e26; --cloud: #184a8c;
+  --radius-xs: 3px; --radius-md: 6px; --radius-lg: 10px; --radius-full: 999px;
+  --font-body: 'Charter', Georgia, serif; --font-ui: system-ui, sans-serif; --font-mono: ui-monospace, monospace;
+}
+:root[data-theme='dark'] {
+  --bg: #12100d; --surface-1: #1b1612; --surface-2: #251e18; --surface-3: #30271f;
+  --ink: #f4ebde; --ink-2: #b9ab98; --slate: #b0a28e;
+  --pen: #e8a93a; --pen-fill: #e8a93a; --pen-ink: #1b1206;
+  --green: #79c97d; --cloud: #82b6ff;
+}
+```
+
+### Do and do not
+- Do keep one accent hue; vary surfaces by opacity and elevation.
+- Do show the path (laptop or cloud) on every AI result; the Routing Board is never hidden.
+- Do keep colour redundant: every status has text and a shape (stamp border, glyph).
+- Do not add a second hue, an ad-hoc `border-radius`, a colour literal outside the two palette blocks (a test enforces this), or a network font.
+- Do not use fade-up as the only entrance motion, `transition: all`, gradient blobs, glass without an inset highlight, or 3-up equal card grids.
+
+## Status Legend
+| Colour | State token (as shown) | Meaning for the student |
 |---|---|---|
-| ink on bg / surface-1..3 | 16.09 / 15.20 / 13.92 / 12.39 | 14.54 / 15.70 / 16.38 / 12.60 |
-| ink-2 on bg / s1 / s2 / s3 | 8.45 / 7.98 / 7.31 / 6.51 | 7.15 / 7.72 / 8.06 / 6.20 |
-| ink-2 on surface-hover | 5.73 | 5.42 |
-| amber on bg / s1 / s2 / s3 | 9.20 / 8.69 / 7.96 / 7.08 | 6.53 / 7.05 / 7.36 / 5.66 |
-| amber-ink on amber-fill (primary) | 8.95 | 8.95 |
-| green chip (on s3 / s2) | 5.63 / 6.35 | 4.89 / 6.26 |
-| red chip | 5.61 / 6.33 | 5.07 / 6.51 |
-| cloud chip | 5.46 / 6.16 | 5.25 / 6.75 |
-| amber chip | 5.34 / 6.04 | 4.79 / 6.12 |
-Minimum: 4.79 (paper, amber chip on surface-3). `src/ui/design.test.ts` guards the same rule in CI.
+| Green `#1a5e26` | `on_device` / Credited | decided on this laptop, nothing left it; a credited point carries your own quote |
+| Blue `#184a8c` | `in_cloud` | the cloud decided (forge, an appeal, the report); the chip shows the latency |
+| Pen red `#a8321b` | Disputed, `NO QUOTE, NO MARK`, locked, offline | the two checkers disagreed, or no verified quote: nothing is given until an appeal lands |
+| Slate, dashed | `not used yet`, open, `DRAFT` | idle, still open, or draft content not signed by a clinician |
 
-## Do
-- Reference tokens only; add a role token before adding a literal.
-- Pair every status colour with text and a shape.
-- Keep a 2.75rem touch target and the amber `--focus-ring` on every control.
-- Give cards elevation (surface step plus shadow), never a flat border alone.
-- Animate opacity and transform only, under 250ms, behind `prefers-reduced-motion`.
-- Name the route (on device or cloud) wherever a result appears.
+## Craft
+- **Radius scale (CF-1):** tokens above; components reference tokens only (`src/ui/design.test.ts` asserts it).
+- **Elevation (CF-2):** two levels, each a surface step plus the layered shadow; borders accompany elevation, never replace it.
+- **Glass (CF-3):** not used. Nothing is blurred; the sticky bar is an opaque surface with a hairline.
+- **Hover (CF-4):** inside `@media (hover: hover)`, buttons lift 1 to 2px and step up their shadow; nav links shift 1px and show a pen underline; never colour alone.
+- **Focus-visible (CF-4):** a double ring, a 2px paper gap then a 2px pen ring (`--focus-ring`), with a transparent outline kept so forced-colours mode still shows a ring. Programmatic focus on `main` shows no ring.
+- **Type scale (CF-6):** tokenised, display uses `clamp()` and tuned tracking.
+- **Component fidelity (CF-7):** components use the primitives below; the 375px and axe checks in `ai/design-qa-report.md` passed on the live site.
+- **Backgrounds:** an authored construction, never a bare fill: a top light, faint writing-paper rules, a corner tint, over the base paper.
 
-## Do not
-- Do not use `--amber` text on paper without the darker paper value, or the bright amber for small text on light surfaces.
-- Do not add web fonts, marquees, tickers, or decorative flat colour bands.
-- Do not use red for "wrong answer" shaming; red marks a missed point or a failed run only.
-- Do not hide the cloud route or imply a cloud result is on device.
-- Do not use em dashes in copy.
+## Primitives (class sets in `src/index.css` and `src/App.css`)
+- `.page` / `.sheet`: the paper surface with `--elev-2`, a faint pen margin rule on the left.
+- `.board` (route slip): captioned grid of features; 1 column below 640px, 2 columns to 1024px, 4 above.
+- `.chip` and the stamp: 1.5px border, `rotate: -1.5deg`, tone classes `on_device`, `in_cloud`, `idle`, `off`, `warn`, `draft`.
+- `.script`, `.script-text`, `mark` / `.script-quote`, `.script-named`: the answer on ruled paper with red-pen receipts and dashed named-not-answered words.
+- `.mark-row`: a ruled list row with a glyph column (tick, open circle, cross, dash), title, status, quote, appeal, source stamp.
+- `.note` / `.drawer`: margin notes (Data Window, Examiner's Report, see-it-in-ten-seconds).
+- `button`, `.quiet`, `.switch`, `textarea`: controls with `--touch` minimum height, `--focus-ring`.
+
+## Motion
+- Keyframes are named after the state they show, not the motion: `rise` (a mark row or report item arrives, 220ms), `settle` (a route chip lands, 200ms), `pen-draw` (a receipt underline is drawn left to right, 260ms).
+- Chip colour changes use a 150ms ease-out on background, colour and shadow only (never `all`).
+- All of it runs only inside `@media (prefers-reduced-motion: no-preference)`.

@@ -3,18 +3,47 @@
   "tagline": "The examiner you cannot bluff or flatter.",
   "oneLine": "An oral examiner that marks you only when two checkers on your laptop agree, on-device first and cloud when it must.",
   "url": "https://hotseat-viva.web.app/",
-  "mark": { "symbol": "lamp dot", "files": ["public/favicon.svg", "public/logo.svg", "public/apple-touch-icon.png", "public/og-image.png"] },
-  "colors": {
-    "dark": { "bg": "#12100d", "surface-1": "#1b1612", "surface-2": "#251e18", "surface-3": "#30271f", "ink": "#f4ebde", "ink-2": "#b9ab98", "amber": "#e8a93a", "amber-ink": "#1b1206", "green": "#79c97d", "red": "#f59a92", "cloud": "#82b6ff" },
-    "paper": { "bg": "#f5efe3", "surface-1": "#fbf8f1", "surface-2": "#fffdf8", "surface-3": "#e9dfcc", "ink": "#241d14", "ink-2": "#5a4d3d", "amber": "#7a4a00", "amber-fill": "#e8a93a", "green": "#19601f", "red": "#9e2018", "cloud": "#174f98" }
-  },
-  "routeChips": { "on_device": "green", "in_cloud": "blue", "locked": "grey", "disputed": "amber" },
+  "colorMode": "both",
+  "defaultTheme": "paper",
+  "brandColor": "#b83a22",
+  "accent": "#b83a22",
+  "accentText": "#a8321b",
+  "ink": ["#f2ebdb", "#fbf7ec", "#fffdf6", "#ece3cf", "#ddd1b6"],
+  "inkText": { "primary": "#231c13", "secondary": "#5b4e3c", "caption": "#5f543f" },
+  "semantic": { "success": "#1a5e26", "warning": "#a8321b", "danger": "#a8321b", "cloud": "#184a8c" },
+  "dark": { "bg": "#12100d", "surfaces": ["#1b1612", "#251e18", "#30271f", "#3a3025"], "ink": "#f4ebde", "accent": "#e8a93a", "success": "#79c97d", "cloud": "#82b6ff", "danger": "#f59a92" },
   "fonts": {
-    "display": "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
-    "body": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-    "mono": "ui-monospace, 'SF Mono', Consolas, monospace",
-    "note": "System stacks only, no web fonts are downloaded."
+    "display": "Charter",
+    "body": "Charter",
+    "ui": "system-ui",
+    "mono": "ui-monospace",
+    "stacks": {
+      "body": "'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif",
+      "ui": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "mono": "ui-monospace, 'SF Mono', Consolas, monospace"
+    },
+    "note": "System stacks only, no web fonts are downloaded, so the app works offline."
   },
-  "radius": { "sm": "6px", "md": "10px", "lg": "18px", "full": "999px" },
+  "radii": { "xs": 3, "sm": 3, "md": 6, "lg": 10, "full": 999 },
+  "shadowPhilosophy": "soft-elevation",
+  "signatureElement": "The red-pen receipt: a mark appears as the examiner's red underline under the exact words of your own answer that earned it, beside the route slip that says which path decided it.",
+  "signatureObject": {
+    "name": "Red-pen receipt",
+    "thesis": "Hot Seat's one promise is that no mark is given without a quote of the student's own words and two agreeing checkers, so the interface draws that promise: the underline IS the proof, and the route slip IS the audit trail.",
+    "perSurface": {
+      "landing": "Home: the headline word 'bluff' carries the pen underline, beside a live keyword strip that refuses a bluff and asks for the number.",
+      "console": "Viva: 'Your script' on ruled paper with accepted quotes underlined in red pen, a ruled mark sheet, and the route slip with latencies."
+    }
+  },
+  "invariantPhrase": "No quote, no mark.",
+  "statusLegend": [
+    { "color": "#1a5e26", "token": "on_device", "meaning": "decided on this laptop; credited points carry the student's own quote" },
+    { "color": "#184a8c", "token": "in_cloud", "meaning": "decided by the cloud (forge, an appeal, the report), shown with its latency" },
+    { "color": "#a8321b", "token": "NO QUOTE, NO MARK", "meaning": "the checkers disagreed or no verified quote exists: nothing is given until an appeal lands" },
+    { "color": "#5f543f", "token": "not used yet", "meaning": "idle, still open, or draft content not signed by a clinician" }
+  ],
+  "mark": { "symbol": "serif H with a red pen underline", "files": ["public/logo.svg", "public/logo.png", "public/favicon.svg", "public/favicon.ico", "public/apple-touch-icon.png", "public/og-image.png"] },
+  "logoPath": "public/logo.svg",
+  "routeChips": { "on_device": "green", "in_cloud": "blue", "locked": "pen red", "idle": "slate dashed" },
   "source": "src/index.css and src/App.css"
 }
