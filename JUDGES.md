@@ -29,7 +29,7 @@ You do not need Gemini Nano to see the app work. Without it, marking runs in the
 3. Answer a question and appeal a Disputed point. The appeal waits in the **Data Window**.
 4. Set throttling back to **No throttling**. The queue drains by itself and the appeal returns `in_cloud`.
 
-This is a DevTools offline switch, the same kind of test our evidence file records as simulated. A real Wi-Fi-off run is documented separately when done. See [docs/DISCLOSURES.md](docs/DISCLOSURES.md).
+This is a DevTools offline switch, the same kind of test our evidence file records as simulated. A real Wi-Fi-off run (macOS Wi-Fi switched off, Nov 30) is recorded in [evidence/wifi-off-run-2026-11-30.json](evidence/wifi-off-run-2026-11-30.json): marking `on_device` in 708 ms, `Cloud used 0 KB`, the disputed point queued. See [docs/DISCLOSURES.md](docs/DISCLOSURES.md).
 
 ## Run it locally
 

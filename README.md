@@ -89,7 +89,7 @@ Each file below records one live run on the hosted app in desktop Chrome 158 wit
 | What | Result | File |
 |---|---|---|
 | Hosted smoke | Prefer on-device, Only on-device and Only cloud rows answer on the expected path; App Check token exchange returns HTTP 200 | [evidence/t1b-hosted-smoke.json](evidence/t1b-hosted-smoke.json) |
-| Offline queue and drain | **Simulated offline in the page** (fetch replaced, offline event). Marking stayed on-device, 0 network attempts, a Disputed point queued, the queue drained by itself when back online. A real Wi-Fi-off run is documented separately when done. | [evidence/debug-offline-queue-2026-11-29.json](evidence/debug-offline-queue-2026-11-29.json) |
+| Offline queue and drain | **Simulated offline in the page** (fetch replaced, offline event). Marking stayed on-device, 0 network attempts, a Disputed point queued, the queue drained by itself when back online. A real Wi-Fi-off run (macOS Wi-Fi switched off, Nov 30) is recorded in [evidence/wifi-off-run-2026-11-30.json](evidence/wifi-off-run-2026-11-30.json): marking `on_device` in 708 ms, `Cloud used 0 KB`, the disputed point queued. | [evidence/debug-offline-queue-2026-11-29.json](evidence/debug-offline-queue-2026-11-29.json) |
 | Privacy switch | With the switch on, 0 network requests during a whole answer and a canary word never sent (JS-level request log) | same file, `privacy_switch_proof` |
 | Direction defect, found live and fixed | "give aspirin for the pain" was credited for a stop/reverse point on-device. Fixed with a direction check and action-verb anchors, then re-tested live: not credited. | [evidence/t2-forge-and-typed-viva-2026-11-29.json](evidence/t2-forge-and-typed-viva-2026-11-29.json), [evidence/debug-live-2026-11-29-post-fix.json](evidence/debug-live-2026-11-29-post-fix.json) |
 | Cloud adjudicator, 66 pairs | 0 fake answers credited and 11 true answers missed on one run (24.2% of disputes upheld) | [evidence/t2-adjudicator-2026-11-29.json](evidence/t2-adjudicator-2026-11-29.json) |
@@ -108,7 +108,7 @@ The stress phase added 139 tests in 14 `stress-*.test.ts` files and fixed 18 fin
 | App Check enforced on the AI endpoint | VERIFIED | a call without a token returns HTTP 401; see [evidence/t1b-hosted-smoke.json](evidence/t1b-hosted-smoke.json) |
 | On-device marking with Gemini Nano | VERIFIED on a Nano-capable Chrome | smoke rows and calibration, [CLAIMS.md](CLAIMS.md) C-1, C-2 |
 | Calibration: 0 unearned marks where both checkers agree | VERIFIED on one rubric, 20 saved runs | `node scripts/verify-claims.mjs --strict` |
-| Real Wi-Fi-off behaviour | UNVERIFIED | only a simulated in-page offline run is recorded |
+| Real Wi-Fi-off behaviour | VERIFIED once, operator-run on one Mac | [evidence/wifi-off-run-2026-11-30.json](evidence/wifi-off-run-2026-11-30.json): marking on the laptop with Wi-Fi off, appeal queued |
 | Speech accuracy with real accents | NOT MEASURED | synthetic voice only |
 | Clinician sign-off on the seed topic | NOT_BUILT | the seed is a labelled DRAFT |
 | Pilot with real students | NOT_BUILT | no usage claim is made |

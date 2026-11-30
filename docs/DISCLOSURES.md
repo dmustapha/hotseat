@@ -51,7 +51,7 @@ The app has no analytics, no accounts, no database and no calls of its own to ot
 
 ## What is not claimed
 
-- **Offline.** The recorded offline run is simulated inside the page (fetch replaced, `offline` event), `evidence/debug-offline-queue-2026-11-29.json`. A real Wi-Fi-off run is documented separately when done. It needs desktop Chrome on Nano-capable hardware.
+- **Offline.** The recorded offline run is simulated inside the page (fetch replaced, `offline` event), `evidence/debug-offline-queue-2026-11-29.json`. A real Wi-Fi-off run (macOS Wi-Fi switched off, Nov 30) is recorded in [evidence/wifi-off-run-2026-11-30.json](../evidence/wifi-off-run-2026-11-30.json): marking `on_device` in 708 ms, `Cloud used 0 KB`, the disputed point queued. It needs desktop Chrome on Nano-capable hardware.
 - **Accuracy.** The Calibration page uses one hand-authored rubric, 66 checks, 20 saved runs, non-deterministic, with the rubric and answers written by the same author. It is not an accuracy claim. See [HONESTY.md](../HONESTY.md) and [CLAIMS.md](../CLAIMS.md).
 - **Pilot.** No pilot with real students has run. No usage claim is made.
 - **Appeals model.** `gemini-3.8-flash` was tried for appeals and hung for more than 25 seconds through Firebase AI Logic, so it was reverted. Appeals run on the same cloud model as the other cloud calls.
