@@ -30,7 +30,7 @@ export default function KeywordStrip() {
     <section className="strip note" aria-labelledby="strip-title">
       <h2 id="strip-title" className="cap">See it in ten seconds</h2>
       <label>Answer like a bluffer. Name things, skip the number.
-        <input value={said} onChange={e => setSaid(e.target.value)} spellCheck={false} />
+        <textarea rows={2} value={said} onChange={e => setSaid(e.target.value.replace(/\n/g, ' '))} spellCheck={false} />
       </label>
       <div className="strip-result" aria-live="polite" aria-atomic="true"><Verdict said={said} /></div>
       <div className="strip-actions">

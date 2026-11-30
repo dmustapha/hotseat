@@ -88,6 +88,7 @@ button.big { min-height: 3.25rem; padding-inline: var(--space-5); font-size: var
 .margin { display: grid; gap: var(--space-5); align-content: start; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--ink-2); }
 .margin p { margin-bottom: 0; }
 .strip label { color: var(--ink); font-weight: 550; }
+.strip textarea { display: block; width: 100%; resize: none; line-height: 1.4; }
 .strip-result { min-height: 6.5rem; margin: var(--space-3) 0; }
 .strip-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
 .kw { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-2); }
