@@ -257,7 +257,9 @@ details[open] > summary::before { rotate: 45deg; }
   .nav ul { gap: 0 var(--space-3); }
   .viva-head { padding-left: var(--space-4); }
   .hero { display: flex; flex-direction: column; }
-  .hero .sub { order: 1; }
+  /* On a phone the action comes straight after the headline: headline, button, then the explanation. */
+  .hero .lead { order: 1; }
+  .hero .sub { order: 2; }
   .lead { font-size: var(--fs-md); }
   .nav a, .foot-links a, .switch, .tabs button, button.quiet, .btn-link { min-height: var(--touch); }
 }
