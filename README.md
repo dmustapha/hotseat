@@ -24,7 +24,7 @@ Core files: [src/ai/hybrid.ts](src/ai/hybrid.ts) (every model call), [src/domain
 
 ## Screenshots
 
-| Home | The viva | Calibration |
+| Home | The viva | The report |
 |---|---|---|
 | ![Home](screenshots/home-desktop.jpg) | ![Viva](screenshots/viva-desktop.jpg) | ![Report](screenshots/report-desktop.jpg) |
 
