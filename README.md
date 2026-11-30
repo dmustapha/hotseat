@@ -82,7 +82,7 @@ Each file below records one live run on the hosted app in desktop Chrome 158 wit
 | Delete-smoke | Removing any Firebase AI Logic call, or the `inferenceSource` read, breaks a check | [evidence/delete-smoke-2026-11-29.txt](evidence/delete-smoke-2026-11-29.txt) |
 | Claims recompute | Machine output of `scripts/verify-claims.mjs` | [evidence/claims.json](evidence/claims.json) |
 
-The stress phase added 139 tests in 14 `stress-*.test.ts` files and fixed 18 findings: hidden negators in Unicode text, answers that talk to the marker, fence-safe prompts, duplicate forged points, a failed marking call keeping the turn, reload during an appeal, damaged saved state, and double clicks. The suite now has 634 tests.
+The stress phase added 139 tests in 14 `stress-*.test.ts` files and fixed 18 findings: hidden negators in Unicode text, answers that talk to the marker, fence-safe prompts, duplicate forged points, a failed marking call keeping the turn, reload during an appeal, damaged saved state, and double clicks. The suite now has 724 tests.
 
 ## Honesty
 
@@ -139,7 +139,7 @@ bash scripts/clean-room.sh   # clone HEAD into a temp dir with no .env, then npm
 
 ## Tests
 
-`npm test` runs vitest: **634 tests in 85 files, all passing** (run on 2026-11-30).
+`npm test` runs vitest: **724 tests in 92 files, all passing** (run on 2026-11-30).
 
 - **Domain** (`src/domain/*.test.ts`): receipts, the two-voter `decide()`, the direction check, the hint and hedge rules, the ladder credit, appeals, the report and the ledger.
 - **AI adapters** (`src/ai/*.test.ts`): each feature calls `callFeature()` with the right mode, the chip comes from `inferenceSource`, the privacy switch refuses before any call, timeouts, prompt-window size and injection. The Firebase SDK is mocked here.

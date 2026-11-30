@@ -57,7 +57,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, in desktop Chrome. Run `npm test` for the 634 tests (they mock the Firebase SDK, so they need no keys).
+Open the URL Vite prints, in desktop Chrome. Run `npm test` for the 724 tests (they mock the Firebase SDK, so they need no keys).
 
 ## Gemini Nano on your machine (optional)
 

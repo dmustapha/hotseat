@@ -29,6 +29,6 @@
   - An appeal sends the whole answer transcript, and an upheld appeal can credit from keyword anchors found across different turns.
   - "Never send my answers" stops calls that start after it is on. Building a rubric from your notes is a cloud step and sends the notes whatever the switch says.
   - Saved sessions, notes and answers sit unencrypted in this browser's localStorage.
-  - The direction check is an English heuristic with a four-word reach. A sentence like "do not worry, I would stop aspirin" can be read as negated and sent to an appeal.
+  - The direction check is an English heuristic with a twelve-word reach inside one clause. It errs towards an appeal: an honest answer such as "I do not know the number, transfuse below 7" can be sent to the cloud for an appeal instead of being credited by code alone, and nothing is credited without a quote either way.
   - The number guard reads digits and spoken number words, not units, so "twenty four weeks" earns the same as "24 weeks" even where the unit is wrong.
   - Cloud quota: the free Gemini tier allows a limited number of calls, which this audit estimates at roughly 60 to 120 vivas a day on a machine without Nano (an estimate, not a measured limit). When the cloud refuses, marking falls back to the keyword check alone and never credits on its own.

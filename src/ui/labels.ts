@@ -90,7 +90,7 @@ export function friendlyError(raw: string): string {
     const inner = friendlyError(failed[1])
     return `${MARKED_PREFIX}${inner}`.length <= MAX_ERROR_CHARS ? `${MARKED_PREFIX}${inner}` : inner
   }
-  if (/did not answer within/i.test(message)) return 'The model took too long to answer, so nothing was marked. Try again.'
+  if (/did not answer within/i.test(message)) return 'The model took too long to answer, so nothing was changed. Try again.'
   // Chrome's Prompt API rejects an over-window input with QuotaExceededError: that is length, not the cloud quota.
   if (/input is too large|too long|context window|QuotaExceededError/i.test(message)) return 'The answer is too long for the model on this laptop. Shorten it and answer again.'
   const sentence = cloudErrorSentence(message)
