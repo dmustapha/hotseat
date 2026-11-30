@@ -5,7 +5,7 @@ vi.mock('./hybrid', () => ({ callFeature: h.callFeature }))
 
 import { seedRubric } from '../seed/upper-gi-bleed'
 import { adjudicateAnswer } from './adjudicator'
-import { APPEALS_MODEL } from './marker'
+import { APPEALS_MODEL } from './models'
 
 const point = seedRubric().points[0]
 const reply = (o: unknown) => ({ text: typeof o === 'string' ? o : JSON.stringify(o), source: 'in_cloud', ms: 1, bytes: 1 })

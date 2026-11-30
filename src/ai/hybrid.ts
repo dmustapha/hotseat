@@ -4,9 +4,9 @@ import type { GenerativeModel } from 'firebase/ai'
 import { getToken } from 'firebase/app-check'
 import { ai, appCheck } from '../firebase'
 import { deviceAvailability } from './device'
+import { CLOUD_MODEL } from './models'
 import type { Feature, Mode, RouteEvent, Source } from '../domain/types'
 
-export const CLOUD_MODEL = 'gemini-3.5-flash-lite'
 
 const MODES = {
   prefer_on_device: InferenceMode.PREFER_ON_DEVICE,
@@ -28,7 +28,7 @@ export interface CallOptions {
   schema: Schema
   system: string
   prompt: string
-  /** Cloud model for this call. Defaults to CLOUD_MODEL (the appeals model is a single constant in marker.ts / adjudicator.ts, ADR-E1). */
+  /** Cloud model for this call. Defaults to CLOUD_MODEL (the appeals model is APPEALS_MODEL in models.ts, ADR-E1). */
   cloudModel?: string
   /** Diagnostics calls (the #/smoke page) must not appear on the Routing Board as real marks. */
   diagnostic?: boolean

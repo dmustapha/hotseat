@@ -1,7 +1,9 @@
 /// <reference types="node" />
 // Fix pass for the confirmed audit findings: source-level checks for screens that need a browser to render.
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('../ai/hybrid', () => ({ callFeature: vi.fn(), wakeDeviceModel: vi.fn(), onRoute: () => () => undefined }))
 
 const read = (rel: string): string => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
@@ -49,5 +51,31 @@ describe('C6: pasting into the answer box is refused with a one-line note', () =
     const viva = read('./Viva.tsx')
     expect(viva).toContain('input.fill(a.text)')
     expect(viva).not.toMatch(/onBeforeInput|onKeyPress/)
+  })
+})
+
+describe('C12: debug hook, model ids, calibration cost note', () => {
+  it('window.__hotseat exists in dev and on the smoke page, and is removed elsewhere', async () => {
+    const { syncDebugHook } = await import('./debugHook')
+    const host: { __hotseat?: unknown } = {}
+    syncDebugHook('smoke', false, host)
+    expect(host.__hotseat).toBeDefined()
+    syncDebugHook('home', false, host)
+    expect('__hotseat' in host).toBe(false)
+    syncDebugHook('home', true, host)
+    expect(host.__hotseat).toBeDefined()
+  })
+  it('App uses the hook sync and the model ids live in models.ts only', () => {
+    expect(read('../App.tsx')).toContain('syncDebugHook(route, import.meta.env.DEV)')
+    expect(read('../ai/hybrid.ts')).not.toMatch(/export const CLOUD_MODEL/)
+    expect(read('../ai/marker.ts')).not.toMatch(/APPEALS_MODEL|gemini-3/)
+    expect(read('../ai/models.ts')).toMatch(/export const CLOUD_MODEL = 'gemini-3\.5-flash-lite'/)
+  })
+  it('the calibration page says the checks are cloud calls when Nano is not ready', async () => {
+    const { calibrationCostNote } = await import('./labels')
+    expect(calibrationCostNote('unavailable', true)).toMatch(/66 cloud calls/)
+    expect(calibrationCostNote('available', true)).toBeNull()
+    expect(calibrationCostNote('unavailable', false)).toBeNull()
+    expect(read('./CalibrationPage.tsx')).toContain('{costNote && ')
   })
 })

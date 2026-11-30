@@ -18,7 +18,8 @@ vi.mock('../firebase', () => ({ ai: {}, appCheck: {} }))
 vi.mock('./device', () => ({ deviceAvailability: h.availability }))
 
 import { Schema } from 'firebase/ai'
-import { CLOUD_MODEL, CLOUD_TIMEOUT_MS, appCheckStatus, callFeature, onRoute, wakeDeviceModel } from './hybrid'
+import { CLOUD_MODEL } from './models'
+import { CLOUD_TIMEOUT_MS, appCheckStatus, callFeature, onRoute, wakeDeviceModel } from './hybrid'
 
 const schema = Schema.object({ properties: { ok: Schema.boolean() } })
 const reply = (source: string) => ({ response: { text: () => '{"ok":true}', inferenceSource: source } })

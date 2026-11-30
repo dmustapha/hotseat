@@ -1,6 +1,6 @@
 // File: src/ai/adjudicator.ts
 import { callFeature } from './hybrid'
-import { APPEALS_MODEL } from './marker'
+import { APPEALS_MODEL } from './models'
 import { appealPrompt } from './prompts'
 import { appealSchema } from './schemas'
 import { pointById, transcriptOf } from '../domain/viva'

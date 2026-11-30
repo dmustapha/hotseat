@@ -8,7 +8,8 @@ vi.mock('./device', async () => {
 })
 
 import { seedRubric } from '../seed/upper-gi-bleed'
-import { APPEALS_MODEL, markOnePoint, markPoints } from './marker'
+import { APPEALS_MODEL } from './models'
+import { markOnePoint, markPoints } from './marker'
 
 const yes = '{"credited":true,"quote":"transfuse at 7","polarity":"affirms"}'
 

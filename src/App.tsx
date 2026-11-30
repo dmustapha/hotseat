@@ -1,7 +1,5 @@
 // File: src/App.tsx
 import { Suspense, lazy, useEffect, useRef } from 'react'
-import { summariseRoutes } from './domain/routing'
-import { speechDebug } from './speech/recognizer'
 import { actions, store } from './store/session-store'
 import Closing from './ui/Closing'
 import EmptyState from './ui/EmptyState'
@@ -11,6 +9,7 @@ import RubricCard from './ui/RubricCard'
 import ThemeToggle from './ui/ThemeToggle'
 import Viva from './ui/Viva'
 import { markDeviceChecked } from './ui/deviceChecked'
+import { syncDebugHook } from './ui/debugHook'
 import { useRoute } from './ui/hooks'
 import './App.css'
 
@@ -18,19 +17,6 @@ const CalibrationPage = lazy(() => import('./ui/CalibrationPage'))
 const SmokePage = lazy(() => import('./ui/SmokePage'))
 
 const TITLES: Record<string, string> = { home: 'Home', rubric: 'Rubric', viva: 'Viva', calibration: 'Calibration', close: 'Closing', smoke: 'Diagnostics' }
-
-function exposeDebugHook(): void {
-  const hook = {
-    get routes() {
-      return summariseRoutes(store.get().routes).last
-    },
-    get state() {
-      return store.get()
-    },
-    speech: speechDebug,
-  }
-  ;(window as unknown as { __hotseat: typeof hook }).__hotseat = hook
-}
 
 function Screen({ route }: { route: string }) {
   if (route === 'home') return <Home />
@@ -102,7 +88,7 @@ export default function App() {
     void actions.resumeQueue()
   }, [])
   useEffect(() => {
-    if (import.meta.env.DEV || route === 'smoke') exposeDebugHook()
+    syncDebugHook(route, import.meta.env.DEV)
   }, [route])
   useEffect(() => {
     document.title = `${TITLES[route] ?? 'Not found'} | Hot Seat`

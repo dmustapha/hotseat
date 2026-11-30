@@ -165,5 +165,11 @@ export function markingPlace(availability: string, checked = true): string {
   return availability === 'available' ? 'Marking happens on this laptop.' : 'Without Gemini Nano on this machine, marking runs in the cloud.'
 }
 
+/** Under the Calibration run button: the 66 checks cost cloud calls when Nano cannot run them. Null while the device is unknown or ready. */
+export function calibrationCostNote(availability: string, checked: boolean): string | null {
+  if (!checked || availability === 'available') return null
+  return 'Without Gemini Nano on this machine, the 66 checks make 66 cloud calls and use the free quota.'
+}
+
 /** Shown when text is pasted into the answer box: the viva marks what you say, not what you copy. */
 export const PASTE_NOTE = 'Paste is off in the viva: say it or type it from memory.'

@@ -1,12 +1,13 @@
 // File: src/ui/CalibrationPage.tsx
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { summariseRuns } from '../domain/calibration'
 import type { CalibrationSummary } from '../domain/calibration'
 import { seedRubric } from '../seed/upper-gi-bleed'
 import { buildExport, runAdjudicatorSpike, runCalibration } from '../calibration/run'
 import type { CalibrationRun, SavedRun, SpikeResult } from '../calibration/run'
 import saved from '../calibration/saved-run.json'
-import { browserLabel, dateLabel } from './labels'
+import { deviceAvailability } from '../ai/device'
+import { browserLabel, calibrationCostNote, dateLabel } from './labels'
 
 const LABEL = 'One rubric, 66 checks, one run, non-deterministic.'
 
@@ -75,6 +76,11 @@ function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary
 }
 
 export default function CalibrationPage() {
+  const [nano, setNano] = useState<string | null>(null)
+  useEffect(() => {
+    void deviceAvailability().then(setNano)
+  }, [])
+  const costNote = nano === null ? null : calibrationCostNote(nano, true)
   const [runs, setRuns] = useState<CalibrationRun[]>([])
   const [count, setCount] = useState(1)
   const [progress, setProgress] = useState({ checks: '', spike: '' })
@@ -139,6 +145,7 @@ export default function CalibrationPage() {
       <p className="caveat">{LABEL} Your numbers can differ from the saved ones: the model is non-deterministic.</p>
       <label>Repeat <input type="number" min={1} max={20} value={count} onChange={e => setCount(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} /> times</label>
       <button className="primary" disabled={busy} onClick={rerun}>{progress.checks ? 'Running the checks' : 'Run the 66 checks on this machine'}</button>
+      {costNote && <p className="help" role="status">{costNote}</p>}
       <Progress text={progress.checks} />
       {failure && <p role="alert">{failure}</p>}
       {failedCalls > 0 && <p role="alert">{failedCalls} model calls failed (rate limit, timeout or a bad reply), so these runs are not a measurement and cannot be exported.</p>}
