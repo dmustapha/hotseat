@@ -3,14 +3,14 @@ import { useState } from 'react'
 import { chooseTheme, currentTheme } from './theme'
 
 export default function ThemeToggle() {
-  const [paper, setPaper] = useState(() => currentTheme() === 'paper')
+  const [dark, setDark] = useState(() => currentTheme() === 'dark')
   const flip = () => {
-    chooseTheme(paper ? 'dark' : 'paper')
-    setPaper(!paper)
+    chooseTheme(dark ? 'paper' : 'dark')
+    setDark(!dark)
   }
   return (
-    <button className="quiet" role="switch" aria-checked={paper} onClick={flip} title="Switch between the dark examiner room and a light paper look">
-      Light paper look
+    <button className="quiet" role="switch" aria-checked={dark} onClick={flip} title="Switch between the paper script and a dark lamp look">
+      Dark lamp look
     </button>
   )
 }

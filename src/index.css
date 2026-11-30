@@ -1,9 +1,47 @@
-/* Hot Seat base: tokens and primitives. One palette block (two themes) at the top of this file: a palette swap edits only PALETTE below. */
-/* PALETTE: dark examiner room (default). Every text pair clears 4.5:1, checked by src/ui/contrast.test.ts. */
+/* Hot Seat base: tokens and primitives. Two palette blocks at the top of this file are the only place a colour literal may live. */
+/* PALETTE: marked script, warm paper with one red pen (default). Every text pair clears 4.5:1, checked by src/ui/design.test.ts. */
 :root {
+  --bg: #f2ebdb;
+  --bg-glow: rgba(255, 255, 255, 0.55);
+  --bg-glow-2: rgba(184, 58, 34, 0.04);
+  --rule: rgba(70, 48, 15, 0.035);
+  --surface-1: #fbf7ec;
+  --surface-2: #fffdf6;
+  --surface-3: #ece3cf;
+  --surface-hover: #ddd1b6;
+  --hairline: rgba(70, 48, 15, 0.16);
+  --hairline-strong: rgba(70, 48, 15, 0.28);
+  --ink: #231c13;
+  --ink-2: #5b4e3c;
+  --slate: #5f543f;
+  --pen: #a8321b;
+  --pen-fill: #b83a22;
+  --pen-fill-hover: #a8321b;
+  --pen-ink: #fff8f3;
+  --pen-soft: rgba(168, 50, 27, 0.1);
+  --pen-line: rgba(168, 50, 27, 0.55);
+  --pen-glow: rgba(184, 58, 34, 0.6);
+  --green: #1a5e26;
+  --green-soft: rgba(26, 94, 38, 0.11);
+  --red: #a8321b;
+  --red-soft: rgba(168, 50, 27, 0.1);
+  --red-line: rgba(168, 50, 27, 0.4);
+  --cloud: #184a8c;
+  --cloud-soft: rgba(24, 74, 140, 0.1);
+  --cloud-line: rgba(24, 74, 140, 0.3);
+  --shadow-rgb: 70, 45, 10;
+  --shadow-k: 1;
+  --inset-hi: rgba(255, 255, 255, 0.9);
+  --inset-hi-strong: rgba(255, 255, 255, 0.35);
+  --well: inset 0 1px 2px rgba(70, 45, 10, 0.22);
+  color-scheme: light;
+}
+/* PALETTE: dark lamp look, the opt-in alternate. The pen becomes lamp amber. Chosen in the footer, never the default. */
+:root[data-theme='dark'] {
   --bg: #12100d;
   --bg-glow: rgba(232, 169, 58, 0.11);
   --bg-glow-2: rgba(130, 182, 255, 0.05);
+  --rule: rgba(244, 235, 222, 0.025);
   --surface-1: #1b1612;
   --surface-2: #251e18;
   --surface-3: #30271f;
@@ -12,13 +50,14 @@
   --hairline-strong: rgba(244, 235, 222, 0.14);
   --ink: #f4ebde;
   --ink-2: #b9ab98;
-  --amber: #e8a93a;
-  --amber-fill: #e8a93a;
-  --amber-fill-hover: #f0b64e;
-  --amber-ink: #1b1206;
-  --amber-soft: rgba(232, 169, 58, 0.14);
-  --amber-line: rgba(232, 169, 58, 0.55);
-  --lamp-glow: rgba(232, 169, 58, 0.6);
+  --slate: #b0a28e;
+  --pen: #e8a93a;
+  --pen-fill: #e8a93a;
+  --pen-fill-hover: #f0b64e;
+  --pen-ink: #1b1206;
+  --pen-soft: rgba(232, 169, 58, 0.14);
+  --pen-line: rgba(232, 169, 58, 0.55);
+  --pen-glow: rgba(232, 169, 58, 0.6);
   --green: #79c97d;
   --green-soft: rgba(121, 201, 125, 0.13);
   --red: #f59a92;
@@ -28,68 +67,43 @@
   --cloud-soft: rgba(130, 182, 255, 0.13);
   --cloud-line: rgba(130, 182, 255, 0.25);
   --shadow-rgb: 0, 0, 0;
+  --shadow-k: 4;
   --inset-hi: rgba(255, 255, 255, 0.05);
   --inset-hi-strong: rgba(255, 255, 255, 0.25);
   --well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
-/* PALETTE: light paper, a safety net for bright displays. Chosen in the footer, never the default. */
-:root[data-theme='paper'] {
-  --bg: #f5efe3;
-  --bg-glow: rgba(200, 140, 30, 0.14);
-  --bg-glow-2: rgba(23, 79, 152, 0.06);
-  --surface-1: #fbf8f1;
-  --surface-2: #fffdf8;
-  --surface-3: #e9dfcc;
-  --surface-hover: #ddd1ba;
-  --hairline: rgba(60, 40, 10, 0.14);
-  --hairline-strong: rgba(60, 40, 10, 0.24);
-  --ink: #241d14;
-  --ink-2: #5a4d3d;
-  --amber: #7a4a00;
-  --amber-fill: #e8a93a;
-  --amber-fill-hover: #f0b64e;
-  --amber-ink: #1b1206;
-  --amber-soft: rgba(122, 74, 0, 0.12);
-  --amber-line: rgba(122, 74, 0, 0.55);
-  --lamp-glow: rgba(200, 140, 30, 0.55);
-  --green: #19601f;
-  --green-soft: rgba(25, 96, 31, 0.12);
-  --red: #9e2018;
-  --red-soft: rgba(158, 32, 24, 0.1);
-  --red-line: rgba(158, 32, 24, 0.4);
-  --cloud: #174f98;
-  --cloud-soft: rgba(23, 79, 152, 0.1);
-  --cloud-line: rgba(23, 79, 152, 0.3);
-  --shadow-rgb: 70, 45, 10;
-  --inset-hi: rgba(255, 255, 255, 0.7);
-  --inset-hi-strong: rgba(255, 255, 255, 0.45);
-  --well: inset 0 1px 2px rgba(70, 45, 10, 0.22);
-  color-scheme: light;
-}
 :root {
-  /* radius scale, by role: control, card, overlay, pill */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 18px;
+  /* radius scale, by role: tag, control, page and card, pill */
+  --radius-xs: 3px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
   --radius-full: 999px;
 
-  /* elevation, pure-glow world: lighter surface steps plus layered shadow */
-  --elev-1: 0 0 0 1px var(--hairline), 0 1px 2px rgba(var(--shadow-rgb), 0.45), 0 10px 24px -14px rgba(var(--shadow-rgb), 0.7);
-  --elev-2: 0 0 0 1px var(--hairline-strong), 0 2px 4px rgba(var(--shadow-rgb), 0.5), 0 18px 40px -16px rgba(var(--shadow-rgb), 0.8), inset 0 1px 0 var(--inset-hi);
-  --glow-amber: 0 0 0 1px var(--amber-line), 0 6px 22px -6px var(--amber-line), inset 0 1px 0 var(--inset-hi-strong);
-  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--amber);
+  /* soft-elevation ladder, one shadow philosophy: a lit edge, a contact shadow, a long soft fall. Level 1 rests, level 2 is the page and anything lifted. */
+  --elev-1: 0 0 0 1px var(--hairline), inset 0 1px 0 var(--inset-hi), 0 1px 2px rgba(var(--shadow-rgb), calc(0.1 * var(--shadow-k))), 0 6px 14px -8px rgba(var(--shadow-rgb), calc(0.18 * var(--shadow-k)));
+  --elev-2: 0 0 0 1px var(--hairline), inset 0 1px 0 var(--inset-hi), 0 2px 4px rgba(var(--shadow-rgb), calc(0.08 * var(--shadow-k))), 0 18px 36px -18px rgba(var(--shadow-rgb), calc(0.3 * var(--shadow-k))), 0 40px 80px -40px rgba(var(--shadow-rgb), calc(0.25 * var(--shadow-k)));
+  --glow-pen: 0 1px 0 var(--inset-hi-strong) inset, 0 8px 18px -8px var(--pen-glow);
+  --glow-pen-up: 0 1px 0 var(--inset-hi-strong) inset, 0 14px 26px -10px var(--pen-glow);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--pen);
 
-  /* type scale */
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  /* type: serif reads, sans controls, mono is data only */
+  --font-body: 'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif;
+  --font-display: var(--font-body);
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-md: 1.0625rem;
-  --fs-lg: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
-  --fs-xl: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
-  --fs-display: clamp(2rem, 1.2rem + 3.6vw, 3.4rem);
+  --fs-body: clamp(1.0625rem, 1.02rem + 0.14vw, 1.1875rem);
+  --fs-lg: clamp(1.2rem, 1.05rem + 0.7vw, 1.4rem);
+  --fs-xl: clamp(1.6rem, 1.2rem + 1.5vw, 2.3rem);
+  --fs-display: clamp(2.7rem, 5.6vw, 5rem);
+  --fs-cap: 0.76rem;
+  --ls-display: -0.03em;
+  --ls-title: -0.015em;
+  --ls-caps: 0.18em;
 
   /* spacing and motion */
   --space-1: 0.25rem;
@@ -98,6 +112,8 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2.25rem;
+  --space-7: clamp(1.75rem, 5vw, 4.5rem);
+  --gutter: clamp(1.125rem, 3vw, 2.25rem);
   --ease: 150ms ease-out;
   --ease-in: 200ms ease-out;
   --touch: 2.75rem;
@@ -110,31 +126,43 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--scroll-clear); }
+/* The desk: a top light, faint ruled lines like writing paper, and the base paper under both. */
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  font-size: var(--fs-md);
-  line-height: 1.55;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.6;
   background:
-    radial-gradient(60rem 28rem at 12% -6%, var(--bg-glow), transparent 70%),
+    linear-gradient(180deg, var(--bg-glow), transparent 280px),
     radial-gradient(40rem 24rem at 100% 0%, var(--bg-glow-2), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 31px, var(--rule) 31px 32px),
     var(--bg);
-  background-attachment: fixed;
 }
-h1, h2, h3 { line-height: 1.15; margin: 0 0 var(--space-3); font-weight: 600; }
-h1 { font-family: var(--font-display); font-size: var(--fs-xl); letter-spacing: -0.015em; }
+h1, h2, h3 { line-height: 1.15; margin: 0 0 var(--space-3); font-weight: 700; text-wrap: balance; }
+h1 { font-size: var(--fs-xl); letter-spacing: var(--ls-title); }
 h2 { font-size: var(--fs-lg); letter-spacing: -0.005em; }
 h3 { font-size: var(--fs-md); }
 p { margin: 0 0 var(--space-3); }
-a { color: var(--amber); text-underline-offset: 3px; }
-small { font-size: var(--fs-xs); color: var(--ink-2); }
+a { color: var(--pen); text-underline-offset: 3px; }
+small { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--ink-2); }
 code, pre { font-family: var(--font-mono); font-size: var(--fs-xs); }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-1); box-shadow: var(--elev-1); border-radius: var(--radius-md); padding: var(--space-3); }
-blockquote { margin: var(--space-2) 0; padding-left: var(--space-3); border-left: 3px solid var(--amber-soft); color: var(--ink-2); font-size: var(--fs-sm); }
-mark { background: var(--green-soft); color: var(--green); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+blockquote { margin: var(--space-2) 0; padding-left: var(--space-3); border-left: 2px solid var(--pen-line); color: var(--ink-2); font-size: var(--fs-sm); font-style: italic; }
+/* A receipt: the red pen under your own words. */
+mark, .script-quote {
+  color: inherit;
+  background-image: linear-gradient(var(--pen), var(--pen)), linear-gradient(var(--pen-soft), var(--pen-soft));
+  background-repeat: no-repeat;
+  background-position: 0 100%, 0 0;
+  background-size: 100% 2px, 100% 100%;
+  border-radius: var(--radius-xs);
+}
+mark { padding: 0 var(--space-1); }
 
 button, input, textarea, select { font: inherit; color: inherit; }
+button, label, input, textarea, select { font-family: var(--font-ui); }
 button {
   min-height: var(--touch);
   padding: var(--space-2) var(--space-4);
@@ -144,19 +172,19 @@ button {
   border-radius: var(--radius-md);
   box-shadow: var(--elev-1);
   cursor: pointer;
-  font-weight: 550;
+  font-weight: 600;
   transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
 }
-button.primary { background: var(--amber-fill); color: var(--amber-ink); box-shadow: var(--glow-amber); font-weight: 650; }
-button.quiet { background: transparent; box-shadow: none; color: var(--amber); text-decoration: underline; text-underline-offset: 3px; padding-inline: var(--space-2); }
+button.primary { background: var(--pen-fill); color: var(--pen-ink); box-shadow: var(--glow-pen); font-weight: 650; }
+button.quiet { background: transparent; box-shadow: none; color: var(--pen); text-decoration: underline; text-underline-offset: 3px; padding-inline: var(--space-2); }
 button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 @media (hover: hover) {
   button:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--elev-2); background: var(--surface-hover); }
-  button.primary:not(:disabled):hover { background: var(--amber-fill-hover); box-shadow: var(--glow-amber), 0 10px 26px -8px var(--amber-line); }
-  button.quiet:not(:disabled):hover { background: var(--amber-soft); box-shadow: none; }
+  button.primary:not(:disabled):hover { transform: translateY(-2px); background: var(--pen-fill-hover); box-shadow: var(--glow-pen-up); }
+  button.quiet:not(:disabled):hover { background: var(--pen-soft); box-shadow: none; transform: none; }
 }
 button:not(:disabled):active { transform: translateY(0); }
-/* A transparent outline stays visible in Windows forced-colors mode, where box-shadow is dropped. */
+/* A transparent outline stays visible in Windows forced-colors mode, where box-shadow is dropped. The ring itself is the pen. */
 :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
 button:focus-visible { box-shadow: var(--focus-ring); }
 /* main takes focus only so a route change moves the reader to the top; it is not a control, so it shows no ring. */
@@ -164,7 +192,7 @@ main[tabindex='-1']:focus-visible, main[tabindex='-1']:focus { outline: none; bo
 
 input, textarea {
   width: 100%;
-  background: var(--surface-1);
+  background: var(--surface-2);
   border: 0;
   border-radius: var(--radius-md);
   padding: var(--space-3);
@@ -204,45 +232,52 @@ input[type='checkbox']::after {
   background: var(--ink-2);
   transition: transform var(--ease), background-color var(--ease);
 }
-input[type='checkbox']:checked { background: var(--amber-soft); box-shadow: var(--well), 0 0 0 1px var(--amber); }
-input[type='checkbox']:checked::after { transform: translateX(1rem); background: var(--amber-fill); box-shadow: 0 0 0 1px var(--amber-line); }
+input[type='checkbox']:checked { background: var(--pen-soft); box-shadow: var(--well), 0 0 0 1px var(--pen); }
+input[type='checkbox']:checked::after { transform: translateX(1rem); background: var(--pen-fill); box-shadow: 0 0 0 1px var(--pen-line); }
 input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .switch { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); color: var(--ink); cursor: pointer; }
 
-/* chips: status is always text plus a shape, never colour alone */
+/* chips are stamps: a hand-pressed border, text plus a shape, never colour alone */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   padding: 0.1rem var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid currentColor;
   font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
   font-family: var(--font-mono);
   line-height: 1.5;
   background: var(--surface-3);
   color: var(--ink-2);
-  box-shadow: 0 0 0 1px var(--hairline);
   white-space: nowrap;
 }
 .chip::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: var(--radius-full); background: currentColor; opacity: 0.9; }
 .chip.on_device, .chip.ok { color: var(--green); background: var(--green-soft); }
 .chip.in_cloud { color: var(--cloud); background: var(--cloud-soft); }
-.chip.in_cloud::before { border-radius: var(--radius-sm); }
+.chip.in_cloud::before { border-radius: var(--radius-xs); }
 .chip.off, .chip.bad { color: var(--red); background: var(--red-soft); }
-.chip.warn, .chip.draft { color: var(--amber); background: var(--amber-soft); }
+.chip.warn { color: var(--pen); background: var(--pen-soft); }
+.chip.draft { color: var(--slate); background: transparent; border-style: dashed; }
+.chip.idle { color: var(--slate); background: transparent; border-style: dashed; }
 .chip.idle::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .chip.plain::before { display: none; }
+.chip.draft::before { display: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* motion: opacity and transform only, 150 to 250 ms, and only when the user has not asked for less */
+/* motion: opacity, transform and a pen drawing under a word; 150 to 260 ms, and only when the user has not asked for less */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes pen-draw { from { background-size: 0% 2px, 0% 100%; } to { background-size: 100% 2px, 100% 100%; } }
 .chip { transition: background-color var(--ease), color var(--ease), box-shadow var(--ease); }
 @media (prefers-reduced-motion: no-preference) {
   .chip.on_device, .chip.in_cloud { animation: settle var(--ease-in) both; }
   .mark-row, .strip-result > *, .report-items li { animation: rise 220ms ease-out both; }
+  .script-quote, mark { animation: pen-draw 260ms ease-out both; }
 }
 
 @media (prefers-reduced-motion: reduce) {

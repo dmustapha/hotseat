@@ -1,12 +1,12 @@
 // File: src/ui/theme.ts
-// Two palettes live in index.css (dark examiner room, light paper). The choice is a per-browser convenience, never a setting that leaves the machine.
+// Two palettes live in index.css (marked-script paper by default, dark lamp as the opt-in). The choice is a per-browser convenience, never a setting that leaves the machine.
 export type Theme = 'dark' | 'paper'
 
 export const THEME_KEY = 'hotseat.v1.theme'
 
-/** A stored choice always wins. With none, the dark examiner room: the look is the product's signature and the demo video must not change with the recording machine's display setting. */
+/** A stored choice always wins. With none, the paper script: the look is the product's signature and the demo video must not change with the recording machine's display setting. */
 export function resolveTheme(stored: string | null, _prefersLight?: boolean): Theme {
-  return stored === 'dark' || stored === 'paper' ? stored : 'dark'
+  return stored === 'dark' || stored === 'paper' ? stored : 'paper'
 }
 
 function readStored(): string | null {

@@ -10,8 +10,8 @@ const APP_CSS = read('../App.css')
 
 type Rgb = [number, number, number]
 const tokens = (block: string): Record<string, string> => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]))
-const DARK = tokens(BASE.match(/\n:root \{([^}]*)\}/)![1])
-const PAPER = { ...DARK, ...tokens(BASE.match(/:root\[data-theme='paper'\] \{([^}]*)\}/)![1]) }
+const PAPER = tokens(BASE.match(/\n:root \{([^}]*)\}/)![1])
+const DARK = { ...PAPER, ...tokens(BASE.match(/:root\[data-theme='dark'\] \{([^}]*)\}/)![1]) }
 
 function parse(v: string): { rgb: Rgb; a: number } {
   const hex = v.match(/^#([0-9a-f]{6})$/i)
@@ -27,7 +27,7 @@ const lum = ([r, g, b]: Rgb): number => {
 }
 const ratio = (a: Rgb, b: Rgb): number => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
 
-describe.each([['dark', DARK], ['paper', PAPER]] as const)('%s palette contrast (WCAG AA, 4.5:1 for text)', (_name, t) => {
+describe.each([['paper', PAPER], ['dark', DARK]] as const)('%s palette contrast (WCAG AA, 4.5:1 for text)', (_name, t) => {
   const surfaces = ['bg', 'surface-1', 'surface-2', 'surface-3'].map(k => parse(t[k]).rgb)
   it('ink and muted ink read on every surface', () => {
     for (const s of surfaces) {
@@ -35,29 +35,29 @@ describe.each([['dark', DARK], ['paper', PAPER]] as const)('%s palette contrast 
       expect(ratio(parse(t['ink-2']).rgb, s)).toBeGreaterThanOrEqual(4.5)
     }
   })
-  it('amber, green, red and cloud text read on every surface and on their own soft chip fill', () => {
-    for (const tone of ['amber', 'green', 'red', 'cloud']) {
+  it('pen, green, red, cloud and slate text read on every surface and on their own soft chip fill', () => {
+    for (const tone of ['pen', 'green', 'red', 'cloud', 'slate']) {
       for (const s of surfaces) {
         expect(ratio(parse(t[tone]).rgb, s), `${tone} on surface`).toBeGreaterThanOrEqual(4.5)
-        expect(ratio(parse(t[tone]).rgb, over(parse(t[`${tone}-soft`]), s)), `${tone} on its soft fill`).toBeGreaterThanOrEqual(4.5)
+        if (tone !== 'slate') expect(ratio(parse(t[tone]).rgb, over(parse(t[`${tone}-soft`]), s)), `${tone} on its soft fill`).toBeGreaterThanOrEqual(4.5)
       }
     }
   })
   it('muted ink reads on the hover surface and the primary button text reads on its fill', () => {
     expect(ratio(parse(t.ink).rgb, parse(t['surface-hover']).rgb)).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(parse(t['amber-ink']).rgb, parse(t['amber-fill']).rgb)).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(parse(t['amber-ink']).rgb, parse(t['amber-fill-hover']).rgb)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(parse(t['pen-ink']).rgb, parse(t['pen-fill']).rgb)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(parse(t['pen-ink']).rgb, parse(t['pen-fill-hover']).rgb)).toBeGreaterThanOrEqual(4.5)
   })
-  it('the focus ring (amber) clears 3:1 against the page', () => {
-    expect(ratio(parse(t.amber).rgb, parse(t.bg).rgb)).toBeGreaterThanOrEqual(3)
+  it('the focus ring (pen) clears 3:1 against the page', () => {
+    expect(ratio(parse(t.pen).rgb, parse(t.bg).rgb)).toBeGreaterThanOrEqual(3)
   })
 })
 
 describe('one palette, two themes', () => {
-  it('the paper palette overrides the same tokens the dark one defines (a swap is a one-file change)', () => {
-    const paperOnly = Object.keys(tokens(BASE.match(/:root\[data-theme='paper'\] \{([^}]*)\}/)![1]))
-    expect(paperOnly.filter(k => !(k in DARK))).toEqual([])
-    expect(paperOnly.length).toBeGreaterThan(20)
+  it('the dark palette overrides the same tokens the paper one defines (a swap is a one-file change)', () => {
+    const darkOnly = Object.keys(tokens(BASE.match(/:root\[data-theme='dark'\] \{([^}]*)\}/)![1]))
+    expect(darkOnly.filter(k => !(k in PAPER))).toEqual([])
+    expect(darkOnly.length).toBeGreaterThan(20)
   })
   it('no colour literal lives outside the palette blocks and the token section of index.css', () => {
     const body = BASE.replace(/:root[^{]*\{[^}]*\}/g, '')
@@ -67,12 +67,13 @@ describe('one palette, two themes', () => {
 })
 
 describe('theme choice', () => {
-  it('a stored choice wins, otherwise the display preference, otherwise dark', () => {
+  it('a stored choice wins, otherwise the paper script, whatever the display preference', () => {
     expect(resolveTheme('paper', false)).toBe('paper')
     expect(resolveTheme('dark', true)).toBe('dark')
-    expect(resolveTheme(null, true)).toBe('dark')
-    expect(resolveTheme(null, false)).toBe('dark')
-    expect(resolveTheme('neon', false)).toBe('dark')
+    expect(resolveTheme('dark', false)).toBe('dark')
+    expect(resolveTheme(null, true)).toBe('paper')
+    expect(resolveTheme(null, false)).toBe('paper')
+    expect(resolveTheme('neon', false)).toBe('paper')
   })
   it('the footer carries the toggle and main applies the theme before the first render', () => {
     expect(read('../App.tsx')).toContain('<ThemeToggle />')
