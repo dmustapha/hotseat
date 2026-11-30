@@ -13,9 +13,9 @@ function markers(viva: VivaState): { quotes: string[]; named: string[] } {
 
 function Answer({ text, quotes, named }: { text: string; quotes: string[]; named: string[] }) {
   return (
-    <p className="script-line">
+    <p className="script-line" dir="auto">
       {segmentScript(text, quotes, named).map((s, i) => {
-        if (s.kind === 'quote') return <mark key={i} className="script-quote">{s.text}</mark>
+        if (s.kind === 'quote') return <mark key={i} className="script-quote">{s.text}<span className="sr-only"> (credited)</span></mark>
         if (s.kind === 'named') return <span key={i} className="script-named">{s.text}<span className="sr-only"> (named, not answered)</span></span>
         return <span key={i}>{s.text}</span>
       })}

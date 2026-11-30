@@ -48,7 +48,7 @@ function Appeal({ viva, id, p }: { viva: VivaState; id: string; p: PointProgress
 
 export default function MarkSheet({ viva }: { viva: VivaState }) {
   return (
-    <section className="marksheet" aria-labelledby="marks-title">
+    <section className="marks-block" aria-labelledby="marks-title">
       <h2 id="marks-title">Mark Sheet</h2>
       <ol className="marks">
         {viva.order.map(id => {

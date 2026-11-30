@@ -1,20 +1,21 @@
 // File: src/App.tsx
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { summariseRoutes } from './domain/routing'
 import { speechDebug } from './speech/recognizer'
 import { actions, store } from './store/session-store'
-import CalibrationPage from './ui/CalibrationPage'
 import Closing from './ui/Closing'
 import EmptyState from './ui/EmptyState'
 import Home from './ui/Home'
 import RoutingBar from './ui/RoutingBar'
 import RubricCard from './ui/RubricCard'
-import SmokePage from './ui/SmokePage'
 import ThemeToggle from './ui/ThemeToggle'
 import Viva from './ui/Viva'
 import { markDeviceChecked } from './ui/deviceChecked'
 import { useRoute } from './ui/hooks'
 import './App.css'
+
+const CalibrationPage = lazy(() => import('./ui/CalibrationPage'))
+const SmokePage = lazy(() => import('./ui/SmokePage'))
 
 const TITLES: Record<string, string> = { home: 'Home', rubric: 'Rubric', viva: 'Viva', calibration: 'Calibration', close: 'Closing', smoke: 'Diagnostics' }
 
@@ -35,9 +36,9 @@ function Screen({ route }: { route: string }) {
   if (route === 'home') return <Home />
   if (route === 'rubric') return <RubricCard />
   if (route === 'viva') return <Viva />
-  if (route === 'calibration') return <CalibrationPage />
+  if (route === 'calibration') return <Suspense fallback={<p className="help" role="status">Loading this page.</p>}><CalibrationPage /></Suspense>
   if (route === 'close') return <Closing />
-  if (route === 'smoke') return <SmokePage />
+  if (route === 'smoke') return <Suspense fallback={<p className="help" role="status">Loading this page.</p>}><SmokePage /></Suspense>
   return <EmptyState title="That page does not exist" action={<a className="btn-link" href="#/">Go home</a>}>Check the address, or start from Home.</EmptyState>
 }
 

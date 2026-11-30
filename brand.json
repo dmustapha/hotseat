@@ -8,7 +8,7 @@
   "brandColor": "#b83a22",
   "accent": "#b83a22",
   "accentText": "#a8321b",
-  "ink": ["#f2ebdb", "#fbf7ec", "#fffdf6", "#ece3cf", "#ddd1b6"],
+  "ink": ["#ece3ce", "#fbf7ec", "#fffdf6", "#ece3cf", "#ddd1b6"],
   "inkText": { "primary": "#231c13", "secondary": "#5b4e3c", "caption": "#5f543f" },
   "semantic": { "success": "#1a5e26", "warning": "#a8321b", "danger": "#a8321b", "cloud": "#184a8c" },
   "dark": { "bg": "#12100d", "surfaces": ["#1b1612", "#251e18", "#30271f", "#3a3025"], "ink": "#f4ebde", "accent": "#e8a93a", "success": "#79c97d", "cloud": "#82b6ff", "danger": "#f59a92" },

@@ -20,6 +20,7 @@ const span = (xs: number[]): string => {
 function RangeTable({ runs }: { runs: CalibrationSummary[] }) {
   const cell = (f: (s: CalibrationSummary) => number): string => span(runs.map(f))
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Range across all saved runs">
     <table className="cal">
       <caption>Across all {runs.length} saved runs (each cell is the lowest to highest count seen)</caption>
       <thead>
@@ -34,6 +35,7 @@ function RangeTable({ runs }: { runs: CalibrationSummary[] }) {
         <tr><td colSpan={3}>The two voters disagreed on {cell(s => s.disagreements)} of {runs[0].checks} checks per run; only those go to the cloud.</td></tr>
       </tfoot>
     </table>
+    </div>
   )
 }
 
@@ -53,6 +55,7 @@ function Progress({ text }: { text: string }) {
 
 function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary; title: string; nano?: string }) {
   return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={title}>
     <table className="cal">
       <caption>{title}</caption>
       <thead>
@@ -67,6 +70,7 @@ function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary
         <tr><td colSpan={3}>The two voters disagreed on {s.disagreements} of {s.checks} checks ({s.disagreementPct}%); only those go to the cloud. Unearned marks where both agreed: {s.agreedUnearned}.</td></tr>
       </tfoot>
     </table>
+    </div>
   )
 }
 
@@ -116,12 +120,12 @@ export default function CalibrationPage() {
   const onDevice = runs.length > 0 && runs.every(r => r.ranOn === 'on_device')
   const failedCalls = runs.reduce((n, r) => n + (r.errors ?? 0), 0)
   return (
-    <section className="page">
+    <section className="page calibration">
       <h1>Judge it yourself</h1>
       {savedRun ? (
         <>
-          <h2>Saved run from the builder's laptop</h2>
-          <p className="label">{browserLabel(savedRun.chrome)}, {dateLabel(savedRun.savedAt)}, Gemini Nano on the laptop. One rubric, 66 checks, {savedRun.summaries.length} runs, non-deterministic. Measured on a hand-authored rubric by the builder. Not an accuracy claim.</p>
+          <h2 className="saved-title">Saved run from the builder's laptop</h2>
+          <p className="caveat">{browserLabel(savedRun.chrome)}, {dateLabel(savedRun.savedAt)}, Gemini Nano on the laptop. One rubric, 66 checks, {savedRun.summaries.length} runs, non-deterministic. Measured on a hand-authored rubric by the builder. Not an accuracy claim.</p>
           <RangeTable runs={savedRun.summaries} />
           <details>
             <summary>Each of the {savedRun.summaries.length} saved runs</summary>
@@ -132,9 +136,9 @@ export default function CalibrationPage() {
         <p>No saved run is included in this build yet.</p>
       )}
       <h2>Run it here</h2>
-      <p className="label">{LABEL} Your numbers can differ from the saved ones: the model is non-deterministic.</p>
+      <p className="caveat">{LABEL} Your numbers can differ from the saved ones: the model is non-deterministic.</p>
       <label>Repeat <input type="number" min={1} max={20} value={count} onChange={e => setCount(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} /> times</label>
-      <button disabled={busy} onClick={rerun}>{progress.checks ? 'Running the checks' : 'Run the 66 checks on this machine'}</button>
+      <button className="primary" disabled={busy} onClick={rerun}>{progress.checks ? 'Running the checks' : 'Run the 66 checks on this machine'}</button>
       <Progress text={progress.checks} />
       {failure && <p role="alert">{failure}</p>}
       {failedCalls > 0 && <p role="alert">{failedCalls} model calls failed (rate limit, timeout or a bad reply), so these runs are not a measurement and cannot be exported.</p>}

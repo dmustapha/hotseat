@@ -77,6 +77,8 @@ describe('screens render the states the store produces', () => {
     expect(html).toContain('Rubric Forge')
     expect(html).toContain('Examiner&#x27;s Report')
     expect(html.match(/not used yet/g)).toHaveLength(4)
+    expect(html).toContain('class="board idle"')
+    expect(html).toContain('Every answer shows whether your laptop or the cloud decided it, and how fast.')
     expect(html).toContain('Nano: checking')
     expect(html).toContain('Online')
     expect(html).toContain('Nano:')

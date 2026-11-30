@@ -10,7 +10,7 @@ export default function ThemeToggle() {
   }
   return (
     <button className="quiet" role="switch" aria-checked={dark} onClick={flip} title="Switch between the paper script and a dark lamp look">
-      Dark lamp look
+      Dark lamp look: {dark ? 'on' : 'off'}
     </button>
   )
 }

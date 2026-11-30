@@ -1,7 +1,7 @@
 /* Hot Seat base: tokens and primitives. Two palette blocks at the top of this file are the only place a colour literal may live. */
 /* PALETTE: marked script, warm paper with one red pen (default). Every text pair clears 4.5:1, checked by src/ui/design.test.ts. */
 :root {
-  --bg: #f2ebdb;
+  --bg: #ece3ce;
   --bg-glow: rgba(255, 255, 255, 0.55);
   --bg-glow-2: rgba(184, 58, 34, 0.04);
   --rule: rgba(70, 48, 15, 0.035);
@@ -99,8 +99,8 @@
   --fs-body: clamp(1.0625rem, 1.02rem + 0.14vw, 1.1875rem);
   --fs-lg: clamp(1.2rem, 1.05rem + 0.7vw, 1.4rem);
   --fs-xl: clamp(1.6rem, 1.2rem + 1.5vw, 2.3rem);
-  --fs-display: clamp(2.7rem, 5.6vw, 5rem);
-  --fs-cap: 0.76rem;
+  --fs-display: clamp(2.3rem, 8.4vw, 5rem);
+  --fs-cap: 0.8125rem;
   --ls-display: -0.03em;
   --ls-title: -0.015em;
   --ls-caps: 0.18em;
@@ -130,6 +130,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--scroll-clear); 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--fs-body);
@@ -140,6 +141,7 @@ body {
     repeating-linear-gradient(0deg, transparent 0 31px, var(--rule) 31px 32px),
     var(--bg);
 }
+h1, h2, h3, li, .examiner, .mark-body h3 { overflow-wrap: anywhere; }
 h1, h2, h3 { line-height: 1.15; margin: 0 0 var(--space-3); font-weight: 700; text-wrap: balance; }
 h1 { font-size: var(--fs-xl); letter-spacing: var(--ls-title); }
 h2 { font-size: var(--fs-lg); letter-spacing: -0.005em; }
@@ -178,7 +180,9 @@ button {
 }
 button.primary { background: var(--pen-fill); color: var(--pen-ink); box-shadow: var(--glow-pen); font-weight: 650; }
 button.quiet { background: transparent; box-shadow: none; color: var(--pen); text-decoration: underline; text-underline-offset: 3px; padding-inline: var(--space-2); }
-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+/* Disabled reads as neutral paper, never as a faded pen: a primary that cannot be pressed loses its red. */
+button:disabled, button.primary:disabled { background: var(--surface-3); color: var(--ink-2); opacity: 0.7; cursor: not-allowed; box-shadow: 0 0 0 1px var(--hairline); }
+button.quiet:disabled { background: transparent; box-shadow: none; text-decoration: none; }
 @media (hover: hover) {
   button:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--elev-2); background: var(--surface-hover); }
   button.primary:not(:disabled):hover { transform: translateY(-2px); background: var(--pen-fill-hover); box-shadow: var(--glow-pen-up); }
@@ -187,7 +191,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 button:not(:disabled):active { transform: translateY(0); }
 /* A transparent outline stays visible in Windows forced-colors mode, where box-shadow is dropped. The ring itself is the pen. */
 :focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
-button:focus-visible { box-shadow: var(--focus-ring); }
 /* main takes focus only so a route change moves the reader to the top; it is not a control, so it shows no ring. */
 main[tabindex='-1']:focus-visible, main[tabindex='-1']:focus { outline: none; box-shadow: none; }
 
@@ -235,6 +238,7 @@ input[type='checkbox']::after {
 }
 input[type='checkbox']:checked { background: var(--pen-soft); box-shadow: var(--well), 0 0 0 1px var(--pen); }
 input[type='checkbox']:checked::after { transform: translateX(1rem); background: var(--pen-fill); box-shadow: 0 0 0 1px var(--pen-line); }
+input[type='checkbox']:focus-visible { box-shadow: var(--well), var(--focus-ring); }
 input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .switch { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); color: var(--ink); cursor: pointer; }
@@ -262,8 +266,7 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 .chip.in_cloud::before { border-radius: var(--radius-xs); }
 .chip.off, .chip.bad { color: var(--red); background: var(--red-soft); }
 .chip.warn { color: var(--pen); background: var(--pen-soft); }
-.chip.draft { color: var(--slate); background: transparent; border-style: dashed; }
-.chip.idle { color: var(--slate); background: transparent; border-style: dashed; }
+.chip.draft, .chip.idle { color: var(--slate); background: transparent; border-style: dashed; }
 .chip.idle::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .chip.plain::before { display: none; }
 .chip.draft::before { display: none; }
@@ -273,14 +276,34 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 /* motion: opacity, transform and a pen drawing under a word; 150 to 260 ms, and only when the user has not asked for less */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
-@keyframes pen-draw { from { background-size: 0% 2px, 0% 100%; } to { background-size: 100% 2px, 100% 100%; } }
+/* Only the start is named: the end is whatever size the element itself sets (2px under a mark, 3px under the headline word). */
+@keyframes pen-draw { from { background-size: 0% 2px, 0% 100%; } }
 .chip { transition: background-color var(--ease), color var(--ease), box-shadow var(--ease); }
 @media (prefers-reduced-motion: no-preference) {
   .chip.on_device, .chip.in_cloud { animation: settle var(--ease-in) both; }
   .mark-row, .strip-result > *, .report-items li { animation: rise 220ms ease-out both; }
-  .script-quote, mark { animation: pen-draw 260ms ease-out both; }
+  .script-quote, mark, .display em { animation: pen-draw 260ms ease-out both; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Windows high contrast: shadows are dropped, so every control needs a real border and the filled parts need system colours. */
+@media (forced-colors: active) {
+  input, textarea, button { border: 1px solid ButtonText; }
+  input[type='checkbox'] { border-color: ButtonText; }
+  input[type='checkbox']::after { background: ButtonText; }
+  input[type='checkbox']:checked { background: Highlight; border-color: Highlight; }
+  input[type='checkbox']:checked::after { background: HighlightText; }
+  .meter { border: 1px solid ButtonText; }
+  .meter span { background: Highlight; }
+  .chip, .stamp { border: 1.5px solid ButtonText; }
+  mark, .script-quote { text-decoration: underline 2px; background-image: none; }
+}
+
+/* Print: the receipt, not the chrome. Underlines survive a black and white printer. */
+@media print {
+  .bar, .foot, .drawer { display: none; }
+  mark, .script-quote { background-image: none; border-bottom: 2px solid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

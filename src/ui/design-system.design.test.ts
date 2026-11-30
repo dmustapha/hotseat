@@ -55,7 +55,7 @@ describe('DESIGN_SYSTEM.md carries the required contract', () => {
     expect(brand.signatureObject.perSurface.landing).not.toBe(brand.signatureObject.perSurface.console)
   })
   it('lists every paper palette hex of the key tokens', () => {
-    for (const t of ['#f2ebdb', '#fbf7ec', '#231c13', '#a8321b', '#b83a22', '#1a5e26', '#184a8c']) expect(hex(doc)).toContain(t)
+    for (const t of ['#ece3ce', '#fbf7ec', '#231c13', '#a8321b', '#b83a22', '#1a5e26', '#184a8c']) expect(hex(doc)).toContain(t)
   })
   it('ships a ready-to-paste block and a do and do-not list', () => {
     expect(doc).toContain('Ready-to-paste')

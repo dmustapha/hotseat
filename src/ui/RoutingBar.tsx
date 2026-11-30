@@ -32,12 +32,16 @@ function Board({ route }: { route: string }) {
   const app = useApp()
   const checked = useDeviceChecked()
   const sum = summariseRoutes(app.routes)
+  const idle = POLICY.every(f => !sum.last[f.feature])
   const progress = app.viva ? app.viva.order.map(id => app.viva!.progress[id]) : []
   return (
     <section className="board-wrap" aria-labelledby="board-title">
       <h2 id="board-title" className="sr-only">Routing Board: which path answered each feature</h2>
-      <p className="slip-caption" aria-hidden="true">Route slip: which path decided each feature</p>
-      <ul className="board">
+      <div className="slip-head">
+        <p className="slip-caption" aria-hidden="true">Route slip: which path decided each feature</p>
+        {idle && <p className="slip-note">Every answer shows whether your laptop or the cloud decided it, and how fast.</p>}
+      </div>
+      <ul className={idle ? 'board idle' : 'board'}>
         {POLICY.map(p => {
           const last = sum.last[p.feature]
           const mode = effectiveMode(p.feature, app.settings.privacy)
@@ -48,7 +52,7 @@ function Board({ route }: { route: string }) {
               <span className="mode">{modeLabel(mode)}</span>
               {last ? <SourceChip source={last.source} ms={last.ms} label={p.label} detachMs /> : <Chip tone="idle">not used yet</Chip>}
               <span className="lat" aria-hidden="true">{last ? `${last.ms} ms` : '\u00a0'}</span>
-              {note && <span className="row-note">{note}</span>}
+              <span className="row-note">{note}</span>
             </li>
           )
         })}

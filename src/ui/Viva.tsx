@@ -77,14 +77,14 @@ function AnswerBox({ input }: { input: AnswerInput }) {
   return (
     <div className="answer">
       <label htmlFor="typed-input">Your answer</label>
-      <textarea id="typed-input" data-testid="typed-input" ref={ref} rows={4} value={input.text} onChange={e => input.setText(e.target.value)} onKeyDown={onKey} aria-describedby="answer-help" placeholder="Type your answer, or press Speak" />
+      <textarea id="typed-input" dir="auto" data-testid="typed-input" ref={ref} rows={4} value={input.text} onChange={e => input.setText(e.target.value)} onKeyDown={onKey} aria-describedby="answer-help" placeholder="Type your answer, or press Speak" />
       <p id="answer-help" className="help">Press Control or Command plus Enter to send. Typing and speaking go through the same marking.</p>
       {isHedged(input.text) && <p className="hedge" role="status">{COMMIT_LINE}</p>}
       {lengthNote && <p className="help" role="status">{lengthNote}</p>}
       {input.recognised && <small>{edited} word{edited === 1 ? '' : 's'} corrected. The corrected text is what gets marked.</small>}
       <div className="cta">
         <button className="primary" disabled={!canSend} onClick={() => void send()} aria-busy={marking}>{marking ? 'Marking' : 'Answer'}</button>
-        {(prompt === 'more' || prompt === 'targeted') && <button disabled={marking} onClick={() => { void actions.passTurn(); ref.current?.focus() }}>{prompt === 'more' ? 'Nothing to add' : "I don't know"}</button>}
+        {(prompt === 'more' || prompt === 'targeted') && <button disabled={marking} title={prompt === 'more' ? 'Ends this point. Unanswered points score 0.' : undefined} onClick={() => { void actions.passTurn(); ref.current?.focus() }}>{prompt === 'more' ? 'Nothing to add' : "I don't know"}</button>}
         <MicControl input={input} />
         <label className="switch"><input type="checkbox" role="switch" checked={app.settings.spoken} onChange={e => actions.setSpoken(e.target.checked)} /> Examiner speaks the questions</label>
       </div>
@@ -129,7 +129,7 @@ export default function Viva() {
     <section className="viva" aria-labelledby="viva-title">
       <div className="viva-head">
         <h1 id="viva-title" className="sr-only">{viva.rubric.topic}</h1>
-        <p className="score">Score so far {s.earned.toFixed(2)} of {s.possible}</p>
+        <p className="score" role="status"><span className="score-label">Score so far</span> <span className="score-fig">{s.earned.toFixed(2)}</span> <span className="score-of">of {s.possible}</span></p>
       </div>
       <div className="viva-grid">
         <div className="viva-main page">

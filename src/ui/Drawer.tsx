@@ -25,7 +25,7 @@ function jobName(j: Job, texts: Record<string, string>): string {
 
 const JOB_STATE: Record<Job['status'], string> = { queued: 'waiting for data', running: 'running', done: 'done', error: 'failed' }
 
-function DataWindow() {
+function DataWindow({ hidden }: { hidden: boolean }) {
   const app = useApp()
   const sum = summariseRoutes(app.routes)
   const pending = app.queue.filter(j => j.status !== 'done')
@@ -33,7 +33,7 @@ function DataWindow() {
   const texts = Object.fromEntries((app.viva?.rubric.points ?? []).map(p => [p.id, p.text]))
   const label = app.settings.privacy ? 'Locked: never send my answers' : app.draining ? 'Running cloud jobs' : app.online ? 'Run waiting jobs now' : 'Waiting for data'
   return (
-    <div role="tabpanel" id="panel-window" aria-labelledby="tab-window" tabIndex={0}>
+    <div role="tabpanel" id="panel-window" aria-labelledby="tab-window" tabIndex={0} hidden={hidden}>
       <p className="meter-line" role="status">{count} cloud job{count === 1 ? '' : 's'} waiting, about {kbLabel(sum.cloudBytes)} used this session.</p>
       {pending.length === 0 ? (
         <p className="help">Nothing is waiting. Every mark so far was decided on this laptop, or the cloud has already answered.</p>
@@ -67,14 +67,14 @@ function Queue({ due, scheduled, today }: { due: LedgerEntry[]; scheduled: Ledge
   )
 }
 
-function Report() {
+function Report({ hidden }: { hidden: boolean }) {
   const app = useApp()
   const today = useToday()
   const due = app.rubric ? dueQueue(app.ledger, app.rubric.id, today) : []
   const scheduled = app.rubric ? app.ledger.filter(e => e.topicId === app.rubric!.id && e.dueDay > today) : []
   const r = app.report
   return (
-    <div role="tabpanel" id="panel-report" aria-labelledby="tab-report" tabIndex={0}>
+    <div role="tabpanel" id="panel-report" aria-labelledby="tab-report" tabIndex={0} hidden={hidden}>
       {r ? (
         <>
           <p>{r.summary} <ReportOrigin origin={r.origin} /></p>
@@ -102,7 +102,7 @@ function ReportOrigin({ origin }: { origin: 'cloud' | 'on_device' | 'templated' 
 
 export default function Drawer({ tab, onTab }: { tab: DrawerTab; onTab: (t: DrawerTab) => void }) {
   const app = useApp()
-  const ready = app.report ? (app.report.origin === 'cloud' ? ' (ready, cloud)' : ' (ready)') : ''
+  const ready = app.report ? (app.report.origin === 'cloud' ? 'ready, cloud' : 'ready') : ''
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return
     e.preventDefault()
@@ -112,12 +112,13 @@ export default function Drawer({ tab, onTab }: { tab: DrawerTab; onTab: (t: Draw
   }
   return (
     <section className="drawer note" aria-label="Data Window and Examiner's Report">
-      <div role="tablist" aria-label="Drawer" className="tabs" onKeyDown={onKey}>
+      <div role="tablist" aria-label="Data window views" className="tabs" onKeyDown={onKey}>
         {TABS.map(t => (
-          <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => onTab(t.id)}>{t.label}{t.id === 'report' ? ready : ''}</button>
+          <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => onTab(t.id)}>{t.label}{t.id === 'report' && ready && <span className="tab-state"><span className="sr-only"> (</span>{ready}<span className="sr-only">)</span></span>}</button>
         ))}
       </div>
-      {tab === 'window' ? <DataWindow /> : <Report />}
+      <DataWindow hidden={tab !== 'window'} />
+      <Report hidden={tab !== 'report'} />
     </section>
   )
 }

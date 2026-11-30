@@ -14,7 +14,7 @@ Source of truth: the tokens at the top of `src/index.css` (two palette blocks, t
 ### Palette (default: marked script, paper)
 | Token | Paper (default) | Dark lamp (opt-in) | Role |
 |---|---|---|---|
-| `--bg` | #f2ebdb | #12100d | the desk, under a top light and faint ruled lines |
+| `--bg` | #ece3ce | #12100d | the desk (darker than the sheet so the page lifts), under a top light and faint ruled lines |
 | `--surface-1` | #fbf7ec | #1b1612 | the page (sheet) |
 | `--surface-2` | #fffdf6 | #251e18 | cards, route slip, margin notes |
 | `--surface-3` | #ece3cf | #30271f | buttons, selected tab |
@@ -31,7 +31,7 @@ Contrast: every text pair is checked at 4.5:1 or better in both themes by `src/u
 - Body and display: `'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif` (the examiner's voice and the reading text).
 - UI: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` (controls, labels, chips, nav).
 - Mono: `ui-monospace, 'SF Mono', Consolas, monospace`, for data only (latencies, counts, chip text).
-- Scale tokens: `--fs-xs` 0.8125rem, `--fs-sm` 0.9375rem, `--fs-md` 1.0625rem, `--fs-body` clamp(1.0625rem..1.1875rem), `--fs-lg` clamp(1.2rem..1.4rem), `--fs-xl` clamp(1.6rem..2.3rem), `--fs-display` clamp(2.7rem, 5.6vw, 5rem), `--fs-cap` 0.76rem. Tracking: display -0.03em, titles -0.015em, small caps +0.18em.
+- Scale tokens: `--fs-xs` 0.8125rem, `--fs-sm` 0.9375rem, `--fs-md` 1.0625rem, `--fs-body` clamp(1.0625rem..1.1875rem), `--fs-lg` clamp(1.2rem..1.4rem), `--fs-xl` clamp(1.6rem..2.3rem), `--fs-display` clamp(2.7rem, 5.6vw, 5rem), `--fs-cap` 0.8125rem. Tracking: display -0.03em, titles -0.015em, small caps +0.18em.
 
 ### Spacing
 `--space-1` 0.25rem, `--space-2` 0.5rem, `--space-3` 0.75rem, `--space-4` 1rem, `--space-5` 1.5rem, `--space-6` 2.25rem, `--space-7` clamp(1.75rem, 5vw, 4.5rem); page gutter `--gutter` clamp(1.125rem, 3vw, 2.25rem); touch target `--touch` 2.75rem.
@@ -45,7 +45,7 @@ One lit edge, one contact shadow, one long soft fall. `--elev-1` rests (route sl
 ### Ready-to-paste block (this project uses plain CSS custom properties, not Tailwind `@theme`; the same names map 1:1)
 ```css
 :root {
-  --bg: #f2ebdb; --surface-1: #fbf7ec; --surface-2: #fffdf6; --surface-3: #ece3cf;
+  --bg: #ece3ce; --surface-1: #fbf7ec; --surface-2: #fffdf6; --surface-3: #ece3cf;
   --ink: #231c13; --ink-2: #5b4e3c; --slate: #5f543f;
   --pen: #a8321b; --pen-fill: #b83a22; --pen-ink: #fff8f3;
   --green: #1a5e26; --cloud: #184a8c;
@@ -87,14 +87,19 @@ One lit edge, one contact shadow, one long soft fall. `--elev-1` rests (route sl
 
 ## Primitives (class sets in `src/index.css` and `src/App.css`)
 - `.page` / `.sheet`: the paper surface with `--elev-2`, a faint pen margin rule on the left.
-- `.board` (route slip): captioned grid of features; 1 column below 640px, 2 columns to 1024px, 4 above.
+- `.board` (route slip): captioned grid of features; 1 column below 640px, 2 columns to 1024px, 4 above. `.board.idle` is the same list before anything is used: one compact strip (feature and mode inline, a quiet 'not used yet', no stamp border, no rotation, no latency row; a tight 4-row list on a phone) with the plain-language line under the caption. The first answer brings back the full slip. `.row-note` and `.why` reserve their height so the sticky bar never jumps.
 - `.chip` and the stamp: 1.5px border, `rotate: -1.5deg`, tone classes `on_device`, `in_cloud`, `idle`, `off`, `warn`, `draft`.
 - `.script`, `.script-text`, `mark` / `.script-quote`, `.script-named`: the answer on ruled paper with red-pen receipts and dashed named-not-answered words.
 - `.mark-row`: a ruled list row with a glyph column (tick, open circle, cross, dash), title, status, quote, appeal, source stamp.
 - `.note` / `.drawer`: margin notes (Data Window, Examiner's Report, see-it-in-ten-seconds).
-- `button`, `.quiet`, `.switch`, `textarea`: controls with `--touch` minimum height, `--focus-ring`.
+- `button`, `.quiet`, `.switch`, `textarea`: controls with `--touch` minimum height, `--focus-ring`. A disabled button, primary included, is neutral paper (`--surface-3` fill, `--ink-2` text), never a faded pen.
+- `summary`: every disclosure shows a CSS chevron (rotates when open) instead of the browser triangle.
+- `.table-scroll`: a focusable, named region that scrolls a wide table sideways. `.caveat`: quiet italic `--ink-2` for caveats; pen stays for underlines, stamps and the one primary action.
+- `.score`: the viva score as a large mono figure, a polite status region.
+- Forced-colors and print blocks sit at the end of `src/index.css`: controls get a `ButtonText` border, the switch and meter use `Highlight`, stamps keep a border; print hides the bar, footer and drawer and keeps receipts as a 2px bottom border.
 
 ## Motion
 - Keyframes are named after the state they show, not the motion: `rise` (a mark row or report item arrives, 220ms), `settle` (a route chip lands, 200ms), `pen-draw` (a receipt underline is drawn left to right, 260ms).
 - Chip colour changes use a 150ms ease-out on background, colour and shadow only (never `all`).
+- The `pen-draw` keyframe names only its start, so each element ends at its own size: a 2px receipt under a mark, a 3px pen line under the headline word.
 - All of it runs only inside `@media (prefers-reduced-motion: no-preference)`.

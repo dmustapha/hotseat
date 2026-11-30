@@ -31,7 +31,7 @@ function Hero() {
     <div className="hero">
       <p className="eyebrow">Oral exam practice for final-year health students</p>
       <h1 className="display">The examiner you cannot <em>bluff</em> or flatter.</h1>
-      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two checkers on your laptop agree you really said it, and asks an online model when they disagree.</p>
+      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two checkers on your laptop, a keyword check and an on-device AI, agree you really said it, and asks an online model when they disagree.</p>
       {checked && app.device.availability === 'unavailable' && (
         <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
       )}
