@@ -382,3 +382,7 @@ main:has(.closing) { padding: 0; }
 .closing .dot { display: none; }
 .logo-mark { width: 2.4rem; height: 2.4rem; }
 @media (min-width: 1000px) { .ribbon-cap { order: -2; } }
+
+.rubric-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+.rubric-head h1 { margin-bottom: var(--space-2); }
+.rubric-head > button { flex: none; margin-bottom: var(--space-2); }

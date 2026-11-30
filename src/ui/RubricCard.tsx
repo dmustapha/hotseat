@@ -39,8 +39,13 @@ export default function RubricCard() {
   return (
     <section className="rubric" aria-labelledby="rubric-title">
       <p className="eyebrow">Step 2 of 4 &middot; Check the exam</p>
-      <h1 id="rubric-title">{rubric.topic}</h1>
-      <p className="meta"><Provenance rubric={rubric} /></p>
+      <div className="rubric-head">
+        <div>
+          <h1 id="rubric-title">{rubric.topic}</h1>
+          <p className="meta"><Provenance rubric={rubric} /></p>
+        </div>
+        <button className="primary big" disabled={kept === 0} onClick={start}>Start the viva</button>
+      </div>
       <p className="counts" role="status">
         {kept} must-say point{kept === 1 ? '' : 's'} kept, each tied to a line of your own notes.
         {rubric.dropped > 0 && ` ${rubric.dropped} forged point${rubric.dropped === 1 ? ' was' : 's were'} dropped because its note line was not found in your notes, or it said to stop something without naming the action.`}
