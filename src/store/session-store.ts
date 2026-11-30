@@ -348,7 +348,7 @@ export const actions = {
     const v = state.viva
     if (!v || state.settings.privacy) return false
     try {
-      set({ report: await cloudReport(v) })
+      set({ report: await cloudReport(v, () => state.settings.privacy) })
       return true
     } catch {
       set({ report: templatedReport(v) })
@@ -395,7 +395,7 @@ async function runJob(job: Job): Promise<void> {
     } else if (job.pointId && state.viva) {
       const viva = markAppealState(state.viva, job.pointId, { state: 'running' })
       set({ viva })
-      const r = await adjudicate(viva, job.pointId)
+      const r = await adjudicate(viva, job.pointId, () => state.settings.privacy)
       // The student may have started a new session while the cloud was deciding: never apply a verdict to it.
       if (sameSession(job)) set({ viva: applyAppeal(state.viva ?? viva, job.pointId, r.verdict, r.source) })
     }

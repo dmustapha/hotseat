@@ -22,9 +22,9 @@ function facts(state: VivaState): string[] {
     })
 }
 
-export async function cloudReport(state: VivaState): Promise<ReportView> {
+export async function cloudReport(state: VivaState, isPrivate?: () => boolean): Promise<ReportView> {
   const prompt = reportPrompt(facts(state))
-  const r = await callFeature({ feature: 'report', mode: 'prefer_in_cloud', schema: reportSchema, system: SYSTEM, prompt })
+  const r = await callFeature({ feature: 'report', mode: 'prefer_in_cloud', schema: reportSchema, system: SYSTEM, prompt, isPrivate })
   const draft = JSON.parse(r.text) as ReportDraft
   const { items, dropped } = citeItems({ summary: String(draft.summary ?? ''), items: Array.isArray(draft.items) ? draft.items : [] }, state)
   // The summary line is computed by code from the stats (a model sentence could not be cited); the model supplies only cited items.

@@ -25,9 +25,9 @@ export type PrivacyNow = () => boolean
 
 const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 
-async function markOne(point: RubricPoint, answer: string, mode: Mode, question: string | null = null, onFailure?: OnMarkFailure): Promise<Graded> {
+async function markOne(point: RubricPoint, answer: string, mode: Mode, question: string | null = null, onFailure?: OnMarkFailure, isPrivate?: PrivacyNow): Promise<Graded> {
   try {
-    const r = await callFeature({ feature: 'marking', mode, schema: verdictSchema, system: SYSTEM, prompt: pointPrompt(point, answer, question) })
+    const r = await callFeature({ feature: 'marking', mode, schema: verdictSchema, system: SYSTEM, prompt: pointPrompt(point, answer, question), isPrivate })
     return { pointId: point.id, verdict: parseVerdict(r.text), source: r.source }
   } catch (e) {
     onFailure?.(messageOf(e))
@@ -51,7 +51,7 @@ async function markBatch(points: RubricPoint[], answer: string, question: string
   if (isPrivate()) throw new DeviceUnavailableError()
   const prompt = batchPrompt(points, answer, question)
   try {
-    const r = await callFeature({ feature: 'marking', mode: 'only_in_cloud', schema: batchVerdictSchema, system: SYSTEM, prompt })
+    const r = await callFeature({ feature: 'marking', mode: 'only_in_cloud', schema: batchVerdictSchema, system: SYSTEM, prompt, isPrivate })
     const rows = ((JSON.parse(r.text) as { verdicts?: BatchRow[] }).verdicts ?? []) as BatchRow[]
     const source: Source = r.source
     return points.map(p => {
@@ -81,7 +81,7 @@ export async function markPoints(rubric: Rubric, pointIds: string[], answer: str
   if (!ready) return markBatch(points, answer, question, isPrivate, onFailure)
   const out: Graded[] = []
   // The mode is chosen per point, from the live switch: a flip mid-marking pins the remaining points on the device.
-  for (const point of points) out.push(await markOne(point, answer, isPrivate() ? 'only_on_device' : 'prefer_on_device', question, onFailure))
+  for (const point of points) out.push(await markOne(point, answer, isPrivate() ? 'only_on_device' : 'prefer_on_device', question, onFailure, isPrivate))
   return out
 }
 

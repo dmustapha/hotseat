@@ -15,9 +15,9 @@ const SYSTEM = [
   'reason is one short sentence the student can read.',
 ].join('\n')
 
-export async function adjudicateAnswer(point: RubricPoint, transcript: string): Promise<{ verdict: AppealVerdict; source: Source }> {
+export async function adjudicateAnswer(point: RubricPoint, transcript: string, isPrivate?: () => boolean): Promise<{ verdict: AppealVerdict; source: Source }> {
   const prompt = appealPrompt(point, transcript)
-  const r = await callFeature({ feature: 'appeal', mode: 'only_in_cloud', schema: appealSchema, system: SYSTEM, prompt, cloudModel: APPEALS_MODEL })
+  const r = await callFeature({ feature: 'appeal', mode: 'only_in_cloud', schema: appealSchema, system: SYSTEM, prompt, cloudModel: APPEALS_MODEL, isPrivate })
   const raw = JSON.parse(r.text) as Partial<AppealVerdict>
   if ((raw.verdict !== 'upheld' && raw.verdict !== 'denied') || typeof raw.quote !== 'string') {
     throw new Error('The adjudicator returned a verdict in an unexpected shape.')
@@ -31,6 +31,6 @@ export async function adjudicateAnswer(point: RubricPoint, transcript: string): 
   return { verdict, source: r.source }
 }
 
-export function adjudicate(state: VivaState, pointId: string): Promise<{ verdict: AppealVerdict; source: Source }> {
-  return adjudicateAnswer(pointById(state, pointId), transcriptOf(state))
+export function adjudicate(state: VivaState, pointId: string, isPrivate?: () => boolean): Promise<{ verdict: AppealVerdict; source: Source }> {
+  return adjudicateAnswer(pointById(state, pointId), transcriptOf(state), isPrivate)
 }

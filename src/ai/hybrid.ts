@@ -32,6 +32,12 @@ export interface CallOptions {
   cloudModel?: string
   /** Diagnostics calls (the #/smoke page) must not appear on the Routing Board as real marks. */
   diagnostic?: boolean
+  /**
+   * Reads the "Never send my answers" switch as it is at the moment of sending. The model is built and the device is
+   * woken before the request goes out (awaits in between), so a switch flipped there is honoured here, last: any mode
+   * that could reach the cloud is refused with nothing sent (stress round 2).
+   */
+  isPrivate?: () => boolean
 }
 
 const models = new Map<string, GenerativeModel>()
@@ -119,7 +125,10 @@ export async function callFeature(o: CallOptions): Promise<CallResult> {
   const started = performance.now()
   const model = modelFor(o)
   const cloudOnly = o.mode === 'only_in_cloud'
-  const work = ensureDevice(model, o.mode).then(() => model.generateContent(o.prompt))
+  const work = ensureDevice(model, o.mode).then(() => {
+    if (o.isPrivate?.() && o.mode !== 'only_on_device') throw new Error('"Never send my answers" was switched on, so nothing was sent.')
+    return model.generateContent(o.prompt)
+  })
   const result = await withTimeout(work, cloudOnly ? CLOUD_TIMEOUT_MS : DEVICE_TIMEOUT_MS, cloudOnly ? 'cloud model' : 'model')
   const text = result.response.text()
   const source: Source = result.response.inferenceSource === InferenceSource.ON_DEVICE ? 'on_device' : 'in_cloud'
