@@ -1,6 +1,8 @@
 {
   "name": "app",
   "private": true,
+  "license": "Apache-2.0",
+  "engines": { "node": ">=20.19.0" },
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -15,7 +17,7 @@
     "deploy": "npm run build && npx firebase-tools deploy --only hosting:hotseat-viva --project fir-1-9e222"
   },
   "dependencies": {
-    "firebase": "^13.4.0",
+    "firebase": "13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

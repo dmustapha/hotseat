@@ -88,9 +88,9 @@
   },
   "logo_evidence": {
     "candidate_paths": [
-      "public/logo-v1.svg",
-      "public/logo-v2.svg",
-      "public/logo-v3.svg"
+      "docs/logo-candidates/logo-v1.svg",
+      "docs/logo-candidates/logo-v2.svg",
+      "docs/logo-candidates/logo-v3.svg"
     ],
     "mockup_paths": [
       "screenshots/logo-mockups/variants-mockup.jpg"
