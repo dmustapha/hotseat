@@ -67,7 +67,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('stress2 privacy flip: marking', () => {
-  afterAll(() => logFuzz('E-privacy-flip', MAX_TICKS * 6))
+  afterAll(() => logFuzz('E-privacy-flip-ticks', (MAX_TICKS + 1) * 5))
   const variants: [string, boolean, string, string][] = [
     ['no Nano, batched cloud marking', false, 'in_cloud', JSON.stringify({ verdicts: [] })],
     ['Nano ready, one device call per point', true, 'on_device', JSON.stringify({ credited: false, quote: '', polarity: 'absent' })],
