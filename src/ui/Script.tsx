@@ -2,6 +2,7 @@
 // "Your script": the student's own answers on ruled paper. Credited quotes are underlined in red pen, a word that was named but not answered gets a dashed underline.
 import { segmentScript } from '../domain/script'
 import type { VivaState } from '../domain/types'
+import PenQuote from './PenQuote'
 
 function markers(viva: VivaState): { quotes: string[]; named: string[] } {
   const points = viva.order.map(id => viva.progress[id])
@@ -15,7 +16,7 @@ function Answer({ text, quotes, named }: { text: string; quotes: string[]; named
   return (
     <p className="script-line" dir="auto">
       {segmentScript(text, quotes, named).map((s, i) => {
-        if (s.kind === 'quote') return <mark key={i} className="script-quote">{s.text}<span className="sr-only"> (credited)</span></mark>
+        if (s.kind === 'quote') return <PenQuote key={i} id={s.text} text={s.text}>{s.text}<span className="sr-only"> (credited)</span></PenQuote>
         if (s.kind === 'named') return <span key={i} className="script-named">{s.text}<span className="sr-only"> (named, not answered)</span></span>
         return <span key={i}>{s.text}</span>
       })}

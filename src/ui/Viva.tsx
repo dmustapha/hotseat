@@ -11,7 +11,9 @@ import Drawer from './Drawer'
 import type { DrawerTab } from './Drawer'
 import EmptyState from './EmptyState'
 import MarkSheet from './MarkSheet'
+import ReturnedScript from './ReturnedScript'
 import Script from './Script'
+import { summariseRoutes } from '../domain/routing'
 import { useApp } from './hooks'
 import { PASTE_NOTE, answerLengthNote, friendlyError, micOffNote } from './labels'
 import { MAX_ANSWER_CHARS } from '../domain/limits'
@@ -100,23 +102,64 @@ function AnswerBox({ input }: { input: AnswerInput }) {
 }
 
 function Examiner({ viva }: { viva: VivaState }) {
+  const app = useApp()
   const resolved = viva.order.filter(id => viva.progress[id].status !== 'open').length
+  const thinking = app.busy === 'mark'
   return (
-    <div className="examiner-block">
-      <p className="eyebrow">Question {Math.min(resolved + 1, viva.order.length)} of {viva.order.length} &middot; {viva.rubric.topic}</p>
-      <div aria-live="polite" aria-atomic="true"><p className="examiner">{viva.prompt.text}</p></div>
-      <p className="progress-line">{resolved} of {viva.order.length} points settled</p>
+    <div className={thinking ? 'examiner-block thinking' : 'examiner-block'}>
+      <div className="ask-col">
+        <div className="eyebrow-row">
+          <span className="seat" aria-hidden="true"><span className="orb" /><span className="orb o2" /></span>
+          <p className="eyebrow">Question {Math.min(resolved + 1, viva.order.length)} of {viva.order.length}</p>
+          <span className="seat-label">{thinking ? 'The examiner is marking' : 'The examiner is asking'}</span>
+        </div>
+        <div aria-live="polite" aria-atomic="true"><p className="examiner">{viva.prompt.text}</p></div>
+        <ol className="dots" aria-label="Points settled so far">
+          {viva.order.map(id => <li key={id} className={viva.progress[id].status}><span className="sr-only">{viva.progress[id].status}</span></li>)}
+        </ol>
+        <p className="progress-line">{resolved} of {viva.order.length} points settled</p>
+      </div>
     </div>
+  )
+}
+
+function Countersign() {
+  const app = useApp()
+  const last = [...app.routes].reverse().find(r => r.feature === 'marking' || r.feature === 'appeal')
+  if (!last) return null
+  const device = last.source === 'on_device'
+  const words = device ? (app.settings.privacy ? 'Kept on this laptop' : 'On this laptop') : 'In the cloud'
+  return (
+    <div key={app.routes.length} className={`countersign ${last.source}`} aria-hidden="true">
+      <span className="cs-stamp">{words}</span>
+      <span className="cs-ms">{last.ms}<small>ms</small></span>
+      <span className="cs-cap">{last.feature === 'appeal' ? 'Appeal decided by' : 'Last mark decided by'} the {device ? 'laptop' : 'cloud'}, {summariseRoutes(app.routes).cloudCalls} cloud {summariseRoutes(app.routes).cloudCalls === 1 ? 'call' : 'calls'} so far</span>
+    </div>
+  )
+}
+
+function lastRouteSentence(routes: ReturnType<typeof useApp>['routes'], marking: boolean): string {
+  if (marking) return 'Marking your answer.'
+  const last = [...routes].reverse().find(r => r.feature === 'marking' || r.feature === 'appeal')
+  if (!last) return ''
+  return `${last.feature === 'appeal' ? 'Appeal' : 'Mark'} decided ${last.source === 'on_device' ? 'on this laptop' : 'in the cloud'} in ${last.ms} milliseconds.`
+}
+
+function Checkers() {
+  return (
+    <ul className="pips" aria-hidden="true">
+      <li><span className="pip" />Checker one: keywords from your notes</li>
+      <li><span className="pip" />Checker two: language model</li>
+    </ul>
   )
 }
 
 function Finished({ viva, onReport }: { viva: VivaState; onReport: () => void }) {
   const s = score(viva)
   return (
-    <div className="card done" role="status">
-      <h2>Viva finished</h2>
-      <p>Score {s.earned.toFixed(2)} of {s.possible}. Disputed points can still be appealed on the Mark Sheet.</p>
-      <button className="primary" onClick={onReport}>Open the report</button>
+    <div className="finished-note" role="status">
+      <p>Viva finished. Score {s.earned.toFixed(2)} of {s.possible}. Disputed points can still be appealed on the Mark Sheet.</p>
+      <button className="quiet" onClick={onReport}>Open the report</button>
     </div>
   )
 }
@@ -133,22 +176,26 @@ export default function Viva() {
   const s = score(viva)
   return (
     <section className="viva" aria-labelledby="viva-title">
-      <div className="viva-head">
-        <h1 id="viva-title" className="sr-only">{viva.rubric.topic}</h1>
-        <p className="score" role="status"><span className="score-label">Score so far</span> <span className="score-fig">{s.earned.toFixed(2)}</span> <span className="score-of">of {s.possible}</span></p>
-      </div>
+      <h1 id="viva-title" className="sr-only">{viva.rubric.topic}</h1>
       <div className="viva-grid">
-        <div className="viva-main page">
-          <Examiner viva={viva} />
-          <Script viva={viva} />
-          {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => { void actions.acknowledgeReveal(); requestAnimationFrame(() => document.getElementById('typed-input')?.focus()) }}>Next question</button>}
-          {!done && viva.prompt.kind !== 'reveal' && <AnswerBox input={input} />}
-          {!done && <button className="quiet" disabled={app.busy === 'mark'} onClick={() => void actions.endSessionNow()}>Finish now and see my report</button>}
-          {done && <Finished viva={viva} onReport={() => { setTab('report'); document.getElementById('tab-report')?.focus() }} />}
-          {app.error && <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>}
-          <MarkSheet viva={viva} />
+        <div className="viva-main">
+          {done ? <ReturnedScript viva={viva} /> : <Examiner viva={viva} />}
+          <div className="desk">
+            <Script viva={viva} />
+            <p className="sr-only" role="status">{lastRouteSentence(app.routes, app.busy === 'mark')}</p>
+            {app.busy === 'mark' ? <Checkers /> : <Countersign />}
+            {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => { void actions.acknowledgeReveal(); requestAnimationFrame(() => document.getElementById('typed-input')?.focus()) }}>Next question</button>}
+            {!done && viva.prompt.kind !== 'reveal' && <AnswerBox input={input} />}
+            {!done && <button className="quiet" disabled={app.busy === 'mark'} onClick={() => void actions.endSessionNow()}>Finish now and see my report</button>}
+            {done && <Finished viva={viva} onReport={() => { setTab('report'); document.getElementById('tab-report')?.focus() }} />}
+            {app.error && <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>}
+          </div>
         </div>
-        <Drawer tab={tab} onTab={setTab} />
+        <aside className={done ? 'viva-side done' : 'viva-side'}>
+          <p className="score" role="status"><span className="score-label">Score so far</span> <span className="score-fig">{s.earned.toFixed(2)}</span> <span className="score-of">of {s.possible}</span></p>
+          <MarkSheet viva={viva} />
+          <Drawer tab={tab} onTab={setTab} />
+        </aside>
       </div>
     </section>
   )

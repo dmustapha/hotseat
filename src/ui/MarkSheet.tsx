@@ -51,13 +51,13 @@ export default function MarkSheet({ viva }: { viva: VivaState }) {
     <section className="marks-block" aria-labelledby="marks-title">
       <h2 id="marks-title">Mark Sheet</h2>
       <ol className="marks">
-        {viva.order.map(id => {
+        {viva.order.map((id, i) => {
           const p = viva.progress[id]
           return (
             <li key={id} className={`mark-row ${p.status}`}>
               <span className="glyph" aria-hidden="true">{GLYPH[p.status]}</span>
               <div className="mark-body">
-                <h3>{pointById(viva, id).text}</h3>
+                <h3>{p.status === 'open' ? <span className="blank">Point {i + 1}</span> : pointById(viva, id).text}</h3>
                 <Status p={p} />
                 <Quote p={p} />
                 <Appeal viva={viva} id={id} p={p} />

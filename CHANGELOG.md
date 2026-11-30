@@ -1,5 +1,8 @@
 # Changelog
 
+## Design V2
+- Rebuilt the shell, Home, viva and report around one idea: an exam script on the examiner's desk, every mark countersigned by the machine that decided it. New stepper nav, sticky path ribbon, live pen-underlined demo sheet, Countersign stamp, spoiler-safe mark sheet, returned-script report. Fonts (Fraunces, Caveat; SIL Open Font License) are self-hosted. 724 tests still pass.
+
 ## 2026-11-30
 - Adversarial audit and stress round: spoken-number and negation guards, privacy switch re-read at send time, restore and parser hardening, plain error messages per failure class, one-click "Finish now", paste refused in the answer box.
 - Calibration saved on the final code (20 runs); tests at 724.

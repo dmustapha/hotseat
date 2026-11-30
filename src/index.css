@@ -34,6 +34,14 @@
   --inset-hi: rgba(255, 255, 255, 0.9);
   --inset-hi-strong: rgba(255, 255, 255, 0.35);
   --well: inset 0 1px 2px rgba(70, 45, 10, 0.22);
+  --night: #1e1710;
+  --night-2: #2a2016;
+  --night-ink: #f6eedd;
+  --night-ink-2: #cdbfa6;
+  --night-line: rgba(246, 238, 221, 0.16);
+  --night-pen: #ff8e72;
+  --night-green: #86d68b;
+  --night-cloud: #8fbcff;
   color-scheme: light;
 }
 /* PALETTE: dark lamp look, the opt-in alternate. The pen becomes lamp amber. Chosen in the footer, never the default. */
@@ -71,6 +79,14 @@
   --inset-hi: rgba(255, 255, 255, 0.05);
   --inset-hi-strong: rgba(255, 255, 255, 0.25);
   --well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --night: #0a0806;
+  --night-2: #17110c;
+  --night-ink: #f4ebde;
+  --night-ink-2: #b9ab98;
+  --night-line: rgba(244, 235, 222, 0.14);
+  --night-pen: #e8a93a;
+  --night-green: #79c97d;
+  --night-cloud: #82b6ff;
   color-scheme: dark;
 }
 :root {
@@ -90,7 +106,8 @@
 
   /* type: serif reads, sans controls, mono is data only */
   --font-body: 'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif;
-  --font-display: var(--font-body);
+  --font-display: 'Fraunces Variable', 'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+  --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
   --fs-xs: 0.8125rem;

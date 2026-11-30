@@ -14,9 +14,8 @@ const ALL_CSS = BASE + APP_CSS
 describe('idle route slip (D1, A5)', () => {
   const bar = read('./RoutingBar.tsx')
   it('goes idle only when no feature has been used, and says why the slip matters in plain words', () => {
-    expect(bar).toMatch(/const idle = POLICY\.every\(f => !sum\.last\[f\.feature\]\)/)
-    expect(bar).toContain("className={idle ? 'board idle' : 'board'}")
-    expect(bar).toContain('Every answer shows whether your laptop or the cloud decided it, and how fast.')
+    expect(bar).toContain("className={last ? 'seg used' : 'seg'}")
+    expect(bar).toContain('<Chip tone="idle">not used yet</Chip>')
     expect(bar).toContain('Routing Board: which path answered each feature')
   })
   it('the idle strip drops the stamp border, rotation and latency row, and goes 4 rows on a phone', () => {
@@ -26,9 +25,10 @@ describe('idle route slip (D1, A5)', () => {
     expect(APP_CSS).toMatch(/@media \(max-width: 640px\) \{ \.slip-caption \{ display: none; \} \}/)
   })
   it('the full slip reserves room for the row note and the why line so the bar height holds still', () => {
-    expect(bar).toContain('<span className="row-note">{note}</span>')
-    expect(APP_CSS).toMatch(/\.row-note \{[^}]*min-height: 1\.3em/)
-    expect(APP_CSS).toMatch(/\.why \{ min-height: 1\.6em/)
+    // The path ribbon is a single sticky line under the header and never covers content; the why line lives in the on-demand details.
+    expect(bar).toContain('aria-controls="board-pop"')
+    expect(read('../stage.css')).toMatch(/\.ribbon \{[^}]*min-height: 2\.5rem/)
+    expect(read('../stage.css')).toMatch(/\.bar \{ position: sticky; top: 0; z-index: 20; \}/)
   })
 })
 
@@ -123,7 +123,8 @@ describe('design polish (D4, D6, D7, D8)', () => {
   })
   it('the steps list is no narrower than its neighbours and the lede names the two checkers', () => {
     expect(APP_CSS).not.toMatch(/\.steps \{[^}]*max-width/)
-    expect(read('./Home.tsx')).toContain('two independent checks agree you really said it: a keyword check, and an AI model (Gemini Nano on your laptop when it can run, the cloud when it cannot)')
+    expect(read('./Home.tsx')).toContain('two independent checkers agree you really said it')
+    expect(read('./Home.tsx')).toContain('Gemini Nano on your laptop when it can run. The cloud when it cannot.')
     expect(read('./Viva.tsx')).toContain("title={prompt === 'more' ? 'Ends this point. Unanswered points score 0.' : undefined}")
   })
 })

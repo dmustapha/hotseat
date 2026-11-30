@@ -27,11 +27,11 @@ Source of truth: the tokens at the top of `src/index.css` (two palette blocks, t
 | `--red` | #a8321b | #f59a92 | failed, locked, no quote |
 Contrast: every text pair is checked at 4.5:1 or better in both themes by `src/ui/design.test.ts` (minimum 4.53:1, paper pen on its own soft fill). `node docs/contrast-check.mjs` prints the table.
 
-### Type (system stacks, nothing downloaded, works offline)
-- Body and display: `'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif` (the examiner's voice and the reading text).
-- UI: `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` (controls, labels, chips, nav).
-- Mono: `ui-monospace, 'SF Mono', Consolas, monospace`, for data only (latencies, counts, chip text).
-- Scale tokens: `--fs-xs` 0.8125rem, `--fs-sm` 0.9375rem, `--fs-md` 1.0625rem, `--fs-body` clamp(1.0625rem..1.1875rem), `--fs-lg` clamp(1.2rem..1.4rem), `--fs-xl` clamp(1.6rem..2.3rem), `--fs-display` clamp(2.7rem, 5.6vw, 5rem), `--fs-cap` 0.8125rem. Tracking: display -0.03em, titles -0.015em, small caps +0.18em.
+### Type (self-hosted, bundled with the app, works offline)
+- Display and examiner voice: **Fraunces Variable** (weight and optical-size axes, roman and italic, SIL Open Font License, via Fontsource). Hero at weight 800, the one red-penned word in italic. Falls back to Charter, Georgia.
+- Handwriting: **Caveat 600** (SIL OFL). Only two jobs: the examiner's red-pen margin notes and the student's own transcribed words on the script. Never a control, a number or a heading.
+- Reading text: `'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif`. UI: `system-ui` stack. Mono, for data only (latencies, counts): `ui-monospace` stack.
+- Scale: hero `clamp(2.8rem, 1rem + 4.5vw, 5.4rem)`, examiner question `clamp(1.6rem, .9rem + 2vw, 2.6rem)`, countersign latency `clamp(2.5rem, 4.6vw, 4rem)`, returned mark `clamp(5.5rem, 4rem + 8vw, 11rem)`. Nothing else above 40px.
 
 ### Spacing
 `--space-1` 0.25rem, `--space-2` 0.5rem, `--space-3` 0.75rem, `--space-4` 1rem, `--space-5` 1.5rem, `--space-6` 2.25rem, `--space-7` clamp(1.75rem, 5vw, 4.5rem); page gutter `--gutter` clamp(1.125rem, 3vw, 2.25rem); touch target `--touch` 2.75rem.
@@ -97,6 +97,14 @@ One lit edge, one contact shadow, one long soft fall. `--elev-1` rests (route sl
 - `.table-scroll`: a focusable, named region that scrolls a wide table sideways. `.caveat`: quiet italic `--ink-2` for caveats; pen stays for underlines, stamps and the one primary action.
 - `.score`: the viva score as a large mono figure, a polite status region.
 - Forced-colors and print blocks sit at the end of `src/index.css`: controls get a `ButtonText` border, the switch and meter use `Highlight`, stamps keep a border; print hides the bar, footer and drawer and keeps receipts as a 2px bottom border.
+
+## V2 stage layer (src/stage.css, direction in the design-team record)
+- **Concept:** one exam script on an examiner's desk under a single lamp; every mark is countersigned in the margin by the machine that decided it. Red pen is a verb: it only underlines the student's own words.
+- **Shell:** a 56px header with a stepper (Notes, Rubric, Viva, Report; Report is the finished state of the viva) and the privacy switch, then a sticky 40px night-ink path ribbon (Forge, Marking, Appeals, Report with their stamps and latency, Online, Cloud KB, a Details popover). Nothing is fixed to the bottom of the screen.
+- **Home:** the headline and a live script sheet that runs the real keyword checker; the visitor's own words get the pen as they type (dashed: named; solid: answered). Set-up (paste notes) comes before the explanation band.
+- **Viva:** one question, the answer box above the fold, the script in the student's handwriting with receipts drawn from the exact quote range (`PenQuote`), the **Countersign** stamp (ON THIS LAPTOP or IN THE CLOUD, with the latency at display size) after each mark, a spoiler-safe mark sheet (open points are blank lines until earned).
+- **Returned script:** the report as a returned exam paper, the mark circled in one pen stroke, the examiner's notes each cited to a line of the student's own notes.
+- New tokens: `--night`, `--night-2`, `--night-ink`, `--night-ink-2`, `--night-line`, `--night-pen`, `--night-green`, `--night-cloud` (both themes). The routing truth is unchanged: stamps still read the raw `inferenceSource`.
 
 ## Motion
 - Keyframes are named after the state they show, not the motion: `rise` (a mark row or report item arrives, 220ms), `settle` (a route chip lands, 200ms), `pen-draw` (a receipt underline is drawn left to right, 260ms).

@@ -5,7 +5,6 @@ import { MAX_NOTES_CHARS } from '../domain/limits'
 import { isDone } from '../domain/viva'
 import { SEED_NOTES } from '../seed/upper-gi-bleed'
 import { actions } from '../store/session-store'
-import { Chip } from './Chip'
 import KeywordStrip from './KeywordStrip'
 import { useDeviceChecked } from './deviceChecked'
 import { go, useApp } from './hooks'
@@ -31,16 +30,16 @@ function Hero() {
     <div className="hero">
       <p className="eyebrow">Oral exam practice for final-year health students</p>
       <h1 className="display">The examiner you cannot <em>bluff</em> or flatter.</h1>
-      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two independent checks agree you really said it: a keyword check, and an AI model (Gemini Nano on your laptop when it can run, the cloud when it cannot). Disagreements go to an online appeal.</p>
+      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two independent checkers agree you really said it.</p>
       {checked && app.device.availability === 'unavailable' && (
         <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
       )}
       <p className="sub">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
       <div className="cta">
         <button className="primary big" disabled={busy} onClick={useSample}>Try a sample topic</button>
-        <Chip tone="draft">DRAFT topic</Chip>
       </div>
       <div className="cta cta-quiet">
+        <button className="quiet" onClick={() => document.getElementById('setup-title')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}>Paste my own notes</button>
         <button className="quiet" disabled={busy} onClick={judgeQuickStart}>Judge quick-start: straight to the first question</button>
       </div>
     </div>
@@ -143,29 +142,50 @@ function Steps() {
   )
 }
 
+function How() {
+  return (
+    <section className="how" aria-labelledby="how-title">
+      <div className="how-inner">
+        <p className="eyebrow">How a mark is decided</p>
+        <h2 id="how-title" className="how-title">A mark needs <em>two checkers</em> to agree.</h2>
+        <div className="flow">
+          <div className="node you"><span className="n-cap">You say it</span><strong>Your answer</strong><span>Spoken or typed, word for word.</span></div>
+          <div className="pair">
+            <div className="node a"><span className="n-cap">Checker one</span><strong>Keywords from your notes</strong><span>Instant, on this page, no model.</span></div>
+            <div className="node b"><span className="n-cap">Checker two</span><strong>A language model</strong><span>Gemini Nano on your laptop when it can run. The cloud when it cannot.</span></div>
+          </div>
+          <div className="verdicts">
+            <div className="node ok"><span className="n-cap">Both agree</span><strong>A mark, with your own quote underlined</strong></div>
+            <div className="node no"><span className="n-cap">They disagree</span><strong>No mark yet. You can appeal it online.</strong></div>
+          </div>
+        </div>
+        <Steps />
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const app = useApp()
   return (
     <div className="home">
-      <div className="page">
-        <div className="hero-grid">
-          <Hero />
-          <div className="margin" role="group" aria-label="In the margin">
-            <KeywordStrip />
-            <div>
-              <h2 className="cap">Every mark shows your own words</h2>
-              <p>Each mark carries a quote from you, underlined in red pen. No quote, no mark.</p>
-            </div>
-          </div>
+      <section className="hero-stage" aria-label="Hot Seat">
+        <Hero />
+        <div className="hero-sheet"><KeywordStrip /></div>
+      </section>
+      <Resume />
+      <section className="setup" aria-labelledby="setup-title">
+        <p className="eyebrow">Your turn</p>
+        <h2 id="setup-title" className="setup-title">Set up your viva</h2>
+        <div className="setup-grid">
+          <PasteNotes />
+          <div className="setup-side"><Laptop /><ExamDate /></div>
         </div>
-        <Resume />
-        <Steps />
-        <div className="parts"><ExamDate /><Laptop /></div>
-        <PasteNotes />
         {app.error && (
           <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
         )}
-      </div>
+      </section>
+      <How />
       <p className="present"><a className="btn-link" href="#/close">Show the closing card</a></p>
     </div>
   )

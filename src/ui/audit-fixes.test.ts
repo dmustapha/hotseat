@@ -26,7 +26,8 @@ describe('C4: the Nano download has its own state', () => {
 describe('C5: copy is true with and without Nano', () => {
   it('the Home lead names both checkers honestly and the marking sentence follows the device', async () => {
     const { markingPlace } = await import('./labels')
-    expect(read('./Home.tsx')).toContain('the cloud when it cannot). Disagreements go to an online appeal.')
+    expect(read('./Home.tsx')).toContain('Gemini Nano on your laptop when it can run. The cloud when it cannot.')
+    expect(read('./Home.tsx')).toContain('You can appeal it online.')
     expect(markingPlace('available')).toBe('Marking happens on this laptop.')
     expect(markingPlace('unavailable')).toMatch(/runs in the cloud/)
     expect(markingPlace('unavailable', false)).toMatch(/when Gemini Nano can run/)

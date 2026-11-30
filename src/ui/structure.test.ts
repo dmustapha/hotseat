@@ -19,7 +19,8 @@ describe('ui structure', () => {
   it('every route in the shell is reachable from the nav or the footer', () => {
     const app = read('App.tsx')
     const nav = read('ui/Nav.tsx')
-    ;['#/', '#/rubric', '#/viva', '#/calibration'].forEach(h => expect(nav).toContain(`'${h}'`))
+    ;['#/', '#/rubric', '#/viva'].forEach(h => expect(nav).toContain(`'${h}'`))
+    expect(nav).toContain('#/calibration')
     expect(app).toContain('href="#/smoke"')
     ;['Home', 'RubricCard', 'Viva', 'CalibrationPage', 'SmokePage'].forEach(c => expect(app).toContain(`<${c} />`))
   })

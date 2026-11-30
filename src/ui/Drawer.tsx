@@ -94,7 +94,7 @@ function Report({ hidden }: { hidden: boolean }) {
   )
 }
 
-function ReportOrigin({ origin }: { origin: 'cloud' | 'on_device' | 'templated' }) {
+export function ReportOrigin({ origin }: { origin: 'cloud' | 'on_device' | 'templated' }) {
   if (origin === 'cloud') return <SourceChip source="in_cloud" label="This report" />
   if (origin === 'on_device') return <SourceChip source="on_device" label="This report" />
   return <span className="chip idle">templated, offline</span>
