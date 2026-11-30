@@ -13,7 +13,7 @@ export default function Closing() {
   }, [])
   return (
     <section className="closing" aria-labelledby="closing-title">
-      <span className="lamp" aria-hidden="true" />
+      <span className="dot" aria-hidden="true" />
       <h1 id="closing-title">A mark needs two checkers to agree.</h1>
       <p className="closing-rule">No quote, no mark.</p>
       <a className="btn-link closing-back" href="#/">Back</a>

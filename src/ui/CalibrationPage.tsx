@@ -116,7 +116,7 @@ export default function CalibrationPage() {
   const onDevice = runs.length > 0 && runs.every(r => r.ranOn === 'on_device')
   const failedCalls = runs.reduce((n, r) => n + (r.errors ?? 0), 0)
   return (
-    <section>
+    <section className="page">
       <h1>Judge it yourself</h1>
       {savedRun ? (
         <>

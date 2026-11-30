@@ -36,6 +36,7 @@ function Board({ route }: { route: string }) {
   return (
     <section className="board-wrap" aria-labelledby="board-title">
       <h2 id="board-title" className="sr-only">Routing Board: which path answered each feature</h2>
+      <p className="slip-caption" aria-hidden="true">Route slip: which path decided each feature</p>
       <ul className="board">
         {POLICY.map(p => {
           const last = sum.last[p.feature]
@@ -45,7 +46,8 @@ function Board({ route }: { route: string }) {
             <li key={p.feature} title={`Offline: ${p.offline}. No Nano: ${p.noNano}`}>
               <span className="feat">{p.label}</span>
               <span className="mode">{modeLabel(mode)}</span>
-              {last ? <SourceChip source={last.source} ms={last.ms} label={p.label} /> : <Chip tone="idle">not used yet</Chip>}
+              {last ? <SourceChip source={last.source} ms={last.ms} label={p.label} detachMs /> : <Chip tone="idle">not used yet</Chip>}
+              <span className="lat" aria-hidden="true">{last ? `${last.ms} ms` : '\u00a0'}</span>
               {note && <span className="row-note">{note}</span>}
             </li>
           )
@@ -61,11 +63,11 @@ export default function RoutingBar({ route }: { route: string }) {
   return (
     <header className="bar">
       <div className="bar-top">
-        <a href="#/" className="brand"><span className="lamp" aria-hidden="true" />Hot Seat</a>
+        <a href="#/" className="brand">Hot <span className="pen">Seat</span></a>
         <Nav route={route} />
       </div>
-      <StatusCluster />
       <Board route={route} />
+      <StatusCluster />
     </header>
   )
 }

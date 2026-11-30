@@ -37,7 +37,7 @@ export default function RubricCard() {
     go('viva')
   }
   return (
-    <section className="rubric" aria-labelledby="rubric-title">
+    <section className="rubric page" aria-labelledby="rubric-title">
       <h1 id="rubric-title">{rubric.topic}</h1>
       <p className="meta"><Provenance rubric={rubric} /></p>
       <p className="counts" role="status">

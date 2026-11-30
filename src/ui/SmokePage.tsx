@@ -30,7 +30,7 @@ export default function SmokePage() {
     }
   }
   return (
-    <section>
+    <section className="page">
       <h1>Diagnostics: hybrid smoke test</h1>
       <button onClick={() => void run('prefer_on_device')}>Prefer on-device</button>{' '}
       <button onClick={() => void run('only_on_device')}>Only on-device</button>{' '}

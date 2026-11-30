@@ -8,12 +8,13 @@ export function Chip({ tone, children, title }: { tone: string; children: ReactN
 }
 
 /** The path that answered. The text is the raw inferenceSource value, read from the response and never set by UI code. */
-export function SourceChip({ source, ms, label }: { source: Source; ms?: number; label?: string }) {
+/** `detachMs` keeps the latency in the spoken label but leaves it to the caller to draw (the route slip sets it big, beside the stamp). */
+export function SourceChip({ source, ms, label, detachMs }: { source: Source; ms?: number; label?: string; detachMs?: boolean }) {
   const what = label ? `${label} answered ` : 'Answered '
   return (
     <span className={`chip ${source}`} aria-label={`${what}${sourcePhrase(source)}${ms === undefined ? '' : ` in ${ms} milliseconds`}`}>
       {source}
-      {ms !== undefined && <span className="ms">{ms} ms</span>}
+      {ms !== undefined && !detachMs && <span className="ms">{ms} ms</span>}
     </span>
   )
 }
