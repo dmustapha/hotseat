@@ -23,3 +23,12 @@
 - Cloud-written keyword anchors can be loose. A direction check stops an answer that says "give" from earning a "stop" point, but other loose anchors are possible; every mark still needs a quote from the student's own words.
 - Speech recognition mishears rare drug names without help. The app hands the recognizer the rubric's own terms as gentle hints, and the transcript stays editable before marking. Accuracy with real accents is unmeasured.
 - On the Nano-less path marking is a cloud batch call, which is more generous than per-point Nano.
+- Found by the adversarial audit (2026-11-30) and not fixed, so they are stated here:
+  - Typing your notes word for word earns credit: the tool cannot tell recall from a typed copy. Pasting into the answer box is refused, and speech cannot be pasted.
+  - Rubric Forge does not check the cloud's must-say text against the note line it quotes; it only checks that the line exists and that the keyword anchors appear in it. A loosely anchored point can be credited on one keyword.
+  - An appeal sends the whole answer transcript, and an upheld appeal can credit from keyword anchors found across different turns.
+  - "Never send my answers" stops calls that start after it is on. Building a rubric from your notes is a cloud step and sends the notes whatever the switch says.
+  - Saved sessions, notes and answers sit unencrypted in this browser's localStorage.
+  - The direction check is an English heuristic with a four-word reach. A sentence like "do not worry, I would stop aspirin" can be read as negated and sent to an appeal.
+  - The number guard reads digits and spoken number words, not units, so "twenty four weeks" earns the same as "24 weeks" even where the unit is wrong.
+  - Cloud quota: the free Gemini tier allows a limited number of calls, which this audit estimates at roughly 60 to 120 vivas a day on a machine without Nano (an estimate, not a measured limit). When the cloud refuses, marking falls back to the keyword check alone and never credits on its own.
