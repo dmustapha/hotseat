@@ -132,6 +132,7 @@ export default function CalibrationPage() {
         <>
           <h2 className="saved-title">Saved run from the builder's laptop</h2>
           <p className="caveat">{browserLabel(savedRun.chrome)}, {dateLabel(savedRun.savedAt)}, Gemini Nano on the laptop. One rubric, 66 checks, {savedRun.summaries.length} runs, non-deterministic. Measured on a hand-authored rubric by the builder. Not an accuracy claim.</p>
+          <p className="caveat">Saved before the last marking fixes of 30 Nov (spoken numbers, negation reach, privacy re-read). Run it here to measure the current build.</p>
           <RangeTable runs={savedRun.summaries} />
           <details>
             <summary>Each of the {savedRun.summaries.length} saved runs</summary>
