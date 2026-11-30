@@ -1,0 +1,29 @@
+{
+  "ran_at": "2026-11-30T19:45:00+01:00",
+  "method": "Claude in Chrome driving Dami's real Chrome profile (Gemini Nano ready, App Check ok) against the live deploy",
+  "url": "https://hotseat-viva.web.app",
+  "purpose": "Exercise the REAL user path (paste own notes -> forge -> viva -> report), not the cached seed topic",
+  "notes_topic": "Diabetic ketoacidosis: emergency management (10 lines, pasted by the operator)",
+  "routes_observed": {
+    "forge":   { "source": "in_cloud",  "ms": 5643, "label_shown": "in the cloud" },
+    "marking": { "source": "on_device", "ms_range": [734, 1319], "label_shown": "on this laptop" },
+    "appeal":  { "source": "in_cloud",  "ms": 1323, "label_shown": "in the cloud", "trigger": "auto, keyword code and local model disagreed" },
+    "report":  { "source": "in_cloud",  "ms": 1874, "label_shown": "in the cloud" }
+  },
+  "cloud_bytes_total": "15.1 KB",
+  "rubric": { "points_kept": 15, "every_point_cites_a_note_line": true },
+  "viva": {
+    "answers_submitted": 4,
+    "final_score": "4.5 of 15",
+    "probes_fired": ["You named insulin. What action with insulin and at what potassium level?", "You named withhold. Which type do you continue and which do you stop?"],
+    "spoiler_safe_ledger": "open points stayed blank; only 'glucose was named without its detail' was revealed",
+    "credited_quotes_underlined_in_script": true
+  },
+  "privacy_switch": { "appeals": "Locked by the privacy switch", "report": "Locked by the privacy switch" },
+  "report": { "origin": "cloud", "items_cite_note_lines": true, "circled_score_shown": "4.5 of 15", "signature_shown": true, "signature_honest": true },
+  "bugs_found": [
+    { "id": "RP-1", "where": "src/ui/RubricCard.tsx Provenance", "problem": "forge path rendered as a bare in_cloud chip under the topic title (plain Chip, not SourceChip)", "fixed_in": "1109250" },
+    { "id": "RP-2", "where": "src/domain/routing.ts marking.noNano", "problem": "routing board copy read 'chip says in_cloud'", "fixed_in": "1109250" }
+  ],
+  "verdict": "PASS"
+}

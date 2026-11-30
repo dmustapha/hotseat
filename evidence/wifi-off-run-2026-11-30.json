@@ -1,0 +1,34 @@
+{
+  "ran_at": "2026-11-30T19:20:14+01:00",
+  "method": "macOS Wi-Fi switched OFF at the menu bar (not DevTools throttling, not an in-page simulated offline)",
+  "operator": "Dami, on his own Mac, desktop Chrome, Gemini Nano ready",
+  "url": "https://hotseat-viva.web.app/#/viva",
+  "topic": "Upper GI bleed (seed rubric, cached)",
+  "observed": {
+    "path_bar_online_chip": "Offline",
+    "cloud_bytes": "Cloud used 0 KB",
+    "marking_route": "on_device",
+    "marking_latency_ms": 708,
+    "countersign_stamp": "ON THIS LAPTOP",
+    "countersign_caption": "Last mark decided by the laptop, 0 cloud calls so far",
+    "score": "1.00 of 6",
+    "credited_point": "Start a proton pump inhibitor",
+    "credited_rung": "unprompted",
+    "credited_quote": "PPI",
+    "disputed_point": "Transfuse when haemoglobin falls below 7 g/dL (restrictive strategy)",
+    "disputed_behaviour": "Appeal queued. It runs when data is available.",
+    "named_not_answered": "scope was named without its detail",
+    "errors_on_screen": "none",
+    "blank_screens": "none"
+  },
+  "negative_control": {
+    "note": "A first attempt with the single word 'fluids' produced NO route and NO stamp.",
+    "cause": "candidate selection: the keyword checker gates which rubric points reach the model, and 'fluids' matches no group in the seed rubric, so Gemini Nano was never called",
+    "conclusion": "correct designed behaviour, not a failure; it also proves the stamp cannot appear without a real model call"
+  },
+  "screenshots": [
+    "Screenshot 2026-11-30 at 19.17.31.png (viva running offline, pre-answer)",
+    "Screenshot 2026-11-30 at 19.20.14.png (ON THIS LAPTOP 708 ms, Offline, 0 KB, mark sheet)"
+  ],
+  "verdict": "PASS"
+}
