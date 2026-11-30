@@ -1,16 +1,18 @@
 # Submission status
-_Last updated: 2026-11-29, after build, debug, wire and the first verify pass_
+_Last updated: 2026-11-30, after Design V2, the logo and the full pre-demo pipeline close-out_
 
 ## Status
 - [x] Hosted at https://hotseat-viva.web.app on Firebase Hosting with App Check (reCAPTCHA Enterprise); hosted smoke passes: cloud call in_cloud, on-device call on_device
-- [x] Domain core with tests (receipts, two-checker marking, direction check, ladder, appeals); 383 tests pass
+- [x] Domain core with tests (receipts, two-checker marking, direction check, ladder, appeals); 724 tests pass (92 files)
 - [x] Rubric Forge, per-point marker and cloud adjudicator through Firebase AI Logic hybrid inference (inferenceSource shown on every result)
 - [x] Routing Board, Mark Sheet, Data Window (offline queue drains by itself when data returns), Examiner's Report, Tomorrow's queue
 - [x] Spoken loop: on-device speech recognition (en-NG pack) and a local examiner voice, typed twin always available
 - [x] Calibration page with a saved 20-run measurement from the builder's laptop, recompute-verified by scripts/verify-claims.mjs
 - [ ] Real Wi-Fi-off run on camera (offline behaviour so far proven with an in-page simulated offline)
-- [ ] Design polish pass and palette
-- [ ] Demo video, Devpost text, public repo with README
+- [x] Design V2 (exam-script direction, chair logo, craft law clean, deployed 2026-11-30)
+- [x] Public repo with README: https://github.com/dmustapha/hotseat (Apache-2.0)
+- [x] Devpost text drafted (hotseat/submission/DEVPOST-TEXT.md; brackets for video link and calibration numbers still to fill)
+- [ ] Demo video: not recorded
 
 ## Known limitations / blockers
 - The offline scene has been proven with a simulated offline inside the page, not yet with the Mac's Wi-Fi switched off. Reason: switching Wi-Fi off cuts the tooling used to drive the tests; it is done on camera.

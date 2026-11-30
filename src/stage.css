@@ -58,7 +58,7 @@ main { padding-top: 0; }
 .board-pop li { display: grid; gap: 2px; }
 .board-pop strong { color: var(--night-ink); }
 .board-pop .why, .board-pop .appcheck-line { margin: 0 0 var(--space-2); min-height: 0; color: var(--night-ink-2); font-size: var(--fs-xs); }
-@media (min-width: 1000px) { .ribbon .board { gap: var(--space-4); } .ribbon .status { flex-wrap: nowrap; white-space: nowrap; margin-left: auto; } }
+@media (min-width: 1000px) { .ribbon .board { gap: var(--space-4); } .ribbon .status { flex-wrap: nowrap; white-space: nowrap; order: -1; margin-left: 0; } .ribbon .board { flex: 1 1 auto; } .board-pop { right: auto; left: max(var(--gutter), calc(50vw - 41rem + var(--gutter))); } }
 @media (max-width: 899px) {
   .bar-top { gap: 0 var(--space-3); }
   .nav { flex: 1 1 100%; order: 3; justify-content: space-between; }
@@ -381,3 +381,4 @@ main:has(.closing) { padding: 0; }
 .closing-logo .logo-seat { stroke: var(--night-pen); }
 .closing .dot { display: none; }
 .logo-mark { width: 2.4rem; height: 2.4rem; }
+@media (min-width: 1000px) { .ribbon-cap { order: -2; } }
