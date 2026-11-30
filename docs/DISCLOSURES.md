@@ -56,3 +56,6 @@ The app has no analytics, no accounts, no database and no calls of its own to ot
 - **Pilot.** No pilot with real students has run. No usage claim is made.
 - **Appeals model.** `gemini-3.8-flash` was tried for appeals and hung for more than 25 seconds through Firebase AI Logic, so it was reverted. Appeals run on the same cloud model as the other cloud calls.
 - **Security.** Exam practice only. The threat table and what is not defended are in [SECURITY.md](../SECURITY.md).
+
+## Fonts
+Fraunces (Fraunces Variable) and Caveat are bundled and self-hosted through Fontsource under the SIL Open Font License 1.1. No font is fetched at runtime.
