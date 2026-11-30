@@ -26,6 +26,8 @@ describe('routing', () => {
   })
   it('says everything was local when nothing was appealed', () => {
     expect(whyCloud([])).toBe('Every mark so far was decided on this laptop.')
+    expect(whyCloud([], false)).toMatch(/runs in the cloud on this machine/)
+    expect(whyCloud([], false)).not.toMatch(/laptop/)
   })
   it('separates points sent to the cloud from points still waiting for data', () => {
     const p = (state: string) => ({ appeal: { state } }) as never

@@ -123,7 +123,7 @@ describe('design polish (D4, D6, D7, D8)', () => {
   })
   it('the steps list is no narrower than its neighbours and the lede names the two checkers', () => {
     expect(APP_CSS).not.toMatch(/\.steps \{[^}]*max-width/)
-    expect(read('./Home.tsx')).toContain('two checkers on your laptop, a keyword check and an on-device AI, agree')
+    expect(read('./Home.tsx')).toContain('two independent checks agree you really said it: a keyword check, and an AI model (Gemini Nano on your laptop when it can run, the cloud when it cannot)')
     expect(read('./Viva.tsx')).toContain("title={prompt === 'more' ? 'Ends this point. Unanswered points score 0.' : undefined}")
   })
 })

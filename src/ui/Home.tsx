@@ -9,7 +9,7 @@ import { Chip } from './Chip'
 import KeywordStrip from './KeywordStrip'
 import { useDeviceChecked } from './deviceChecked'
 import { go, useApp } from './hooks'
-import { examLine, friendlyError, nanoSentence, notesCapNote, speechLabel } from './labels'
+import { examLine, friendlyError, markingPlace, nanoSentence, notesCapNote, speechLabel } from './labels'
 import { useToday } from './useToday'
 
 const MIN_NOTES = 80
@@ -31,7 +31,7 @@ function Hero() {
     <div className="hero">
       <p className="eyebrow">Oral exam practice for final-year health students</p>
       <h1 className="display">The examiner you cannot <em>bluff</em> or flatter.</h1>
-      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two checkers on your laptop, a keyword check and an on-device AI, agree you really said it, and asks an online model when they disagree.</p>
+      <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two independent checks agree you really said it: a keyword check, and an AI model (Gemini Nano on your laptop when it can run, the cloud when it cannot). Disagreements go to an online appeal.</p>
       {checked && app.device.availability === 'unavailable' && (
         <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
       )}
@@ -83,6 +83,8 @@ function ExamDate() {
 
 function PasteNotes() {
   const app = useApp()
+  const checked = useDeviceChecked()
+  const markingWhere = markingPlace(app.device.availability, checked)
   const [notes, setNotes] = useState('')
   const forging = app.busy === 'forge'
   const short = notes.trim().length < MIN_NOTES
@@ -96,7 +98,7 @@ function PasteNotes() {
       <label>Your revision notes
         <textarea rows={8} value={notes} onChange={e => setNotes(e.target.value)} aria-describedby="paste-help" placeholder="Paste a topic from your own notes. One fact per line works best." />
       </label>
-      <p id="paste-help" className="help">Your notes go to Google's cloud once to build the exam. Marking happens on this laptop. Only points the two checkers disagree on are sent as appeals, and the privacy switch stops even those.</p>
+      <p id="paste-help" className="help">Your notes go to Google's cloud once to build the exam. {markingWhere} Only points the two checkers disagree on are sent as appeals, and the privacy switch stops even those.</p>
       <div className="cta">
         <button className="primary" disabled={app.busy !== null || short || !app.online} onClick={forge} aria-busy={forging}>{forging ? 'Building your rubric' : 'Forge my rubric'}</button>
         <button className="quiet" disabled={app.busy !== null} onClick={() => setNotes(SEED_NOTES)}>Fill with the sample notes (draft)</button>
@@ -112,16 +114,17 @@ function Laptop() {
   const app = useApp()
   const checked = useDeviceChecked()
   const d = app.device
-  const waking = d.progress !== null
+  const waking = d.waking
   return (
     <section className="part" aria-labelledby="laptop-title">
       <h2 id="laptop-title">Your laptop</h2>
       <p>{nanoSentence(checked ? d.availability : 'checking')}</p>
       <p>Speech: {speechLabel(d.speech)}.</p>
-      <button disabled={app.busy === 'wake' || d.woken || !checked || d.availability === 'unavailable'} onClick={() => void actions.wake()}>
+      <button disabled={d.waking || d.woken || !checked || d.availability === 'unavailable'} onClick={() => void actions.wake()}>
         {waking ? `Waking the examiner ${Math.round((d.progress ?? 0) * 100)}%` : d.woken ? 'Examiner awake' : 'Wake the examiner'}
       </button>
       {waking && <div className="meter" role="progressbar" aria-label="Examiner download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((d.progress ?? 0) * 100)}><span style={{ width: `${Math.round((d.progress ?? 0) * 100)}%` }} /></div>}
+      {d.wakeNote && <p className="help" role="status">{d.wakeNote}</p>}
       <p className="help">The first wake downloads the on-device model once, on unmetered Wi-Fi. The offline mode needs desktop Chrome on a Nano-capable laptop. Anywhere else the same app marks in the cloud and says so.</p>
     </section>
   )

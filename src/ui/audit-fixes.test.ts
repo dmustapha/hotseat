@@ -11,3 +11,27 @@ describe('C3: the student can end the viva early', () => {
     expect(viva).toMatch(/className="quiet".*endSessionNow.*>Finish now and see my report</)
   })
 })
+
+describe('C4: the Nano download has its own state', () => {
+  it('Home disables only the wake button for it, never the sample and quick-start buttons', () => {
+    const home = read('./Home.tsx')
+    expect(home).toContain('disabled={d.waking || d.woken')
+    expect(home).not.toMatch(/busy === 'wake'/)
+    expect(home).toMatch(/const busy = app\.busy !== null/)
+  })
+})
+
+describe('C5: copy is true with and without Nano', () => {
+  it('the Home lead names both checkers honestly and the marking sentence follows the device', async () => {
+    const { markingPlace } = await import('./labels')
+    expect(read('./Home.tsx')).toContain('the cloud when it cannot). Disagreements go to an online appeal.')
+    expect(markingPlace('available')).toBe('Marking happens on this laptop.')
+    expect(markingPlace('unavailable')).toMatch(/runs in the cloud/)
+    expect(markingPlace('unavailable', false)).toMatch(/when Gemini Nano can run/)
+    expect(read('./Home.tsx')).not.toContain('Marking happens on this laptop. Only points')
+  })
+  it('the Data Window and routing note do not claim the laptop without Nano', () => {
+    expect(read('./Drawer.tsx')).toContain("app.device.availability === 'available'")
+    expect(read('./RoutingBar.tsx')).toContain("whyCloud(progress, app.device.availability === 'available')")
+  })
+})

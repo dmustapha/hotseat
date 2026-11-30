@@ -51,11 +51,11 @@ export function summariseRoutes(events: RouteEvent[]): RouteSummary {
 }
 
 /** The plain-language answer to "why did this go to the cloud". */
-export function whyCloud(progress: PointProgress[]): string {
+export function whyCloud(progress: PointProgress[], onLaptop = true): string {
   const sent = progress.filter(p => ['running', 'upheld', 'denied', 'error'].includes(p.appeal.state)).length
   const waiting = progress.filter(p => p.appeal.state === 'queued').length
-  if (sent === 0 && waiting === 0) return 'Every mark so far was decided on this laptop.'
+  if (sent === 0 && waiting === 0) return onLaptop ? 'Every mark so far was decided on this laptop.' : 'Marking runs in the cloud on this machine, because Gemini Nano is not available here.'
   const plural = (n: number): string => `${n} point${n === 1 ? '' : 's'}`
   const parts = [sent > 0 ? `${plural(sent)} went to the cloud` : '', waiting > 0 ? `${plural(waiting)} waiting for data` : ''].filter(Boolean)
-  return `${parts.join(', ')}: keyword code and the local model disagreed.`
+  return `${parts.join(', ')}: keyword code and the ${onLaptop ? 'local' : 'cloud'} model disagreed.`
 }

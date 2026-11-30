@@ -158,3 +158,9 @@ export function answerLengthNote(length: number, cap: number): string | null {
   if (length <= cap * 0.9) return null
   return length > cap ? `${length} of ${cap} characters: shorten the answer to send it.` : `${length} of ${cap} characters.`
 }
+
+/** Where marking happens, in a sentence: true to the device, because without Gemini Nano it runs in the cloud. */
+export function markingPlace(availability: string, checked = true): string {
+  if (!checked) return 'Marking happens on this laptop when Gemini Nano can run, and in the cloud when it cannot.'
+  return availability === 'available' ? 'Marking happens on this laptop.' : 'Without Gemini Nano on this machine, marking runs in the cloud.'
+}

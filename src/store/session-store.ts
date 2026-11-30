@@ -31,6 +31,10 @@ export interface DeviceStatus {
   availability: DeviceAvailability
   woken: boolean
   progress: number | null
+  /** True while the Nano download runs; it has its own flag so no other button waits for it. */
+  waking: boolean
+  /** Said when the download outlasts WAKE_PATIENCE_MS: the student can keep going. */
+  wakeNote: string | null
   speech: SpeechStatus
 }
 
@@ -67,13 +71,17 @@ function initial(): AppState {
     queue,
     ledger: loadLedger(),
     report: null,
-    device: { availability: 'unavailable', woken: false, progress: null, speech: 'unavailable' },
+    device: { availability: 'unavailable', woken: false, progress: null, waking: false, wakeNote: null, speech: 'unavailable' },
     online: typeof navigator === 'undefined' ? true : navigator.onLine,
     busy: null,
     draining: false,
     error: damaged ? RESTORE_NOTE : null,
   }
 }
+
+/** After this long the download is said to be slow, not silent. */
+export const WAKE_PATIENCE_MS = 90_000
+const WAKE_NOTE = 'Still downloading. You can keep going: the cloud examiner works meanwhile.'
 
 let state: AppState = initial()
 const subs = new Set<() => void>()
@@ -166,15 +174,18 @@ export const actions = {
     set({ device: { ...state.device, speech } })
   },
 
-  /** Must run from a click: starts the on-device download and warms the model. */
+  /** Must run from a click: starts the on-device download and warms the model. Never sets busy: the other buttons stay usable. */
   async wake(): Promise<void> {
-    if (state.busy === 'wake') return
-    set({ busy: 'wake', error: null, device: { ...state.device, progress: 0 } })
+    if (state.device.waking) return
+    set({ error: null, device: { ...state.device, waking: true, wakeNote: null, progress: 0 } })
+    const patience = setTimeout(() => set({ device: { ...state.device, wakeNote: WAKE_NOTE } }), WAKE_PATIENCE_MS)
     try {
       await wakeDeviceModel(p => set({ device: { ...state.device, progress: p } }))
-      set({ busy: null, device: { ...state.device, woken: true, progress: null } })
+      set({ device: { ...state.device, woken: true, waking: false, wakeNote: null, progress: null } })
     } catch (e) {
-      fail(e)
+      set({ error: e instanceof Error ? e.message : String(e), device: { ...state.device, waking: false, wakeNote: null, progress: null } })
+    } finally {
+      clearTimeout(patience)
     }
     await actions.refreshDevice(true)
   },

@@ -58,7 +58,7 @@ function Board({ route }: { route: string }) {
         })}
       </ul>
       {/* The answer to "why the cloud" belongs to the viva that raised it, not to every page the student visits afterwards. */}
-      {route === 'viva' && <p className="why" role="status">{whyCloud(progress)}</p>}
+      {route === 'viva' && <p className="why" role="status">{whyCloud(progress, app.device.availability === 'available')}</p>}
     </section>
   )
 }

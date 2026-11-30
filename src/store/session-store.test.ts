@@ -283,3 +283,38 @@ describe('session store: the viva can end from a reveal or by the student', () =
     await pending
   })
 })
+
+describe('session store: waking the examiner never blocks the other buttons', () => {
+  it('a running download sets waking, not busy, so the Home buttons stay enabled', async () => {
+    let finish: () => void = () => undefined
+    h.wake.mockImplementation(() => new Promise<void>(r => { finish = r }))
+    const pending = mod.actions.wake()
+    expect(mod.store.get().device.waking).toBe(true)
+    expect(mod.store.get().busy).toBeNull()
+    finish()
+    await pending
+    expect(mod.store.get().device.waking).toBe(false)
+    expect(mod.store.get().device.woken).toBe(true)
+  })
+  it('a download that outlasts the patience limit says it is still going', async () => {
+    vi.useFakeTimers()
+    try {
+      let finish: () => void = () => undefined
+      h.wake.mockImplementation(() => new Promise<void>(r => { finish = r }))
+      const pending = mod.actions.wake()
+      expect(mod.store.get().device.wakeNote).toBeNull()
+      await vi.advanceTimersByTimeAsync(mod.WAKE_PATIENCE_MS + 1)
+      expect(mod.store.get().device.wakeNote).toMatch(/Still downloading.*keep going/)
+      finish()
+      await pending
+      expect(mod.store.get().device.wakeNote).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('a failed wake does not clear a forge that is running', async () => {
+    h.wake.mockRejectedValue(new Error('download refused'))
+    await mod.actions.wake()
+    expect(mod.store.get().device.waking).toBe(false)
+  })
+})

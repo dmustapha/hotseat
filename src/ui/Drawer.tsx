@@ -36,7 +36,7 @@ function DataWindow({ hidden }: { hidden: boolean }) {
     <div role="tabpanel" id="panel-window" aria-labelledby="tab-window" tabIndex={0} hidden={hidden}>
       <p className="meter-line" role="status">{count} cloud job{count === 1 ? '' : 's'} waiting, about {kbLabel(sum.cloudBytes)} used this session.</p>
       {pending.length === 0 ? (
-        <p className="help">Nothing is waiting. Every mark so far was decided on this laptop, or the cloud has already answered.</p>
+        <p className="help">{app.device.availability === 'available' ? 'Nothing is waiting. Every mark so far was decided on this laptop, or the cloud has already answered.' : 'Nothing is waiting. Marking on this machine runs in the cloud, and every answer so far has been decided.'}</p>
       ) : (
         <ul className="jobs">
           {pending.map(j => (
