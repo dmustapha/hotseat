@@ -1,0 +1,4 @@
+{ "variations": [
+ { "id": "v1", "proposal": "proposals/proposal-1.html", "palette": "lamp-amber-dark", "palette_hex": "#e8a93a", "font_pair": "Iowan Old Style/system-ui", "grid": "top-strip-asymmetric-7-5", "density": "airy" },
+ { "id": "v2", "proposal": "proposals/proposal-2.html", "palette": "red-pen-on-warm-paper", "palette_hex": "#b83a22", "font_pair": "Charter/system-ui", "grid": "single-document-with-marginalia", "density": "editorial" },
+ { "id": "v3", "proposal": "proposals/proposal-3.html", "palette": "signal-teal-cool-light", "palette_hex": "#0a7c73", "font_pair": "SF Pro Text/New York", "grid": "persistent-left-instrument-rail", "density": "dense" } ] }

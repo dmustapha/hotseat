@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hot Seat, Proposal 2: Marked script (light paper)</title>
+<style>
+/* DNA-P2: light warm paper / one red-pen vermilion / serif body, sans controls / single document column with marginalia / soft-elevation ladder / receipts as underlined words in the answer */
+:root{
+  --paper:#f2ebdb; --sheet:#fbf7ec; --sheet2:#fffdf6; --edge:#e3d8c0;
+  --ink:#231c13; --ink2:#5b4e3c; --hair:rgba(70,48,15,.16);
+  --pen:#b83a22; --pen-soft:rgba(184,58,34,.10); --pen-line:rgba(184,58,34,.55);
+  --green:#1d6a2b; --green-soft:rgba(29,106,43,.11); --blue:#1a4f96; --blue-soft:rgba(26,79,150,.10); --slate:#6b5f4d;
+  --r-sm:3px; --r-md:6px; --r-lg:10px; --r-full:999px;
+  --sh1:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(70,45,10,.10),0 6px 14px -8px rgba(70,45,10,.18);
+  --sh2:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(70,45,10,.08),0 18px 36px -18px rgba(70,45,10,.30),0 40px 80px -40px rgba(70,45,10,.25);
+  --serif:'Charter','Bitstream Charter','Sitka Text',Cambria,'Iowan Old Style',Georgia,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:ui-monospace,'SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 clamp(17px,1.1vw,19px)/1.6 var(--serif);min-height:100dvh;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.55),transparent 280px),repeating-linear-gradient(0deg,transparent 0 31px,rgba(70,48,15,.035) 31px 32px)}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+.top{max-width:1180px;margin:0 auto;padding:22px clamp(18px,3vw,36px) 0;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--sans)}
+.brand{font:700 1.35rem var(--serif);letter-spacing:-.01em} .brand span{color:var(--pen)}
+nav a{font:500 .95rem var(--sans);color:var(--ink2);text-decoration:none;margin-left:22px;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .15s,transform .15s}
+nav a[aria-current]{color:var(--ink);border-color:var(--pen)} @media (hover:hover){nav a:hover{border-color:var(--pen-line);transform:translateY(-1px)}}
+.slip{max-width:1180px;margin:22px auto 0;padding:0 clamp(18px,3vw,36px)}
+.slip table{width:100%;border-collapse:collapse;background:var(--sheet2);border-radius:var(--r-lg);box-shadow:var(--sh1);overflow:hidden;font-family:var(--sans)}
+.slip caption{caption-side:top;text-align:left;font:600 .72rem var(--sans);letter-spacing:.18em;color:var(--slate);padding:0 4px 8px}
+.slip th,.slip td{padding:14px 20px;text-align:left;font-weight:400;border-left:1px solid var(--hair);vertical-align:top}.slip th:first-child,.slip td:first-child{border-left:0}
+.slip th{font-weight:600;font-size:.98rem;padding-bottom:2px;color:var(--ink)} .slip th small{display:block;font-weight:400;color:var(--slate);font-size:.82rem}
+.stamp{display:inline-block;font:600 .84rem var(--mono);padding:4px 10px;border-radius:var(--r-sm);border:1.5px solid currentColor;transform:rotate(-1.5deg);letter-spacing:.02em}
+.dev{color:var(--green);background:var(--green-soft)} .cld{color:var(--blue);background:var(--blue-soft)} .idle{color:var(--slate);border-style:dashed} .dis{color:var(--pen);background:var(--pen-soft)}
+.ms{font:600 1.3rem var(--mono);display:block;margin-top:8px;color:var(--ink)}
+.sheet{max-width:1180px;margin:34px auto 0;padding:0 clamp(18px,3vw,36px)}
+.page{background:var(--sheet);border-radius:var(--r-lg);box-shadow:var(--sh2);padding:clamp(28px,5vw,72px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,64px);position:relative}
+.page::before{content:"";position:absolute;left:clamp(14px,2vw,26px);top:0;bottom:0;border-left:1px solid var(--pen-line);opacity:.5}
+.eyebrow{font:600 .76rem var(--sans);letter-spacing:.18em;color:var(--pen)}
+h1{font:700 clamp(2.7rem,5.6vw,5rem)/1.02 var(--serif);letter-spacing:-.03em;margin:14px 0 20px;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--pen-soft) 62%);box-shadow:inset 0 -3px 0 var(--pen-line)}
+.lead{font-size:clamp(1.15rem,1.6vw,1.4rem);max-width:36ch}.p2{color:var(--ink2);max-width:50ch;margin-top:14px}
+.cta{margin-top:30px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--sans)}
+.btn{background:var(--pen);color:#fff8f3;border:0;border-radius:var(--r-md);padding:15px 24px;font:600 1.02rem var(--sans);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 18px -8px rgba(184,58,34,.6);transition:transform .15s,box-shadow .15s;cursor:pointer}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 14px 26px -10px rgba(184,58,34,.7)}}
+.draft{font:500 .8rem var(--mono);color:var(--slate);border:1px dashed var(--slate);padding:4px 8px;border-radius:var(--r-sm)}
+.margin{font-family:var(--sans);font-size:.9rem;color:var(--ink2);border-left:1px solid var(--hair);padding-left:22px;display:grid;gap:20px;align-content:start}
+.margin h3{font:600 .72rem var(--sans);letter-spacing:.16em;color:var(--slate);margin-bottom:6px}
+.note{background:var(--sheet2);border-radius:var(--r-md);box-shadow:var(--sh1);padding:16px 18px}
+.note .q{font:600 1.3rem/1.25 var(--serif);color:var(--ink);margin:6px 0}
+.script{margin-top:44px;border-top:2px solid var(--ink);padding-top:26px}
+.script .qno{font:600 .76rem var(--sans);letter-spacing:.18em;color:var(--pen)} .script .qtext{font:700 clamp(1.6rem,2.6vw,2.3rem)/1.2 var(--serif);margin:10px 0 20px;text-wrap:balance}
+.answer{font-size:1.2rem;line-height:2.1;background:repeating-linear-gradient(0deg,transparent 0 33px,var(--hair) 33px 34px);padding:2px 4px}
+.answer u{text-decoration:none;box-shadow:inset 0 -2px 0 var(--pen);background:var(--pen-soft)} .answer s{color:var(--ink2);text-decoration:none;border-bottom:1.5px dashed var(--slate)}
+.marks{margin-top:26px;display:grid;gap:0;font-family:var(--sans)}
+.mk{display:grid;grid-template-columns:44px 1fr auto;gap:0 14px;padding:15px 0;border-top:1px solid var(--hair);align-items:start}
+.mk .tick{font:700 1.5rem var(--serif);color:var(--green);line-height:1}.mk .cross{color:var(--pen)} .mk .circ{color:var(--slate);font-size:1.4rem;line-height:1}
+.mk h4{font:600 1rem var(--sans)} .mk p{font-size:.93rem;color:var(--ink2);margin-top:3px}.mk q{font-family:var(--serif);font-style:italic;color:var(--ink)}
+.score{font:700 3.2rem var(--serif);letter-spacing:-.03em} .score small{font:400 1rem var(--sans);color:var(--slate)}
+</style></head><body>
+<div class="top"><div class="brand">Hot <span>Seat</span></div><nav><a aria-current="page" href="#">Home</a><a href="#viva">Viva</a><a href="#">Rubric</a><a href="#">Calibration</a></nav></div>
+<div class="slip"><table><caption>ROUTE SLIP: WHICH PATH DECIDED EACH FEATURE</caption><tr>
+ <th>Rubric Forge<small>Cloud only</small><span class="stamp cld">in_cloud</span><span class="ms">3.1 s</span></th>
+ <th>Marking<small>Laptop first</small><span class="stamp dev">on_device</span><span class="ms">0.8 s</span></th>
+ <th>Appeals<small>Cloud only</small><span class="stamp cld">in_cloud</span><span class="ms">1.4 s</span></th>
+ <th>Examiner's Report<small>Cloud first</small><span class="stamp idle">not used yet</span><span class="ms">&nbsp;</span></th></tr></table></div>
+<div class="sheet"><div class="page">
+ <div><div class="eyebrow">ORAL EXAM PRACTICE FOR FINAL-YEAR HEALTH STUDENTS</div>
+  <h1>The examiner you cannot <em>bluff</em> or flatter.</h1>
+  <p class="lead">Hot Seat examines you out loud from your own notes. A mark needs two checkers on your laptop to agree you really said it.</p>
+  <p class="p2">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
+  <div class="cta"><button class="btn">Try a sample topic</button><span class="draft">DRAFT topic</span></div></div>
+ <aside class="margin"><div><h3>SEE IT IN TEN SECONDS</h3><div class="note"><p>Answer like a bluffer: <i>Resuscitate, fluids, PPI, scope, transfuse.</i></p><div class="q">At what haemoglobin?</div><p>You named "transfuse". Named is not answered.</p></div></div>
+  <div><h3>EVERY MARK SHOWS YOUR OWN WORDS</h3><p>No quote from you, no mark. Disputed points can be appealed.</p></div></aside>
+ <div class="script" id="viva" style="grid-column:1/-1"><div class="qno">QUESTION 3 OF 6 &middot; UPPER GI BLEED</div><div class="qtext">He is vomiting blood. What is the first thing you do for access?</div>
+  <div class="answer">I would <u>secure two large bore cannulae</u>, <s>transfuse</s> if needed, <u>give a PPI, arrange an urgent endoscopy</u> and I would also give aspirin for the pain.</div>
+  <div class="marks">
+   <div class="mk"><span class="tick">&#10003;</span><div><h4>Secure IV access with two large-bore cannulae.</h4><p>Credited 1.00, unprompted. Your words: <q>secure two large bore cannulae</q></p></div><span class="stamp dev">on_device</span></div>
+   <div class="mk"><span class="tick">&#10003;</span><div><h4>Start a proton pump inhibitor before endoscopy.</h4><p>Credited 0.50, appeal upheld by the cloud. Your words: <q>give a PPI, arrange an urgent endoscopy</q></p></div><span class="stamp cld">in_cloud</span></div>
+   <div class="mk"><span class="circ">&#9675;</span><div><h4>Transfuse when haemoglobin falls below 7 g/dL.</h4><p>"transfuse" was named without its detail. The examiner will ask for the number.</p></div><span class="stamp idle">open</span></div>
+   <div class="mk"><span class="tick cross">&#10007;</span><div><h4>Stop or reverse anticoagulants, antiplatelets and NSAIDs.</h4><p>Disputed. The examiner checks direction: your answer says give, the point is to stop. <a href="#" style="color:var(--pen)">Appeal</a></p></div><span class="stamp dis">disputed</span></div>
+  </div>
+  <p style="margin-top:22px;display:flex;gap:28px;align-items:baseline;font-family:var(--sans)"><span class="score">1.50 <small>of 6 so far</small></span><span style="color:var(--ink2)">Data Window: 0 cloud jobs waiting, about 6.2 KB used.</span></p></div>
+</div></div><div style="height:80px"></div></body></html>

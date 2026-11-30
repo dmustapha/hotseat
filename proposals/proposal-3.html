@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hot Seat, Proposal 3: Instrument (cool light)</title>
+<style>
+/* DNA-P3: cool light grey-green / one signal teal / sans-forward + serif only for the examiner / persistent left instrument rail with live path diagram / table mark sheet / soft-elevation ladder */
+:root{
+  --bg:#e9eeed; --panel:#f8faf9; --panel2:#ffffff; --rail:#10211f; --rail2:#173230; --rail-ink:#e6f1ef; --rail-mute:#8fb0ab;
+  --ink:#10201e; --ink2:#4a5f5c; --hair:rgba(16,40,36,.13);
+  --teal:#0a7c73; --teal-soft:rgba(10,124,115,.10); --teal-line:rgba(10,124,115,.5); --teal-lit:#2fd4c4;
+  --green:#1a6b2c; --green-soft:rgba(26,107,44,.11); --blue:#1b4f9c; --blue-soft:rgba(27,79,156,.10); --amber:#8a5200; --amber-soft:rgba(138,82,0,.11); --slate:#5a6b69;
+  --r-sm:4px; --r-md:8px; --r-lg:14px; --r-full:999px;
+  --e1:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(16,40,36,.10),0 8px 18px -12px rgba(16,40,36,.25);
+  --e2:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(16,40,36,.08),0 24px 48px -24px rgba(16,40,36,.35);
+  --sans:'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --serif:'New York','Iowan Old Style','Palatino Linotype',Georgia,serif; --mono:'SF Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 clamp(15.5px,1vw,17px)/1.5 var(--sans);display:grid;grid-template-columns:minmax(300px,24vw) 1fr;min-height:100dvh;
+  background-image:linear-gradient(90deg,rgba(16,40,36,.035) 1px,transparent 1px),linear-gradient(0deg,rgba(16,40,36,.035) 1px,transparent 1px);background-size:32px 32px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.rail{background:linear-gradient(180deg,var(--rail2),var(--rail));color:var(--rail-ink);padding:26px 22px;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:20px;box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+.brand{font:600 1.35rem var(--serif);display:flex;gap:10px;align-items:center}.dot{width:11px;height:11px;border-radius:50%;background:var(--teal-lit);box-shadow:0 0 14px 3px rgba(47,212,196,.5)}
+.rail nav{display:grid;gap:2px}.rail nav a{color:var(--rail-mute);text-decoration:none;padding:9px 12px;border-radius:var(--r-md);transition:transform .15s,background .15s}
+.rail nav a[aria-current]{background:rgba(255,255,255,.08);color:var(--rail-ink);box-shadow:0 1px 0 rgba(255,255,255,.06) inset} @media (hover:hover){.rail nav a:hover{transform:translateX(2px);background:rgba(255,255,255,.05)}}
+.path{background:rgba(0,0,0,.22);border-radius:var(--r-lg);padding:16px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+.path h2{font:600 .68rem var(--sans);letter-spacing:.18em;color:var(--rail-mute);margin-bottom:12px}
+.feat{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}.feat:first-of-type{border-top:0}
+.feat b{font:600 .92rem var(--sans)} .feat small{display:block;color:var(--rail-mute);font-size:.76rem}
+.node{width:34px;height:34px;border-radius:var(--r-md);display:grid;place-items:center;font:700 .66rem var(--mono);letter-spacing:.04em}
+.node.l{background:rgba(47,212,196,.16);color:var(--teal-lit);box-shadow:0 0 0 1px rgba(47,212,196,.45),0 0 18px -4px rgba(47,212,196,.6)} .node.c{background:rgba(134,184,255,.14);color:#9fc5ff;box-shadow:0 0 0 1px rgba(134,184,255,.4)} .node.i{background:rgba(255,255,255,.05);color:var(--rail-mute)}
+.ms{font:600 1.15rem var(--mono);color:var(--rail-ink)} .ms.d{color:var(--rail-mute)}
+.stat{display:flex;justify-content:space-between;font:500 .8rem var(--mono);color:var(--rail-mute);margin-top:auto}.stat b{color:var(--teal-lit);font-weight:600}
+main{padding:clamp(20px,3vw,44px) clamp(20px,3.4vw,56px) 80px;display:grid;gap:clamp(28px,4vw,56px);align-content:start}
+.hero{display:grid;grid-template-columns:7fr 5fr;gap:clamp(24px,3vw,48px);align-items:start}
+.eyebrow{font:600 .74rem var(--sans);letter-spacing:.18em;color:var(--teal)}
+h1{font:700 clamp(2.5rem,4.6vw,4.4rem)/1.03 var(--sans);letter-spacing:-.035em;margin:14px 0 18px;text-wrap:balance}
+.lead{font-size:clamp(1.08rem,1.4vw,1.28rem);max-width:38ch;line-height:1.45}.p2{color:var(--ink2);max-width:52ch;margin-top:14px}
+.cta{margin-top:26px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--teal);color:#f2fffd;border:0;border-radius:var(--r-md);padding:14px 22px;font:600 1rem var(--sans);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 10px 20px -10px rgba(10,124,115,.7);transition:transform .15s,box-shadow .15s;cursor:pointer}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 16px 28px -12px rgba(10,124,115,.8)}}
+.draft{font:500 .78rem var(--mono);color:var(--slate);background:rgba(16,40,36,.06);padding:5px 9px;border-radius:var(--r-sm)}
+.panel{background:var(--panel2);border-radius:var(--r-lg);box-shadow:var(--e2);padding:22px}.panel h3{font:600 .72rem var(--sans);letter-spacing:.16em;color:var(--slate)}
+.typed{font:500 .95rem var(--mono);background:var(--bg);border-radius:var(--r-md);padding:12px 14px;margin:12px 0;box-shadow:inset 0 1px 2px rgba(16,40,36,.18)}
+.eq{font:600 1.45rem/1.25 var(--serif);margin:8px 0}
+.vhead{display:flex;justify-content:space-between;align-items:end;gap:20px}.vhead h2{font:600 .74rem var(--sans);letter-spacing:.18em;color:var(--teal)}
+.ex{background:var(--panel2);border-radius:var(--r-lg);box-shadow:var(--e2);padding:clamp(22px,3vw,36px);margin-top:12px;border-top:3px solid var(--teal)}
+.ex .q{font:600 clamp(1.6rem,2.6vw,2.3rem)/1.2 var(--serif);margin:8px 0 6px}.ans{margin-top:16px;background:var(--bg);border-radius:var(--r-md);padding:14px 16px;min-height:78px;color:var(--ink2);box-shadow:inset 0 1px 2px rgba(16,40,36,.18)}
+.row2{display:flex;gap:10px;margin-top:14px}.ghost{background:var(--panel);border:0;border-radius:var(--r-md);padding:10px 15px;font:500 .95rem var(--sans);box-shadow:var(--e1)}
+table.sheet{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel2);border-radius:var(--r-lg);box-shadow:var(--e1);overflow:hidden;margin-top:18px}
+.sheet th{font:600 .68rem var(--sans);letter-spacing:.16em;color:var(--slate);text-align:left;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--hair)}
+.sheet td{padding:16px 18px;border-bottom:1px solid var(--hair);vertical-align:top}.sheet tr:last-child td{border-bottom:0}
+.sheet td.pt{font-weight:600;max-width:32ch}.sheet q{font-family:var(--serif);font-style:italic;quotes:"\201C" "\201D"}.sheet .why{color:var(--ink2);font-size:.9rem;margin-top:4px;font-weight:400}
+.chip{display:inline-block;font:600 .8rem var(--mono);padding:5px 10px;border-radius:var(--r-sm)}.dev{background:var(--green-soft);color:var(--green)}.cld{background:var(--blue-soft);color:var(--blue)}.idle{background:rgba(16,40,36,.06);color:var(--slate)}.dis{background:var(--amber-soft);color:var(--amber)}
+.cr{font:600 1.05rem var(--mono)}.score{font:700 2.6rem var(--mono);letter-spacing:-.04em}.score small{font:500 .95rem var(--sans);color:var(--slate)}
+</style></head><body>
+<aside class="rail"><div class="brand"><span class="dot"></span>Hot Seat</div>
+ <nav><a aria-current="page" href="#">Home</a><a href="#viva">Viva</a><a href="#">Rubric</a><a href="#">Calibration</a></nav>
+ <div class="path"><h2>WHO DECIDED WHAT</h2>
+  <div class="feat"><span class="node c">CLD</span><div><b>Rubric Forge</b><small>Cloud only</small></div><span class="ms">3.1s</span></div>
+  <div class="feat"><span class="node l">LAP</span><div><b>Marking</b><small>Laptop first</small></div><span class="ms">0.8s</span></div>
+  <div class="feat"><span class="node c">CLD</span><div><b>Appeals</b><small>Cloud only</small></div><span class="ms">1.4s</span></div>
+  <div class="feat"><span class="node i">&middot;&middot;&middot;</span><div><b>Examiner's Report</b><small>Cloud first</small></div><span class="ms d">idle</span></div></div>
+ <div class="stat"><span>Nano <b>ready</b></span><span>App Check <b>ok</b></span></div>
+ <div class="stat" style="margin-top:0"><span>Cloud used</span><b>6.2 KB</b></div></aside>
+<main><section class="hero"><div><div class="eyebrow">ORAL EXAM PRACTICE FOR FINAL-YEAR HEALTH STUDENTS</div>
+  <h1>The examiner you cannot bluff or flatter.</h1>
+  <p class="lead">Hot Seat examines you out loud from your own notes. A mark needs two checkers on your laptop to agree you really said it.</p>
+  <p class="p2">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
+  <div class="cta"><button class="btn">Try a sample topic</button><span class="draft">DRAFT topic</span></div></div>
+ <div class="panel"><h3>SEE IT IN TEN SECONDS</h3><p style="margin-top:8px;color:var(--ink2)">Answer like a bluffer. Name things, skip the number.</p><div class="typed">Resuscitate, fluids, PPI, scope, transfuse.</div><div class="eq">Examiner: At what haemoglobin?</div><p style="color:var(--ink2)">You named "transfuse". Named is not answered.</p><div class="row2"><button class="ghost">Add the number</button><button class="ghost">Start again</button></div></div></section>
+ <section id="viva"><div class="vhead"><h2>VIVA &middot; UPPER GI BLEED</h2><span class="score">1.50<small> of 6 so far</small></span></div>
+  <div class="ex"><span class="eyebrow">EXAMINER</span><div class="q">He is vomiting blood. What is the first thing you do for access?</div><span style="color:var(--ink2)">3 of 6 points settled</span><div class="ans">Type your answer, or press Speak.</div><div class="row2"><button class="btn" style="padding:11px 20px">Answer</button><button class="ghost">I don't know</button><button class="ghost">Speak</button></div></div>
+  <table class="sheet"><tr><th>POINT</th><th>YOUR WORDS</th><th>PATH</th><th>CREDIT</th></tr>
+   <tr><td class="pt">Secure IV access with two large-bore cannulae.</td><td><q>secure two large bore cannulae</q></td><td><span class="chip dev">on_device</span></td><td class="cr">1.00</td></tr>
+   <tr><td class="pt">Start a proton pump inhibitor before endoscopy.<div class="why">Appeal upheld by the cloud.</div></td><td><q>give a PPI, arrange an urgent endoscopy</q></td><td><span class="chip cld">in_cloud</span></td><td class="cr">0.50</td></tr>
+   <tr><td class="pt">Transfuse when haemoglobin falls below 7 g/dL.<div class="why">"transfuse" named without its detail.</div></td><td style="color:var(--slate)">no quote yet</td><td><span class="chip idle">open</span></td><td class="cr" style="color:var(--slate)">&ndash;</td></tr>
+   <tr><td class="pt">Stop or reverse anticoagulants, antiplatelets and NSAIDs.<div class="why">The examiner checks direction: your answer says give, the point is to stop. <a href="#" style="color:var(--teal)">Appeal</a></div></td><td style="color:var(--slate)">no quote accepted</td><td><span class="chip dis">disputed</span></td><td class="cr" style="color:var(--slate)">&ndash;</td></tr></table></section></main>
+</body></html>

@@ -1,0 +1,14 @@
+{
+  "ran": true,
+  "screenshot": ".design-render/surface-375.png",
+  "overflow_x": false,
+  "verdict": "pass",
+  "measure": {
+    "source": "surface/bin/measure.mjs",
+    "url": "https://hotseat-viva.web.app",
+    "at": "2026-11-30T01:04:13Z",
+    "json": ".design-render/surface.json",
+    "pass": true,
+    "findings": []
+  }
+}

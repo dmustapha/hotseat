@@ -1,0 +1,2 @@
+{ "userModelFrozen": true, "landingPresent": true, "judgeSurfaceSeparateRoute": true, "mainPath": "real", "singlePageCram": false, "onboardingLeaksSecret": false,
+  "notes": "Home explains the product; Viva is the real user path (typed or spoken, real marking). Calibration (#/calibration), Diagnostics (#/smoke) and Closing (#/close) are separate routes. The 'Judge quick-start' tray only fills the answer box with canned INPUT; marking is the real pipeline." }

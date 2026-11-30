@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#777;overflow:hidden}
+iframe{border:0;width:1440px;height:900px;transform-origin:0 0;transform:scale(.52);background:#fff;display:block}</style>
+<iframe id="f"></iframe><script>
+const q=new URLSearchParams(location.search);const f=document.getElementById('f');
+f.src='proposal-'+(q.get('p')||1)+'.html'+(q.get('w')?'':'');
+const w=+q.get('w')||1440, h=+q.get('h')||900, s=+q.get('s')||.52;
+f.style.width=w+'px';f.style.height=h+'px';f.style.transform='scale('+s+')';
+f.onload=()=>{try{f.contentWindow.scrollTo(0,+q.get('y')||0)}catch(e){}};
+</script>
