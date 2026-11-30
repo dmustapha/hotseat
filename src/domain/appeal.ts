@@ -21,6 +21,8 @@ export function canAppeal(state: VivaState, pointId: string): boolean {
 
 export function markAppealState(state: VivaState, pointId: string, appeal: Partial<PointProgress['appeal']>): VivaState {
   const p = state.progress[pointId]
+  // A saved job can name a point this session does not have (an older build, a deleted point): nothing to mark.
+  if (!p) return state
   return { ...state, progress: { ...state.progress, [pointId]: { ...p, appeal: { ...p.appeal, ...appeal } } } }
 }
 
