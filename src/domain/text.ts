@@ -32,42 +32,106 @@ const foldLookalikes = (lower: string): string => {
 export function normalise(input: string): string {
   return foldLookalikes(visible(input).toLowerCase())
     .replace(/[-\u2010-\u2015]/g, ' ')
+    .replace(/(\d)\s?\/\s?(?=\d)/g, '$1.')
     .replace(/[^\p{L}\p{N}.\s]/gu, ' ')
-    .replace(/(?<!\d)\.|\.(?!\d)/g, ' ')
+    .replace(/\.(?!\d)|(?<=[^\d\s])\.(?=\d)/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
 const UNITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
-const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }
-const UNIT_VALUE = new Map(UNITS.map((w, i) => [w, i]))
+const TENS = new Map(Object.entries({ twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 }))
+const UNIT_VALUE = new Map([...UNITS.map((w, i): [string, number] => [w, i]), ['nought', 0], ['naught', 0]])
+const SCALES = new Map([['thousand', 1_000], ['million', 1_000_000]])
+/** A recogniser may split "seventeen" into "seven teen" and "seventy" into "seven ty": the pair is one number, never the 7. */
+const SPLIT_TEEN = new Map(Object.entries({ three: 13, thir: 13, four: 14, five: 15, fif: 15, six: 16, seven: 17, eight: 18, nine: 19 }))
+const SPLIT_TY = new Map(Object.entries({ thir: 30, four: 40, fif: 50, six: 60, seven: 70, eight: 80, nine: 90 }))
+const isDigit = (w: string | undefined): boolean => w !== undefined && /^\d$/.test(w)
 
-/** One run of number words ("twenty four", "one hundred twenty") as a number, and where the run stops. */
-function readNumber(words: string[], from: number): { value: number; next: number } | null {
-  let total = 0
-  let current = 0
-  let i = from
-  let lastWasUnit = false
-  for (; i < words.length; i++) {
-    const w = words[i]
-    const unit = UNIT_VALUE.get(w)
-    if (unit !== undefined && !lastWasUnit && !(current % 100 >= 20 && unit >= 10)) {
-      current += unit
-      lastWasUnit = true
-    } else if (TENS[w] !== undefined && current % 100 === 0) {
-      current += TENS[w]
-      lastWasUnit = false
-    } else if (w === 'hundred' && i > from && current > 0 && current < 100) {
-      current *= 100
-      lastWasUnit = false
-    } else break
-  }
-  return i === from ? null : { value: total + current, next: i }
+interface Run {
+  total: number
+  current: number
+  lastWasUnit: boolean
+  scaled: boolean
 }
+
+/** Does a number word or single digit (not a tens word) start at words[i]? Used to accept "hundred and seven". */
+const startsNumber = (w: string | undefined): boolean => w !== undefined && (UNIT_VALUE.has(w) || TENS.has(w) || isDigit(w) || SPLIT_TEEN.has(w))
+
+/** One step of a run. Returns how many words it consumed, or 0 when the run stops here. */
+function step(run: Run, words: string[], i: number, from: number): number {
+  const w = words[i]
+  const next = words[i + 1]
+  const tail = run.current % 100
+  if (SPLIT_TEEN.has(w) && next === 'teen' && !run.lastWasUnit && tail === 0) {
+    run.current += SPLIT_TEEN.get(w)!
+    run.lastWasUnit = true
+    return 2
+  }
+  if (SPLIT_TY.has(w) && next === 'ty' && tail === 0) {
+    run.current += SPLIT_TY.get(w)!
+    run.lastWasUnit = false
+    return 2
+  }
+  const unit = UNIT_VALUE.get(w) ?? (isDigit(w) ? Number(w) : undefined)
+  if (unit !== undefined && !run.lastWasUnit && !(tail >= 20 && unit >= 10)) {
+    run.current += unit
+    run.lastWasUnit = true
+    return 1
+  }
+  if (TENS.has(w) && tail === 0) {
+    run.current += TENS.get(w)!
+    run.lastWasUnit = false
+    return 1
+  }
+  // "70 thousand": a multi-digit token is a number only as the start of a scaled run.
+  if (i === from && /^\d{2,}$/.test(w) && next !== undefined && (next === 'hundred' || SCALES.has(next))) {
+    run.current = Number(w)
+    run.lastWasUnit = false
+    return 1
+  }
+  if (w === 'hundred' && (run.current === 0 || run.current < 100)) {
+    run.current = (run.current || 1) * 100
+    run.lastWasUnit = false
+    return 1
+  }
+  if (SCALES.has(w) && (run.current > 0 || run.total > 0 || i === from)) {
+    run.total += (run.current || 1) * SCALES.get(w)!
+    run.current = 0
+    run.lastWasUnit = false
+    run.scaled = true
+    return 1
+  }
+  // "one hundred and seven", "one thousand and seven": the "and" belongs to the number.
+  if (w === 'and' && i > from && (run.current >= 100 || run.scaled) && tail === 0 && startsNumber(next)) return 1
+  return 0
+}
+
+/** One run of number words ("twenty four", "one hundred and twenty", "seven teen") as a number, and where the run stops. */
+function readNumber(words: string[], from: number): { value: number; next: number } | null {
+  const run: Run = { total: 0, current: 0, lastWasUnit: false, scaled: false }
+  let i = from
+  while (i < words.length) {
+    const used = step(run, words, i, from)
+    if (used === 0) break
+    i += used
+  }
+  if (i === from) return null
+  // A lone digit stays as the student typed it ("7", "24"): only runs that involve words or several tokens are rewritten.
+  if (i - from === 1 && /^\d+$/.test(words[from])) return null
+  return { value: run.total + run.current, next: i }
+}
+
+const FRACTION_DIGITS = '(?:\\d|oh|nought|naught)'
+const ZERO_WORD = /^(?:oh|nought|naught)$/
+const decimals = (first: string, rest: string): string => `${first}${rest}`.trim().split(/ +/).map(d => (ZERO_WORD.test(d) ? '0' : d)).join('')
+/** A point is "this point 5" (a spot in the argument), not a decimal, after these words. */
+const POINT_AS_NOUN = new Set(['this', 'that', 'the', 'a', 'at', 'key', 'main', 'same', 'each', 'another', 'next', 'first', 'second', 'last'])
 
 /**
  * Number words become digits so the digit guard sees what a recogniser hears: "twenty seven" is 27, "seven point five" is
- * 7.5 and "7 out of 10" is 7.10 (a decimal-looking token, never the bare 7). Input is already normalised.
+ * 7.5, "7 out of 10" and "seven over ten" are 7.10 (a decimal-looking token, never the bare 7), "one hundred and seven"
+ * is 107 and "seven teen" is 17. Input is already normalised.
  */
 export function numberWordsToDigits(normalised: string): string {
   const words = normalised.split(' ')
@@ -79,8 +143,12 @@ export function numberWordsToDigits(normalised: string): string {
   }
   return out
     .join(' ')
-    .replace(/\b(\d+) point (\d(?: \d)*)\b/g, (_m, whole: string, frac: string) => `${whole}.${frac.replace(/ /g, '')}`)
-    .replace(/\b(\d+(?:\.\d+)?) out of (\d+(?:\.\d+)?)\b/g, '$1.$2')
+    .replace(new RegExp(`\\b(\\d+) point (\\d+|oh|nought|naught)((?: ${FRACTION_DIGITS})*)(?=\\s|$)`, 'g'), (_m, whole: string, first: string, rest: string) => `${whole}.${decimals(first, rest)}`)
+    .replace(new RegExp(`(?<=^|\\s)point (\\d+|oh|nought|naught)((?: ${FRACTION_DIGITS})*)(?=\\s|$)`, 'g'), (m, first: string, rest: string, at: number, whole: string) => {
+      const before = whole.slice(0, at).trimEnd().split(' ').pop() ?? ''
+      return POINT_AS_NOUN.has(before) ? m : `0.${decimals(first, rest)}`
+    })
+    .replace(/\b(\d+(?:\.\d+)?) (?:out of|over|slash|upon) (\d+(?:\.\d+)?)\b/g, '$1.$2')
 }
 
 export const MIN_QUOTE_LENGTH = 3
