@@ -18,8 +18,19 @@ const cueMatches = (cues: string[], word: string): boolean => cues.some(c => (c.
 
 const isStop = (word: string | undefined): boolean => word !== undefined && cueMatches(STOP_CUES, word)
 const isCue = (word: string): boolean => isStop(word) || cueMatches(GIVE_CUES, word)
-/** "avoid giving", "stop giving": a give cue right after a stop cue belongs to it. */
-const governed = (words: string[], i: number): boolean => i > 0 && isStop(words[i - 1]) && !isStop(words[i])
+/** Words that may sit between a stop cue and the give cue it governs: "avoid routinely giving", "hold off on giving". */
+const BRIDGE = new Set(['off', 'on', 'from', 'to', 'the', 'ever', 'routinely', 'simply', 'just', 'really', 'definitely', 'blindly', 'normally', 'always', 'automatically', 'unnecessarily', 'actually', 'honestly', 'even'])
+const GOVERN_REACH = 6
+
+/** "avoid giving", "avoid routinely giving": a give cue after a stop cue (only bridge words between) belongs to it. */
+function governed(words: string[], i: number): boolean {
+  if (isStop(words[i])) return false
+  for (let j = i - 1; j >= 0 && i - j <= GOVERN_REACH; j--) {
+    if (isStop(words[j])) return true
+    if (!BRIDGE.has(words[j])) return false
+  }
+  return false
+}
 
 function cueDirection(words: string[], i: number): Direction | null {
   if (!isCue(words[i])) return null

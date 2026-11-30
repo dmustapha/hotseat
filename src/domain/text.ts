@@ -168,8 +168,12 @@ export function quoteInText(quote: string, text: string): boolean {
 /** True when the text contains any negator word. */
 export const hasNegator = (text: string): boolean => normalise(expandContractions(text)).split(' ').some(w => NEGATORS.includes(w))
 
-/** How many words before a cue or quote a negator may sit and still flip it ("do not under any circumstances give"). */
-export const NEGATION_REACH = 4
+/**
+ * How many words before a cue or quote a negator may sit and still flip it ("do not under any circumstances give").
+ * Wide on purpose: a negator that reaches too far only sends an affirmed answer to appeal, while one that stops short
+ * credits the opposite of what the student said (stress round 2: "I would not routinely or blindly ... give" at 4+ words).
+ */
+export const NEGATION_REACH = 12
 
 /** A new clause starts here: a negator before it belongs to the earlier clause ("do not worry, I would stop"). */
 const CLAUSE_STARTS = ['i', 'but', 'and', 'then', 'so', 'however', 'although', 'though', 'because', 'while']
