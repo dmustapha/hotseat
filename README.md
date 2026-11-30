@@ -12,6 +12,22 @@ It is an oral exam (viva) examiner for final-year health students. It builds the
 
 ![Hot Seat](public/og-image.png)
 
+## Judge in 3 minutes
+
+1. Open https://hotseat-viva.web.app in desktop Chrome (no sign-in). If the Gemini Nano on-device model is available you also see the on-device path; without it the app marks in the cloud and the route slip says so.
+2. Click **Judge quick-start**. Type a bluff such as `Resuscitate, fluids, PPI, scope, transfuse.` The examiner will not hand out marks for naming things.
+3. Type `I would stop warfarin then give aspirin for the pain.` The stop-drugs point goes **Disputed** and the cloud appeals it on its own; the verdict must quote your words.
+4. Click **Finish now and see my report**, then open **Calibration** to rerun the 66 checks.
+5. Each row on the **route slip** shows which path decided it (`on_device` or `in_cloud`), read from the SDK's `inferenceSource`.
+
+Core files: [src/ai/hybrid.ts](src/ai/hybrid.ts) (every model call), [src/domain/marking.ts](src/domain/marking.ts) (the only function that credits a mark), [src/firebase.ts](src/firebase.ts) (Firebase AI Logic and App Check setup). More in [JUDGES.md](JUDGES.md).
+
+## Screenshots
+
+| Home | The viva | Calibration |
+|---|---|---|
+| ![Home](screenshots/home-desktop.jpg) | ![Viva](screenshots/viva-desktop.jpg) | ![Calibration](screenshots/calibration-desktop.jpg) |
+
 ## How it uses Firebase AI Logic hybrid inference
 
 Every model call in the app goes through one function, `callFeature()` in [src/ai/hybrid.ts](src/ai/hybrid.ts). Each feature picks its own `InferenceMode`. The Routing Board shows which path answered, read from `response.inferenceSource` and nothing else.
@@ -86,6 +102,17 @@ The stress phase added 139 tests in 14 `stress-*.test.ts` files and fixed 18 fin
 
 ## Honesty
 
+| Capability | Status | Evidence |
+|---|---|---|
+| Every model call goes through Firebase AI Logic | VERIFIED | `node scripts/verify-claims.mjs` (feature-routing checks), [CLAIMS.md](CLAIMS.md) C-4 |
+| App Check enforced on the AI endpoint | VERIFIED | a call without a token returns HTTP 401; see [evidence/t1b-hosted-smoke.json](evidence/t1b-hosted-smoke.json) |
+| On-device marking with Gemini Nano | VERIFIED on a Nano-capable Chrome | smoke rows and calibration, [CLAIMS.md](CLAIMS.md) C-1, C-2 |
+| Calibration: 0 unearned marks where both checkers agree | VERIFIED on one rubric, 20 saved runs | `node scripts/verify-claims.mjs --strict` |
+| Real Wi-Fi-off behaviour | UNVERIFIED | only a simulated in-page offline run is recorded |
+| Speech accuracy with real accents | NOT MEASURED | synthetic voice only |
+| Clinician sign-off on the seed topic | NOT_BUILT | the seed is a labelled DRAFT |
+| Pilot with real students | NOT_BUILT | no usage claim is made |
+
 - The seed topic (Upper GI bleed) is a **draft, not signed by a clinician**. The app labels it so.
 - Hot Seat is **exam practice, not medical advice**. It tests you against your own notes and never says what is clinically true. No patient data.
 - Speech uses browser features, not Firebase AI Logic: Chrome's on-device speech recognition (`processLocally`, en-NG pack) and a local voice. If recognition cannot run locally, the mic stays off and you type.
@@ -106,10 +133,11 @@ All code was written Nov 28 to 30, 2026, with AI assistance (Claude Code), as th
 Needs Node and a Firebase project with Firebase AI Logic and App Check. Step-by-step setup, including the debug token, is in [JUDGES.md](JUDGES.md#run-it-locally).
 
 ```bash
-git clone <this repo>
-cd <repo dir>
+git clone https://github.com/dmustapha/hotseat.git
+cd hotseat
 npm ci
-# create .env.local with the 7 VITE_* names listed below
+npm test                      # 724 tests, no keys needed
+cp .env.example .env.local    # then fill the 7 VITE_* values from your own Firebase project
 npm run dev
 ```
 

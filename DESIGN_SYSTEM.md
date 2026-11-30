@@ -1,6 +1,6 @@
 # Hot Seat design system
 
-Source of truth: the tokens at the top of `src/index.css` (two palette blocks, then the scale block) and the layout classes in `src/App.css`. This file documents what shipped, extracted from that code on 2026-11-30 after the full `/design` workflow (DESIGN_BRIEF.md, three proposals, SELECTION.md, QA verdict). It does not redefine anything. A palette swap edits only the two `PALETTE` blocks.
+Source of truth: the tokens at the top of `src/index.css` (two palette blocks, then the scale block) and the layout classes in `src/App.css`. This file documents what shipped, extracted from that code on 2026-11-30 after three design directions were built and compared. It does not redefine anything. A palette swap edits only the two `PALETTE` blocks.
 
 ## Identity
 - **World statement:** the quiet room where a strict examiner reads your own words back to you and refuses to give a mark you cannot quote. Late-night revision, one honest voice, nothing flattering.
@@ -8,7 +8,7 @@ Source of truth: the tokens at the top of `src/index.css` (two palette blocks, t
 - **Signature element: the red-pen receipt.** A mark appears as the examiner's red underline under the exact words of YOUR answer that earned it (`mark` / `.script-quote`), with the point's "Your words" quote beside it. It is visible in the first viewport on Home (the word "bluff" is underlined in the headline) and is the thing a person describes afterwards: "it underlines what I actually said".
 - **Second signature: the route slip.** A captioned table that says which path decided each feature (laptop or cloud) with a big latency number, drawn as stamps. It must stay legible in a 1080p screen recording.
 - **Invariant phrase:** "No quote, no mark." (reused verbatim in the UI, README, JUDGES.md and the Devpost text).
-- **Dark must re-earn its place** (design-taste style config): the light paper direction beat the dark one in SELECTION.md (22 against 19), so paper is the default and the dark lamp look is an opt-in alternate theme.
+- **Dark must re-earn its place** (a design rule): the light paper direction scored 22 against 19 for the dark one when three directions were compared, so paper is the default and the dark lamp look is an opt-in alternate theme.
 
 ## Tokens
 ### Palette (default: marked script, paper)
@@ -82,7 +82,7 @@ One lit edge, one contact shadow, one long soft fall. `--elev-1` rests (route sl
 - **Hover (CF-4):** inside `@media (hover: hover)`, buttons lift 1 to 2px and step up their shadow; nav links shift 1px and show a pen underline; never colour alone.
 - **Focus-visible (CF-4):** a double ring, a 2px paper gap then a 2px pen ring (`--focus-ring`), with a transparent outline kept so forced-colours mode still shows a ring. Programmatic focus on `main` shows no ring.
 - **Type scale (CF-6):** tokenised, display uses `clamp()` and tuned tracking.
-- **Component fidelity (CF-7):** components use the primitives below; the 375px and axe checks in `ai/design-qa-report.md` passed on the live site.
+- **Component fidelity (CF-7):** components use the primitives below; the 375px render and axe-core (0 violations on six routes) passed on the live site.
 - **Backgrounds:** an authored construction, never a bare fill: a top light, faint writing-paper rules, a corner tint, over the base paper.
 
 ## Primitives (class sets in `src/index.css` and `src/App.css`)

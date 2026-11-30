@@ -29,3 +29,26 @@ dist-ssr
 .interrogate-*/
 .interrogate-*.json
 .design-render/
+
+# Local
+.design-*.json
+.craft-law.json
+.demo-pattern-judge.json
+.demo-rehearsal-state.json
+.stage5-hardening.json
+.livetest-state.json
+.wire-state.json
+.stress-test-state.json
+.route-manifest.json
+.env-proof.json
+ai/
+proposals/
+DESIGN_BRIEF.md
+SELECTION.md
+DESIGN-FORGE-RESULTS.md
+DEMO-SCRIPT.md
+DEMO-FOOTGUNS.md
+WIRE-REPORT.md
+WIRE-RESULTS.md
+screenshots/logo-mockups/
+.demo-pattern-state.json

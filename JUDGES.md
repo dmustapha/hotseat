@@ -4,6 +4,12 @@ Three minutes, desktop Chrome, no sign-in. Live app: https://hotseat-viva.web.ap
 
 You do not need Gemini Nano to see the app work. Without it, marking runs in the cloud and the Routing Board says so. With Nano, you also see the on-device path.
 
+## Core files
+
+- [src/ai/hybrid.ts](src/ai/hybrid.ts): the one function every model call goes through, with per-feature `InferenceMode` and the `inferenceSource` read.
+- [src/domain/marking.ts](src/domain/marking.ts): the only function that can credit a mark.
+- [src/firebase.ts](src/firebase.ts): Firebase AI Logic and App Check setup.
+
 ## The 3-minute path
 
 1. Open https://hotseat-viva.web.app.

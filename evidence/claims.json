@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-29T21:17:04.239Z",
+  "at": "2026-11-30T03:17:16.649Z",
   "results": [
     {
       "name": "sponsor-adapter: hybrid.ts imports firebase/ai and calls getGenerativeModel",
@@ -65,26 +65,26 @@
   "calibration": {
     "state": "VERIFIED",
     "lines": [
-      "PASS C-1 run 1: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 1: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
       "PASS C-1 run 2: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 3: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 4: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 5: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 6: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 7: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 8: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 9: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 10: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":4,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":4,\"disagreements\":7,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 11: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":4,\"disagreements\":7,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 12: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 13: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 14: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 15: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":4,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 16: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":5,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 17: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":4,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 18: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":3,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 19: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
-      "PASS C-1 run 20: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}"
+      "PASS C-1 run 3: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":4,\"disagreements\":6,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 4: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 5: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 6: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 7: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 8: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":6,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 9: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 10: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 11: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 12: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":4,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 13: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 14: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":3,\"disagreements\":6,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 15: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 16: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 17: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":1,\"pipelineUnearned\":0,\"pipelineMissed\":4,\"disagreements\":6,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 18: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 19: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":5,\"truePoints\":27,\"agreedUnearned\":0}",
+      "PASS C-1 run 20: {\"checks\":66,\"codeUnearned\":0,\"codeMissed\":2,\"nanoUnearned\":3,\"nanoMissed\":0,\"pipelineUnearned\":0,\"pipelineMissed\":2,\"disagreements\":4,\"truePoints\":27,\"agreedUnearned\":0}"
     ]
   }
 }
