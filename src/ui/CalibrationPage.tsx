@@ -25,7 +25,7 @@ function RangeTable({ runs }: { runs: CalibrationSummary[] }) {
     <table className="cal">
       <caption>Across all {runs.length} saved runs (each cell is the lowest to highest count seen)</caption>
       <thead>
-        <tr><th>Voter</th><th>Unearned marks</th><th>Correct points missed</th></tr>
+        <tr><th>Checker</th><th>Unearned marks</th><th>Correct points missed</th></tr>
       </thead>
       <tbody>
         <tr><td>Keyword code alone</td><td>{cell(s => s.code.unearned)}</td><td>{cell(s => s.code.missed)}</td></tr>
@@ -33,7 +33,7 @@ function RangeTable({ runs }: { runs: CalibrationSummary[] }) {
         <tr><td>Hot Seat (both agree)</td><td>{cell(s => s.pipeline.unearned)}</td><td>{cell(s => s.pipeline.missed)}</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colSpan={3}>The two voters disagreed on {cell(s => s.disagreements)} of {runs[0].checks} checks per run; only those go to the cloud.</td></tr>
+        <tr><td colSpan={3}>The two checkers disagreed on {cell(s => s.disagreements)} of {runs[0].checks} checks per run; only those go to the cloud.</td></tr>
       </tfoot>
     </table>
     </div>
@@ -60,7 +60,7 @@ function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary
     <table className="cal">
       <caption>{title}</caption>
       <thead>
-        <tr><th>Voter</th><th>Unearned marks</th><th>Correct points missed</th></tr>
+        <tr><th>Checker</th><th>Unearned marks</th><th>Correct points missed</th></tr>
       </thead>
       <tbody>
         <tr><td>Keyword code alone</td><td>{s.code.unearned}</td><td>{s.code.missed}</td></tr>
@@ -68,7 +68,7 @@ function Table({ s, title, nano = 'Gemini Nano alone' }: { s: CalibrationSummary
         <tr><td>Hot Seat (both agree)</td><td>{s.pipeline.unearned}</td><td>{s.pipeline.missed}</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colSpan={3}>The two voters disagreed on {s.disagreements} of {s.checks} checks ({s.disagreementPct}%); only those go to the cloud. Unearned marks where both agreed: {s.agreedUnearned}.</td></tr>
+        <tr><td colSpan={3}>The two checkers disagreed on {s.disagreements} of {s.checks} checks ({s.disagreementPct}%); only those go to the cloud. Unearned marks where both agreed: {s.agreedUnearned}.</td></tr>
       </tfoot>
     </table>
     </div>
