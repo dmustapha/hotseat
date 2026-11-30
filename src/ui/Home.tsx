@@ -34,14 +34,13 @@ function Hero() {
       {checked && app.device.availability === 'unavailable' && (
         <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
       )}
-      <p className="sub">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
       <div className="cta">
         <button className="primary big" disabled={busy} onClick={useSample}>Try a sample topic</button>
       </div>
       <div className="cta cta-quiet">
         <button className="quiet" onClick={() => document.getElementById('setup-title')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}>Paste my own notes</button>
-        <button className="quiet" disabled={busy} onClick={judgeQuickStart}>Judge quick-start: straight to the first question</button>
       </div>
+      <p className="sub">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true. <button className="quiet" disabled={busy} onClick={judgeQuickStart}>For judges: skip to the first question</button></p>
     </div>
   )
 }

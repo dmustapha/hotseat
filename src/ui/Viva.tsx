@@ -129,11 +129,13 @@ function Countersign() {
   if (!last) return null
   const device = last.source === 'on_device'
   const words = device ? (app.settings.privacy ? 'Kept on this laptop' : 'On this laptop') : 'In the cloud'
+  const sentence = `${last.feature === 'appeal' ? 'Appeal' : 'Mark'} decided ${device ? 'on this laptop' : 'in the cloud'} in ${last.ms} milliseconds.`
   return (
-    <div key={app.routes.length} className={`countersign ${last.source}`} aria-hidden="true">
+    <div key={app.routes.length} className={`countersign ${last.source}`} role="status" aria-live="polite">
       <span className="cs-stamp">{words}</span>
       <span className="cs-ms">{last.ms}<small>ms</small></span>
       <span className="cs-cap">{last.feature === 'appeal' ? 'Appeal decided by' : 'Last mark decided by'} the {device ? 'laptop' : 'cloud'}, {summariseRoutes(app.routes).cloudCalls} cloud {summariseRoutes(app.routes).cloudCalls === 1 ? 'call' : 'calls'} so far</span>
+      <span className="sr-only">{sentence}</span>
     </div>
   )
 }

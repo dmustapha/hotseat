@@ -13,7 +13,7 @@ export function SourceChip({ source, ms, label, detachMs }: { source: Source; ms
   const what = label ? `${label} answered ` : 'Answered '
   return (
     <span className={`chip ${source}`}>
-      <span aria-hidden="true">{source}{ms !== undefined && !detachMs && <span className="ms">{ms} ms</span>}</span>
+      <span aria-hidden="true">{sourcePhrase(source)}{ms !== undefined && !detachMs && <span className="ms">{ms} ms</span>}</span>
       <span className="sr-only">{`${what}${sourcePhrase(source)}${ms === undefined ? '' : ` in ${ms} milliseconds`}`}</span>
     </span>
   )

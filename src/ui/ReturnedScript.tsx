@@ -48,10 +48,19 @@ export default function ReturnedScript({ viva }: { viva: VivaState }) {
       <p className="eyebrow">Returned script</p>
       <h2 id="returned-title" className="sr-only">Your mark and the examiner's report</h2>
       <div className="mark-big">
-        <span className="mark-fig">{s.earned.toFixed(1)}</span>
-        <svg className="circle" viewBox="0 0 300 160" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M150 10 C 60 8 8 44 12 84 C 16 128 90 152 160 150 C 242 148 292 112 288 70 C 284 30 220 6 138 12" /></svg>
-        <span className="mark-of">of {s.possible}</span>
-        {r && <span className="mark-sign" aria-hidden="true">Examiner</span>}
+        {r ? (
+          <>
+            <span className="mark-fig">{s.earned.toFixed(1)}</span>
+            <svg className="circle" viewBox="0 0 300 160" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M150 10 C 60 8 8 44 12 84 C 16 128 90 152 160 150 C 242 148 292 112 288 70 C 284 30 220 6 138 12" /></svg>
+            <span className="mark-of">of {s.possible}</span>
+            <span className="mark-sign" aria-hidden="true">Examiner</span>
+          </>
+        ) : (
+          <>
+            <span className="mark-fig">{s.earned.toFixed(1)}</span>
+            <span className="mark-of">of {s.possible}</span>
+          </>
+        )}
       </div>
       <div className="returned-body">
         <Receipts viva={viva} />
@@ -66,7 +75,7 @@ export default function ReturnedScript({ viva }: { viva: VivaState }) {
             {r.dropped > 0 && <small>{r.dropped} uncited sentence{r.dropped === 1 ? ' was' : 's were'} dropped.</small>}
           </>
         ) : (
-          <p className="returned-summary">{app.busy === 'report' ? 'Your report is being written.' : 'No report was kept for this session (the page was reloaded). Run the viva again to get one.'}</p>
+          <p className="returned-summary">{app.busy === 'report' ? 'Your report is being written.' : 'Nothing to return yet. Your session was cleared when the page reloaded, and marks are not stored. Run the viva again to get a report.'}</p>
         )}
         <div className="cta">
           {due > 0 ? (

@@ -63,7 +63,7 @@ describe('screens render the states the store produces', () => {
     expect(html.replace(/<\/?em>/g, '')).toContain('The examiner you cannot bluff or flatter.')
     expect(html).toContain('Try a sample topic')
     expect(html).toContain('Forge my rubric')
-    expect(html).toContain('Judge quick-start')
+    expect(html).toContain('For judges: skip to the first question')
     expect(html).not.toContain('On this machine the second checker is a cloud model')
   })
   it('Home adds the E-6 line on a machine without Nano', async () => {

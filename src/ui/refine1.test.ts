@@ -67,7 +67,7 @@ describe('source chip (A3)', () => {
   it('hides the visible text from readers and speaks the full phrase once', () => {
     const html = renderToString(createElement(SourceChip, { source: 'in_cloud', ms: 420, label: 'Forge' })).replaceAll('<!-- -->', '')
     expect(html).not.toContain('aria-label')
-    expect(html).toContain('<span aria-hidden="true">in_cloud<span class="ms">420 ms</span></span>')
+    expect(html).toContain('<span aria-hidden="true">in the cloud<span class="ms">420 ms</span></span>')
     expect(html).toContain('<span class="sr-only">Forge answered in the cloud in 420 milliseconds</span>')
   })
 })

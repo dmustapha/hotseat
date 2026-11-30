@@ -76,7 +76,7 @@ function PathRibbon({ route }: { route: string }) {
       <div className="status" role="group" aria-label="Connection, device and privacy">
         <Chip tone={app.online ? 'ok' : 'off'}>{app.online ? 'Online' : 'Offline'}</Chip>
         <Chip tone="idle" title="Approximate data sent to the cloud this session">Cloud used {kbLabel(sum.cloudBytes)}</Chip>
-        <button className={appCheck.tone === 'warn' ? 'ribbon-more quiet attn' : 'ribbon-more quiet'} aria-expanded={open} aria-controls="board-pop" onClick={() => setOpen(!open)}>Details{appCheck.tone === 'warn' && <span className="attn-note"> (App Check needs attention)</span>}</button>
+        <button className={appCheck.tone === 'warn' ? 'ribbon-more quiet attn' : 'ribbon-more quiet'} aria-expanded={open} aria-controls="board-pop" onClick={() => setOpen(!open)}>Details{appCheck.tone === 'warn' && <span className="attn-note"> (appeals need a registered browser; marking still works)</span>}</button>
       </div>
       {open && (
         <div id="board-pop" className="board-pop">
