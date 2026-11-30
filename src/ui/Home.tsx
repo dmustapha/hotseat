@@ -147,13 +147,13 @@ export default function Home() {
       <div className="page">
         <div className="hero-grid">
           <Hero />
-          <aside className="margin" aria-label="In the margin">
+          <div className="margin" role="group" aria-label="In the margin">
             <KeywordStrip />
             <div>
               <h2 className="cap">Every mark shows your own words</h2>
               <p>Each mark carries a quote from you, underlined in red pen. No quote, no mark.</p>
             </div>
-          </aside>
+          </div>
         </div>
         <Resume />
         <Steps />

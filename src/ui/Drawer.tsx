@@ -111,13 +111,13 @@ export default function Drawer({ tab, onTab }: { tab: DrawerTab; onTab: (t: Draw
     document.getElementById(`tab-${next}`)?.focus()
   }
   return (
-    <aside className="drawer note" aria-label="Data Window and Examiner's Report">
+    <section className="drawer note" aria-label="Data Window and Examiner's Report">
       <div role="tablist" aria-label="Drawer" className="tabs" onKeyDown={onKey}>
         {TABS.map(t => (
           <button key={t.id} role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1} onClick={() => onTab(t.id)}>{t.label}{t.id === 'report' ? ready : ''}</button>
         ))}
       </div>
       {tab === 'window' ? <DataWindow /> : <Report />}
-    </aside>
+    </section>
   )
 }
