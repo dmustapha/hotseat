@@ -10,8 +10,8 @@ import { actions } from '../store/session-store'
 import Drawer from './Drawer'
 import type { DrawerTab } from './Drawer'
 import EmptyState from './EmptyState'
-import Icon from './Icon'
 import MarkSheet from './MarkSheet'
+import Script from './Script'
 import { useApp } from './hooks'
 import { answerLengthNote, friendlyError, micOffNote } from './labels'
 import { MAX_ANSWER_CHARS } from '../domain/limits'
@@ -96,8 +96,8 @@ function AnswerBox({ input }: { input: AnswerInput }) {
 function Examiner({ viva }: { viva: VivaState }) {
   const resolved = viva.order.filter(id => viva.progress[id].status !== 'open').length
   return (
-    <div className="examiner-card card lifted">
-      <p className="eyebrow"><Icon name="lamp" /> Examiner</p>
+    <div className="examiner-block">
+      <p className="eyebrow">Question {Math.min(resolved + 1, viva.order.length)} of {viva.order.length} &middot; {viva.rubric.topic}</p>
       <div aria-live="polite" aria-atomic="true"><p className="examiner">{viva.prompt.text}</p></div>
       <p className="progress-line">{resolved} of {viva.order.length} points settled</p>
     </div>
@@ -128,12 +128,13 @@ export default function Viva() {
   return (
     <section className="viva" aria-labelledby="viva-title">
       <div className="viva-head">
-        <h1 id="viva-title">{viva.rubric.topic}</h1>
+        <h1 id="viva-title" className="sr-only">{viva.rubric.topic}</h1>
         <p className="score">Score so far {s.earned.toFixed(2)} of {s.possible}</p>
       </div>
       <div className="viva-grid">
-        <div className="viva-main">
+        <div className="viva-main page">
           <Examiner viva={viva} />
+          <Script viva={viva} />
           {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => { actions.acknowledgeReveal(); requestAnimationFrame(() => document.getElementById('typed-input')?.focus()) }}>Next question</button>}
           {!done && viva.prompt.kind !== 'reveal' && <AnswerBox input={input} />}
           {done && <Finished viva={viva} onReport={() => { setTab('report'); document.getElementById('tab-report')?.focus() }} />}

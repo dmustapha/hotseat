@@ -27,8 +27,8 @@ function Verdict({ said }: { said: string }) {
 export default function KeywordStrip() {
   const [said, setSaid] = useState(BLUFF)
   return (
-    <section className="strip card lifted" aria-labelledby="strip-title">
-      <h2 id="strip-title">See it in ten seconds</h2>
+    <section className="strip note" aria-labelledby="strip-title">
+      <h2 id="strip-title" className="cap">See it in ten seconds</h2>
       <label>Answer like a bluffer. Name things, skip the number.
         <input value={said} onChange={e => setSaid(e.target.value)} spellCheck={false} />
       </label>

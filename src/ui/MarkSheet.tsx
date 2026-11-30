@@ -4,24 +4,25 @@ import { pointById } from '../domain/viva'
 import type { PointProgress, VivaState } from '../domain/types'
 import { actions } from '../store/session-store'
 import { SourceChip } from './Chip'
-import Icon from './Icon'
 import { useApp } from './hooks'
 import { appealLabel, creditLabel, friendlyError } from './labels'
+
+const GLYPH: Record<PointProgress['status'], string> = { credited: '\u2713', open: '\u25CB', disputed: '\u2717', revealed: '\u2013', skipped: '\u2013' }
 
 function Status({ p }: { p: PointProgress }) {
   const hedge = p.hedged && <span className="hedge"> hedged</span>
   if (p.status === 'credited') {
     const note = p.outcome === 'paraphrase' ? ' (paraphrase, capped)' : p.appeal.state === 'upheld' ? ' (overturned on appeal)' : ''
-    return <span className="state tick"><Icon name="tick" /> Credited {creditLabel(p.credit, p.creditRung)}{note}{hedge}</span>
+    return <span className="state tick">Credited {creditLabel(p.credit, p.creditRung)}{note}{hedge}</span>
   }
-  if (p.status === 'disputed') return <span className="state amber"><Icon name="alert" /> Disputed{hedge}</span>
-  if (p.status === 'revealed') return <span className="state"><Icon name="dash" /> Revealed, 0</span>
-  if (p.status === 'skipped') return <span className="state"><Icon name="dash" /> Not reached, 0</span>
-  return <span className="state"><Icon name="open" /> Open{hedge}</span>
+  if (p.status === 'disputed') return <span className="state disputed">Disputed{hedge}</span>
+  if (p.status === 'revealed') return <span className="state">Revealed, 0</span>
+  if (p.status === 'skipped') return <span className="state">Not reached, 0</span>
+  return <span className="state">Open{hedge}</span>
 }
 
 function Quote({ p }: { p: PointProgress }) {
-  if (p.quote) return <p className="quote">Your words: <mark>{p.quote}</mark></p>
+  if (p.quote) return <p className="quote">Your words: <q className="words">{p.quote}</q></p>
   if (p.refusedClaim && p.status !== 'credited') return <p className="quote"><span className="stamp">NO QUOTE, NO MARK</span> The model claimed credit but could not quote you.</p>
   if (p.status === 'open' && p.namedWord) return <p className="quote"><span className="kw grey">{p.namedWord}</span> was named without its detail.</p>
   return null
@@ -53,14 +54,15 @@ export default function MarkSheet({ viva }: { viva: VivaState }) {
         {viva.order.map(id => {
           const p = viva.progress[id]
           return (
-            <li key={id} className={`mark-row card ${p.status}`}>
-              <div className="mark-head">
+            <li key={id} className={`mark-row ${p.status}`}>
+              <span className="glyph" aria-hidden="true">{GLYPH[p.status]}</span>
+              <div className="mark-body">
                 <h3>{pointById(viva, id).text}</h3>
-                {p.source && <SourceChip source={p.source} label="This mark" />}
+                <Status p={p} />
+                <Quote p={p} />
+                <Appeal viva={viva} id={id} p={p} />
               </div>
-              <Status p={p} />
-              <Quote p={p} />
-              <Appeal viva={viva} id={id} p={p} />
+              {p.source && <div className="mark-stamp"><SourceChip source={p.source} label="This mark" /></div>}
             </li>
           )
         })}

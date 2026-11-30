@@ -30,12 +30,12 @@ function Hero() {
   return (
     <div className="hero">
       <p className="eyebrow">Oral exam practice for final-year health students</p>
-      <h1 className="display">The examiner you cannot bluff or flatter.</h1>
+      <h1 className="display">The examiner you cannot <em>bluff</em> or flatter.</h1>
       <p className="lead">Hot Seat examines you out loud from your own notes. It gives a mark only when two checkers on your laptop agree you really said it, and asks an online model when they disagree.</p>
       {checked && app.device.availability === 'unavailable' && (
         <p className="callout" role="status">On this machine the second checker is a cloud model, because Gemini Nano is not available here. The offline examiner needs a Nano-capable laptop.</p>
       )}
-      <p className="who">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
+      <p className="sub">For MBBS, nursing, pharmacy and dental finalists, and house officers preparing for orals. It practises you against your own notes and never says what is clinically true.</p>
       <div className="cta">
         <button className="primary big" disabled={busy} onClick={useSample}>Try a sample topic</button>
         <Chip tone="draft">DRAFT topic</Chip>
@@ -54,7 +54,7 @@ function Resume() {
   const running = app.viva !== null && !isDone(app.viva)
   if (!running && due === 0) return null
   return (
-    <section className="card resume" aria-label="Pick up where you left off">
+    <section className="part resume" aria-label="Pick up where you left off">
       {running && <p>A viva on <strong>{app.viva!.rubric.topic}</strong> is open. <a href="#/viva">Resume it</a>.</p>}
       {due > 0 && (
         <p>
@@ -71,7 +71,7 @@ function ExamDate() {
   const today = useToday()
   const days = daysToExam(app.settings.examDate, today)
   return (
-    <section className="card" aria-labelledby="exam-title">
+    <section className="part" aria-labelledby="exam-title">
       <h2 id="exam-title">{examLine(days)}</h2>
       <label>Exam date
         <input type="date" value={app.settings.examDate ?? ''} onChange={e => actions.setExamDate(e.target.value || null)} />
@@ -91,7 +91,7 @@ function PasteNotes() {
     if (await actions.forge(notes)) go('rubric')
   }
   return (
-    <section className="card wide" aria-labelledby="paste-title">
+    <section className="part wide" aria-labelledby="paste-title">
       <h2 id="paste-title">Or paste your own notes</h2>
       <label>Your revision notes
         <textarea rows={8} value={notes} onChange={e => setNotes(e.target.value)} aria-describedby="paste-help" placeholder="Paste a topic from your own notes. One fact per line works best." />
@@ -114,7 +114,7 @@ function Laptop() {
   const d = app.device
   const waking = d.progress !== null
   return (
-    <section className="card" aria-labelledby="laptop-title">
+    <section className="part" aria-labelledby="laptop-title">
       <h2 id="laptop-title">Your laptop</h2>
       <p>{nanoSentence(checked ? d.availability : 'checking')}</p>
       <p>Speech: {speechLabel(d.speech)}.</p>
@@ -144,14 +144,25 @@ export default function Home() {
   const app = useApp()
   return (
     <div className="home">
-      <div className="hero-grid"><Hero /><KeywordStrip /></div>
-      <Resume />
-      <Steps />
-      <div className="grid-2"><ExamDate /><Laptop /></div>
-      <PasteNotes />
-      {app.error && (
-        <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
-      )}
+      <div className="page">
+        <div className="hero-grid">
+          <Hero />
+          <aside className="margin" aria-label="In the margin">
+            <KeywordStrip />
+            <div>
+              <h2 className="cap">Every mark shows your own words</h2>
+              <p>Each mark carries a quote from you, underlined in red pen. No quote, no mark.</p>
+            </div>
+          </aside>
+        </div>
+        <Resume />
+        <Steps />
+        <div className="parts"><ExamDate /><Laptop /></div>
+        <PasteNotes />
+        {app.error && (
+          <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>
+        )}
+      </div>
       <p className="present"><a className="btn-link" href="#/close">Show the closing card</a></p>
     </div>
   )

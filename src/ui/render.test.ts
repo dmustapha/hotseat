@@ -59,7 +59,8 @@ describe('screens render the states the store produces', () => {
     await s.actions.refreshDevice()
     ;(await import('./deviceChecked')).markDeviceChecked()
     const html = await render('./Home')
-    expect(html).toContain('The examiner you cannot bluff or flatter.')
+    // The word bluff carries a pen underline (an em), so the headline is compared without that tag.
+    expect(html.replace(/<\/?em>/g, '')).toContain('The examiner you cannot bluff or flatter.')
     expect(html).toContain('Try a sample topic')
     expect(html).toContain('Forge my rubric')
     expect(html).toContain('Judge quick-start')
