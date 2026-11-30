@@ -76,3 +76,29 @@ describe('marker edges', () => {
     expect(APPEALS_MODEL).toBe('gemini-3.5-flash-lite')
   })
 })
+
+describe('marker: the privacy switch is read again before anything is sent', () => {
+  beforeEach(() => {
+    h.callFeature.mockReset()
+    h.availability.mockReset()
+  })
+  it('flipped on while availability is checked: the cloud batch is never called', async () => {
+    let privacy = false
+    h.availability.mockImplementation(async () => {
+      privacy = true
+      return 'unavailable'
+    })
+    await expect(markPoints(seedRubric(), ['P2'], 'secret answer', () => privacy)).rejects.toThrow(/nothing was sent/)
+    expect(h.callFeature).not.toHaveBeenCalled()
+  })
+  it('flipped on between two on-device points: the second is pinned to the device', async () => {
+    let privacy = false
+    h.availability.mockResolvedValue('available')
+    h.callFeature.mockImplementation(async () => {
+      privacy = true
+      return { text: yes, source: 'on_device', ms: 1, bytes: 0 }
+    })
+    await markPoints(seedRubric(), ['P2', 'P4'], 'a', () => privacy)
+    expect(h.callFeature.mock.calls.map(c => c[0].mode)).toEqual(['prefer_on_device', 'only_on_device'])
+  })
+})

@@ -1,6 +1,6 @@
 // File: src/ui/Viva.tsx
 import { useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { ClipboardEvent, KeyboardEvent } from 'react'
 import { ANSWERS } from '../calibration/run'
 import { COMMIT_LINE, isHedged } from '../domain/hedge'
 import { editedWordCount } from '../domain/transcript'
@@ -13,7 +13,7 @@ import EmptyState from './EmptyState'
 import MarkSheet from './MarkSheet'
 import Script from './Script'
 import { useApp } from './hooks'
-import { answerLengthNote, friendlyError, micOffNote } from './labels'
+import { PASTE_NOTE, answerLengthNote, friendlyError, micOffNote } from './labels'
 import { MAX_ANSWER_CHARS } from '../domain/limits'
 import { speechHints } from '../domain/speechhints'
 import { useAnswerInput } from './useAnswerInput'
@@ -59,6 +59,7 @@ function AnswerBox({ input }: { input: AnswerInput }) {
   const app = useApp()
   const prompt = app.viva?.prompt.kind
   const ref = useRef<HTMLTextAreaElement>(null)
+  const [pasteNote, setPasteNote] = useState(false)
   const marking = app.busy === 'mark'
   const tooLong = input.text.length > MAX_ANSWER_CHARS
   const lengthNote = answerLengthNote(input.text.length, MAX_ANSWER_CHARS)
@@ -67,6 +68,10 @@ function AnswerBox({ input }: { input: AnswerInput }) {
   const send = async () => {
     await input.submit()
     ref.current?.focus()
+  }
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    e.preventDefault()
+    setPasteNote(true)
   }
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend) {
@@ -77,8 +82,9 @@ function AnswerBox({ input }: { input: AnswerInput }) {
   return (
     <div className="answer">
       <label htmlFor="typed-input">Your answer</label>
-      <textarea id="typed-input" dir="auto" data-testid="typed-input" ref={ref} rows={4} value={input.text} onChange={e => input.setText(e.target.value)} onKeyDown={onKey} aria-describedby="answer-help" placeholder="Type your answer, or press Speak" />
+      <textarea id="typed-input" dir="auto" data-testid="typed-input" ref={ref} rows={4} value={input.text} onChange={e => { setPasteNote(false); input.setText(e.target.value) }} onKeyDown={onKey} onPaste={onPaste} aria-describedby="answer-help" placeholder="Type your answer, or press Speak" />
       <p id="answer-help" className="help">Press Control or Command plus Enter to send. Typing and speaking go through the same marking.</p>
+      {pasteNote && <p className="help" role="status">{PASTE_NOTE}</p>}
       {isHedged(input.text) && <p className="hedge" role="status">{COMMIT_LINE}</p>}
       {lengthNote && <p className="help" role="status">{lengthNote}</p>}
       {input.recognised && <small>{edited} word{edited === 1 ? '' : 's'} corrected. The corrected text is what gets marked.</small>}

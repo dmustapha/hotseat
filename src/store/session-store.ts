@@ -250,7 +250,7 @@ export const actions = {
     try {
       const ids = candidates(viva, text)
       let failure: string | null = null
-      const grades = ids.length > 0 ? await markPoints(viva.rubric, ids, text, state.settings.privacy, viva.prompt.kind === 'targeted' ? viva.prompt.text : null, m => { failure = m }) : []
+      const grades = ids.length > 0 ? await markPoints(viva.rubric, ids, text, () => state.settings.privacy, viva.prompt.kind === 'targeted' ? viva.prompt.text : null, m => { failure = m }) : []
       // Every vote failed (a 429, an App Check refusal, a timeout, Nano erroring): nothing was decided, so the turn is
       // kept and the student is told in plain words, instead of the ladder moving on (and revealing a point) silently.
       if (failure !== null && grades.every(g => g.verdict === null)) return set({ busy: null, error: `Nothing was marked: ${failure}` })

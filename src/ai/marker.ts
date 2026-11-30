@@ -27,6 +27,9 @@ export const MARKER_SYSTEM = SYSTEM
 /** Called with the error when a marking call fails: the vote is still "no vote" (ADR-006), the caller may say why. */
 export type OnMarkFailure = (message: string) => void
 
+/** Reads the privacy switch as it is now (not as it was when marking began). */
+export type PrivacyNow = () => boolean
+
 const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 
 async function markOne(point: RubricPoint, answer: string, mode: Mode, question: string | null = null, onFailure?: OnMarkFailure): Promise<Graded> {
@@ -50,7 +53,9 @@ const POLARITIES: Polarity[] = ['affirms', 'negates', 'absent']
 
 const noVote = (points: RubricPoint[]): Graded[] => points.map(p => ({ pointId: p.id, verdict: null, source: null }))
 
-async function markBatch(points: RubricPoint[], answer: string, question: string | null, onFailure?: OnMarkFailure): Promise<Graded[]> {
+async function markBatch(points: RubricPoint[], answer: string, question: string | null, isPrivate: PrivacyNow, onFailure?: OnMarkFailure): Promise<Graded[]> {
+  // The switch may have been flipped while the availability check ran: read it again right before anything is sent.
+  if (isPrivate()) throw new DeviceUnavailableError()
   const prompt = batchPrompt(points, answer, question)
   try {
     const r = await callFeature({ feature: 'marking', mode: 'only_in_cloud', schema: batchVerdictSchema, system: SYSTEM, prompt })
@@ -75,14 +80,15 @@ async function markBatch(points: RubricPoint[], answer: string, question: string
  * Without Nano: ONE batched cloud call (protects the Spark rate limit on a judge machine without Nano).
  * Under the privacy switch with no Nano ready: throw before anything is sent (SDK issue 10635 guard).
  */
-export async function markPoints(rubric: Rubric, pointIds: string[], answer: string, privacy: boolean, question: string | null = null, onFailure?: OnMarkFailure): Promise<Graded[]> {
+export async function markPoints(rubric: Rubric, pointIds: string[], answer: string, privacy: boolean | PrivacyNow, question: string | null = null, onFailure?: OnMarkFailure): Promise<Graded[]> {
   const points = pointIds.map(id => rubric.points.find(p => p.id === id)).filter((p): p is RubricPoint => p !== undefined)
+  const isPrivate: PrivacyNow = typeof privacy === 'function' ? privacy : () => privacy
   const ready = (await deviceAvailability()) === 'available'
-  if (privacy && !ready) throw new DeviceUnavailableError()
-  if (!ready) return markBatch(points, answer, question, onFailure)
-  const mode: Mode = privacy ? 'only_on_device' : 'prefer_on_device'
+  if (isPrivate() && !ready) throw new DeviceUnavailableError()
+  if (!ready) return markBatch(points, answer, question, isPrivate, onFailure)
   const out: Graded[] = []
-  for (const point of points) out.push(await markOne(point, answer, mode, question, onFailure))
+  // The mode is chosen per point, from the live switch: a flip mid-marking pins the remaining points on the device.
+  for (const point of points) out.push(await markOne(point, answer, isPrivate() ? 'only_on_device' : 'prefer_on_device', question, onFailure))
   return out
 }
 

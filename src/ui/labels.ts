@@ -164,3 +164,6 @@ export function markingPlace(availability: string, checked = true): string {
   if (!checked) return 'Marking happens on this laptop when Gemini Nano can run, and in the cloud when it cannot.'
   return availability === 'available' ? 'Marking happens on this laptop.' : 'Without Gemini Nano on this machine, marking runs in the cloud.'
 }
+
+/** Shown when text is pasted into the answer box: the viva marks what you say, not what you copy. */
+export const PASTE_NOTE = 'Paste is off in the viva: say it or type it from memory.'
