@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Hot Seat marks a spoken answer only when two checks on your laptop agree, and sends their disagreements to the cloud; no quote, no mark.
+Hot Seat marks a spoken answer only when two independent checks agree (a keyword check and an AI model: Gemini Nano on your laptop when it can run, the cloud when it cannot), and sends their disagreements to an online appeal; no quote, no mark.
 
 It is an oral exam (viva) examiner for final-year health students. It builds the exam from your own revision notes, asks you questions out loud, and marks each must-say point with keyword code and Gemini Nano running in Chrome. Built for #BuildHybridAI 2026 (Google Firebase x Devpost), Web/Chrome track.
 
@@ -52,7 +52,7 @@ A one-page diagram of the routing, the two-checker rule and the offline queue is
 - Keyword code checks the point's anchor groups (plain terms built by code, never a model regex).
 - Gemini Nano returns `credited`, a `quote` and a `polarity`.
 - A mark needs both to agree, the quote must exist in the student's own words, and the polarity must be `affirms`. `decide()` in [src/domain/marking.ts](src/domain/marking.ts) is the only function that produces a credited outcome.
-- A direction check ([src/domain/direction.ts](src/domain/direction.ts)) stops "give aspirin" from earning a "stop aspirin" point, even if both voters were fooled.
+- A direction check ([src/domain/direction.ts](src/domain/direction.ts)) holds back a "give aspirin" answer from earning a "stop aspirin" point when a negator or an opposite verb sits within a few words. It is a heuristic, not a guarantee: see [LIMITATIONS.md](LIMITATIONS.md).
 - Any disagreement becomes **Disputed** and can be appealed once to the cloud. A cloud verdict passes the same anchor, quote and polarity checks before it changes a mark.
 - A failed model call is "no vote", never a credit.
 
@@ -76,7 +76,7 @@ Each file below records one live run on the hosted app in desktop Chrome 158 wit
 | Offline queue and drain | **Simulated offline in the page** (fetch replaced, offline event). Marking stayed on-device, 0 network attempts, a Disputed point queued, the queue drained by itself when back online. A real Wi-Fi-off run is documented separately when done. | [evidence/debug-offline-queue-2026-11-29.json](evidence/debug-offline-queue-2026-11-29.json) |
 | Privacy switch | With the switch on, 0 network requests during a whole answer and a canary word never sent (JS-level request log) | same file, `privacy_switch_proof` |
 | Direction defect, found live and fixed | "give aspirin for the pain" was credited for a stop/reverse point on-device. Fixed with a direction check and action-verb anchors, then re-tested live: not credited. | [evidence/t2-forge-and-typed-viva-2026-11-29.json](evidence/t2-forge-and-typed-viva-2026-11-29.json), [evidence/debug-live-2026-11-29-post-fix.json](evidence/debug-live-2026-11-29-post-fix.json) |
-| Cloud adjudicator, 66 pairs | 0 fake answers credited on one run | [evidence/t2-adjudicator-2026-11-29.json](evidence/t2-adjudicator-2026-11-29.json) |
+| Cloud adjudicator, 66 pairs | 0 fake answers credited and 11 true answers missed on one run (24.2% of disputes upheld) | [evidence/t2-adjudicator-2026-11-29.json](evidence/t2-adjudicator-2026-11-29.json) |
 | Prompt injection in notes | Injected instruction did not become a must-say point | [evidence/stress-live-injection-2026-11-30.json](evidence/stress-live-injection-2026-11-30.json) |
 | Speech hints | Local recogniser with the rubric's terms as hints (synthetic voice, 3 sentences) | [evidence/speech-hints-2026-11-29.json](evidence/speech-hints-2026-11-29.json) |
 | Delete-smoke | Removing any Firebase AI Logic call, or the `inferenceSource` read, breaks a check | [evidence/delete-smoke-2026-11-29.txt](evidence/delete-smoke-2026-11-29.txt) |

@@ -59,7 +59,7 @@ A failed model call is "no vote", never a credit (DECISIONS ADR-006). Without Na
 
 ## Direction check
 
-`src/domain/direction.ts` stops an answer that says "give aspirin" from earning a "stop aspirin" point, even if both checks were fooled. It was added after a live false credit on the hosted app, recorded in `evidence/t2-forge-and-typed-viva-2026-11-29.json` and re-tested in `evidence/debug-live-2026-11-29-post-fix.json`.
+`src/domain/direction.ts` stops an answer that says "give aspirin" from earning a "stop aspirin" point, when a negator or an opposite verb sits within a few words (a heuristic, not a guarantee). It was added after a live false credit on the hosted app, recorded in `evidence/t2-forge-and-typed-viva-2026-11-29.json` and re-tested in `evidence/debug-live-2026-11-29-post-fix.json`.
 
 ## Receipts
 
