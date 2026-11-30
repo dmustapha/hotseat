@@ -76,7 +76,7 @@ const APP_NOTES = new Set([RESTORE_NOTE, STORAGE_NOTE, OTHER_TAB_NOTE, INJECTION
 const RAW_JS = /\b(?:Type|Syntax|Range|Reference|Firebase)Error\b|Cannot read|is not defined|is not a function|Unexpected (?:token|end)|undefined|\[object|\bnull\b|\bNaN\b|\bat\s+\S+.*:\d+(?::\d+)?|\.(?:js|ts|tsx|mjs)\b|node_modules/i
 
 /** A passed-through message is shown only when it already reads as one short plain sentence. */
-const isPlain = (m: string): boolean => m.length <= MAX_ERROR_CHARS && /\p{L}{3,}\s+\p{L}{2,}/u.test(m) && !/[\u0000-\u001f]/.test(m) && !looksLikeSdkText(m) && !RAW_JS.test(m)
+const isPlain = (m: string): boolean => m.length <= MAX_ERROR_CHARS && /\p{L}{3,}\s+\p{L}{2,}/u.test(m) && !/\p{Cc}/u.test(m) && !looksLikeSdkText(m) && !RAW_JS.test(m)
 
 /** Plain words for the errors a student can actually hit; the raw message stays in the console. Always one short sentence. */
 export function friendlyError(raw: string): string {
