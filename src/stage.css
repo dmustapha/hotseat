@@ -321,3 +321,54 @@ main:has(.closing) { padding: 0; }
 @media (forced-colors: active) { .ghost { display: none; } .strip textarea:focus-visible { outline: 2px solid Highlight; } }
 .ghost-wrap .ghost, .ghost-wrap textarea { padding-bottom: 0.4rem; }
 .how-title, .setup-title, .mark-fig, .examiner { word-spacing: 0.04em; }
+
+/* ---------- rubric: the exam paper beside your own notes ---------- */
+.rubric { padding-block: var(--space-4) var(--space-5); }
+.rubric > .eyebrow { color: var(--ink-2); }
+.rubric h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1rem + 3.4vw, 3.6rem); letter-spacing: -0.03em; line-height: 1; margin-bottom: var(--space-3); }
+.rubric-grid { display: grid; gap: var(--space-5) clamp(1.5rem, 4vw, 4rem); align-items: start; margin-top: var(--space-4); }
+.rubric .points { margin: 0 0 var(--space-4); counter-reset: pt; }
+.rubric .points li.card { background: none; box-shadow: none; border-radius: 0; padding: var(--space-4) 0 var(--space-4) 3.75rem; margin: 0; border-top: 1px solid var(--hairline-strong); }
+.rubric .points li::before { top: var(--space-3); left: 0; font-size: 2.6rem; line-height: 1; }
+.rubric .points h2 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 650; margin-bottom: var(--space-2); }
+.rubric blockquote { font-family: var(--font-body); }
+.check-how summary { min-height: 2rem; font: 600 var(--fs-xs) / 1 var(--font-ui); color: var(--ink-2); letter-spacing: 0.04em; }
+.notes-pane { background: var(--surface-1); border-radius: var(--radius-md); padding: var(--space-2) var(--space-5) var(--space-4); box-shadow: var(--elev-1); background-image: repeating-linear-gradient(0deg, transparent 0 1.7rem, var(--rule) 1.7rem calc(1.7rem + 1px)); }
+.notes-pane .notes-text { line-height: 1.7rem; }
+@media (min-width: 960px) { .rubric-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .notes-pane { position: sticky; top: var(--scroll-clear); } }
+
+/* ---------- viva: reveal and appeal states ---------- */
+.examiner-block.reveal { padding: var(--space-4) var(--space-5); margin-bottom: var(--space-4); background: var(--night); color: var(--night-ink); border-radius: var(--radius-md); }
+.examiner-block.reveal .eyebrow { color: var(--night-pen); }
+.examiner-block.reveal .examiner { font-size: var(--fs-xl); max-width: 34ch; }
+.examiner-block.reveal .seat-label, .examiner-block.reveal .progress-line { color: var(--night-ink-2); }
+.examiner-block.reveal .dots li { border-color: var(--night-ink-2); }
+.appeal { margin-top: var(--space-2); }
+.appeal-text { display: block; padding-left: var(--space-3); border-left: 2px solid var(--pen-line); font-size: var(--fs-xs); line-height: 1.4; }
+.appeal button { border-radius: var(--radius-full); min-height: 2.25rem; font-size: var(--fs-sm); }
+
+/* ---------- report: how each mark was decided ---------- */
+.receipts { margin: 0 0 var(--space-5); font-family: var(--font-ui); }
+.receipts h3 { font: 700 0.75rem / 1 var(--font-ui); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--slate); margin-bottom: var(--space-3); }
+.receipts ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.receipts li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--hairline); font-size: var(--fs-sm); }
+.r-n { font: 700 0.8rem var(--font-mono); color: var(--slate); }
+.r-pt { font-weight: 600; }
+.r-res { font: 700 0.75rem / 1.6 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; text-align: right; }
+.r-where { grid-column: 2; color: var(--ink-2); font-size: var(--fs-xs); }
+.r-q { grid-column: 2 / -1; color: var(--ink); font-family: var(--font-body); font-style: italic; }
+.receipts li.credited .r-res { color: var(--green); }
+.signoff { margin: var(--space-3) 0 0; font-family: var(--font-hand); font-weight: 600; font-size: 1.5rem; line-height: 1.2; color: var(--pen); rotate: -0.6deg; }
+
+/* ---------- calibration: the proof page ---------- */
+.calibration.page { background: none; box-shadow: none; padding-inline: 0; border-radius: 0; }
+.calibration.page::before { display: none; }
+.calibration h1 { margin-bottom: var(--space-4); }
+.calibration h2 { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.02em; }
+.calibration .saved-title { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); }
+.calibration .caveat { max-width: 62ch; font-size: var(--fs-md); }
+.cal { font-size: var(--fs-md); box-shadow: var(--elev-1); }
+.cal tbody tr:nth-child(3) td { background: var(--pen-soft); font-weight: 700; }
+.cal tbody td:not(:first-child) { font-size: 1.35rem; font-weight: 700; }
+.finished-note button { display: none; }
+@media (max-width: 640px) { .ribbon { flex-wrap: nowrap; } .ribbon .board { min-width: 0; flex: 1 1 0; } }

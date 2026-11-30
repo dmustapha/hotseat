@@ -106,11 +106,11 @@ function Examiner({ viva }: { viva: VivaState }) {
   const resolved = viva.order.filter(id => viva.progress[id].status !== 'open').length
   const thinking = app.busy === 'mark'
   return (
-    <div className={thinking ? 'examiner-block thinking' : 'examiner-block'}>
+    <div className={`examiner-block${thinking ? ' thinking' : ''}${viva.prompt.kind === 'reveal' ? ' reveal' : ''}`}>
       <div className="ask-col">
         <div className="eyebrow-row">
           <span className="seat" aria-hidden="true"><span className="orb" /><span className="orb o2" /></span>
-          <p className="eyebrow">Question {Math.min(resolved + 1, viva.order.length)} of {viva.order.length}</p>
+          <p className="eyebrow">{viva.prompt.kind === 'reveal' ? 'The examiner reveals the point' : `Question ${Math.min(resolved + 1, viva.order.length)} of ${viva.order.length}`}</p>
           <span className="seat-label">{thinking ? 'The examiner is marking' : 'The examiner is asking'}</span>
         </div>
         <div aria-live="polite" aria-atomic="true"><p className="examiner">{viva.prompt.text}</p></div>

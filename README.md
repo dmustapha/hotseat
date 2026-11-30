@@ -26,7 +26,7 @@ Core files: [src/ai/hybrid.ts](src/ai/hybrid.ts) (every model call), [src/domain
 
 | Home | The viva | Calibration |
 |---|---|---|
-| ![Home](screenshots/home-desktop.jpg) | ![Viva](screenshots/viva-desktop.jpg) | ![Calibration](screenshots/calibration-desktop.jpg) |
+| ![Home](screenshots/home-desktop.jpg) | ![Viva](screenshots/viva-desktop.jpg) | ![Report](screenshots/report-desktop.jpg) |
 
 ## How it uses Firebase AI Logic hybrid inference
 
