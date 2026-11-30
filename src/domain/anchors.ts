@@ -1,6 +1,6 @@
 // File: src/domain/anchors.ts
 import { MAX_NAMED_WORD_CHARS } from './limits'
-import { normalise } from './text'
+import { normalise, numberWordsToDigits } from './text'
 import type { AnchorGroup, RubricPoint } from './types'
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -8,7 +8,7 @@ const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$
 /** Build the matcher for one term. A trailing * makes it a prefix match. Returns null for an empty term. */
 export function termMatcher(term: string): RegExp | null {
   const prefix = term.trim().endsWith('*')
-  const body = normalise(term.replace(/\*+\s*$/, ''))
+  const body = numberWordsToDigits(normalise(term.replace(/\*+\s*$/, '')))
   if (body.length === 0) return null
   const pattern = escapeRegex(body).replace(/ /g, '\\s+')
   if (prefix) return new RegExp(`(?:^|\\s)${pattern}`)
@@ -27,12 +27,12 @@ function firstHit(group: AnchorGroup, haystack: string): RegExpExecArray | null 
 }
 
 export function groupMatches(group: AnchorGroup, text: string): boolean {
-  return firstHit(group, normalise(text)) !== null
+  return firstHit(group, numberWordsToDigits(normalise(text))) !== null
 }
 
 /** Which groups of a point matched the text, in group order. */
 export function groupHits(point: RubricPoint, text: string): boolean[] {
-  const haystack = normalise(text)
+  const haystack = numberWordsToDigits(normalise(text))
   return point.groups.map(g => firstHit(g, haystack) !== null)
 }
 
@@ -62,7 +62,7 @@ function expandToWord(text: string, start: number, end: number): string {
 const NUMBER_WORDS = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|\d+(\.\d+)?)$/
 
 export function namedWord(point: RubricPoint, text: string): string | null {
-  const haystack = normalise(text)
+  const haystack = numberWordsToDigits(normalise(text))
   const hits = point.groups.map(g => firstHit(g, haystack))
   const matched = hits.filter((h): h is RegExpExecArray => h !== null)
   if (matched.length === 0 || matched.length === hits.length) return null

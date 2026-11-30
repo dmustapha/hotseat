@@ -1,15 +1,13 @@
 // File: src/domain/direction.ts
 import { termMatcher } from './anchors'
-import { NEGATORS, expandContractions as stripContractions, normalise } from './text'
+import { expandContractions as stripContractions, hasNegator, negatedBefore, normalise, numberWordsToDigits } from './text'
 import type { AnchorGroup, DirectionHold, RubricPoint } from './types'
 
 export type Direction = DirectionHold['wanted']
 
 /** Explainable cue words, no model. A trailing * is a prefix. Negation flips a cue ("not give" is a stop). */
 const STOP_CUES = ['stop*', 'withhold*', 'withheld', 'hold*', 'held', 'avoid*', 'discontinu*', 'revers*', 'cease*', 'omit*', 'halt*', 'suspend*', 'withdraw*', 'contraindicat*']
-const GIVE_CUES = ['give', 'gives', 'giving', 'given', 'gave', 'start*', 'administer*', 'prescrib*', 'commence*', 'continu*', 'restart*', 'resum*']
-/** How many words before a cue a negator may sit ("would not routinely give"). */
-const NEGATION_REACH = 2
+const GIVE_CUES = ['give', 'gives', 'giving', 'given', 'gave', 'start*', 'administer*', 'prescrib*', 'commence*', 'continu*', 'restart*', 'resum*', 'keep', 'keeps', 'keeping', 'kept']
 /** Words right after a give cue that turn it into a stop ("give no aspirin"). */
 const AFTER_NEGATORS = ['no', 'none', 'nothing']
 
@@ -26,7 +24,7 @@ const governed = (words: string[], i: number): boolean => i > 0 && isStop(words[
 function cueDirection(words: string[], i: number): Direction | null {
   if (!isCue(words[i])) return null
   if (governed(words, i)) return 'stop'
-  const negated = words.slice(Math.max(0, i - NEGATION_REACH), i).some(w => NEGATORS.includes(w)) || (!isStop(words[i]) && AFTER_NEGATORS.includes(words[i + 1]))
+  const negated = negatedBefore(words, i) || (!isStop(words[i]) && AFTER_NEGATORS.includes(words[i + 1]))
   return isStop(words[i]) !== negated ? 'stop' : 'give'
 }
 
@@ -39,8 +37,23 @@ export function directionOf(text: string): Direction | null {
   return found.size === 1 ? [...found][0] : null
 }
 
-const splitClauses = (text: string): string[] =>
-  text.split(/[.!?;,\n]|\b(?:and|but|however|although|though|then|also|plus|while|whereas|or|nor|instead)\b/i).filter(c => c.trim().length > 0)
+const CLAUSE_BREAK = /([.!?;,\n]|\b(?:and|but|however|although|though|then|also|plus|while|whereas|or|nor|instead)\b)/i
+
+/**
+ * Clauses of an answer. A negation carries over "or": "I would never withhold or hold off aspirin" says neither,
+ * so the clause after "or" inherits the negator when it has none of its own.
+ */
+function splitClauses(text: string): string[] {
+  const parts = text.split(CLAUSE_BREAK)
+  const out: string[] = []
+  for (let k = 0; k < parts.length; k += 2) {
+    const clause = parts[k]
+    if (clause.trim().length === 0) continue
+    const carried = k > 0 && parts[k - 1].toLowerCase() === 'or' && out.length > 0 && hasNegator(out[out.length - 1]) && !hasNegator(clause)
+    out.push(carried ? `not ${clause}` : clause)
+  }
+  return out
+}
 
 /**
  * A clause with two independent cues ("stop warfarin give aspirin", common in speech with no punctuation) is cut
@@ -61,7 +74,7 @@ const stated = (term: string, wording: string): boolean => termMatcher(term)?.te
  * reversal, a term the wording never names (vitamin K, PCC) is not guarded: giving it IS the reversal.
  */
 function guardedTerms(point: RubricPoint, wanted: Direction): string[] {
-  const wording = normalise(`${point.text} ${point.noteLine}`)
+  const wording = numberWordsToDigits(normalise(`${point.text} ${point.noteLine}`))
   const reversal = wanted === 'stop' && wording.includes('revers')
   const terms = point.groups.filter(g => g.terms.some(t => stated(t, wording))).flatMap(g => g.terms)
   return reversal ? terms.filter(t => stated(t, wording)) : terms
@@ -83,7 +96,7 @@ export function directionConflict(point: RubricPoint, answer: string): Direction
   splitClauses(answer).flatMap(segments).forEach(clause => {
     const said = directionOf(clause)
     if (!said) return
-    const hay = normalise(stripContractions(clause))
+    const hay = numberWordsToDigits(normalise(stripContractions(clause)))
     guarded.filter(t => termMatcher(t)?.test(hay)).forEach(t => (said === wanted ? affirmed.add(t) : opposed.set(t, said)))
   })
   const clash = [...opposed].find(([t]) => !affirmed.has(t))
