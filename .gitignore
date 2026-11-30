@@ -26,3 +26,6 @@ dist-ssr
 .draft-quarantine/
 .firebase/
 !.env.example
+.interrogate-*/
+.interrogate-*.json
+.design-render/
