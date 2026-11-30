@@ -1,5 +1,6 @@
 // File: src/ai/marker.ts
 import { callFeature } from './hybrid'
+import { parseModelObject } from './parse'
 import { DeviceUnavailableError, deviceAvailability } from './device'
 import { batchPrompt, pointPrompt } from './prompts'
 import { batchVerdictSchema, verdictSchema } from './schemas'
@@ -52,7 +53,8 @@ async function markBatch(points: RubricPoint[], answer: string, question: string
   const prompt = batchPrompt(points, answer, question)
   try {
     const r = await callFeature({ feature: 'marking', mode: 'only_in_cloud', schema: batchVerdictSchema, system: SYSTEM, prompt, isPrivate })
-    const rows = ((JSON.parse(r.text) as { verdicts?: BatchRow[] }).verdicts ?? []) as BatchRow[]
+    const listed = parseModelObject(r.text, 'marker').verdicts
+    const rows = (Array.isArray(listed) ? listed : []).filter((x): x is BatchRow => typeof x === 'object' && x !== null)
     const source: Source = r.source
     return points.map(p => {
       const row = rows.find(x => x.pointId === p.id)

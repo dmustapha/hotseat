@@ -1,5 +1,6 @@
 // File: src/ai/adjudicator.ts
 import { callFeature } from './hybrid'
+import { parseModelObject } from './parse'
 import { APPEALS_MODEL } from './models'
 import { appealPrompt } from './prompts'
 import { appealSchema } from './schemas'
@@ -15,17 +16,20 @@ const SYSTEM = [
   'reason is one short sentence the student can read.',
 ].join('\n')
 
+const POLARITIES: Polarity[] = ['affirms', 'negates', 'absent']
+
 export async function adjudicateAnswer(point: RubricPoint, transcript: string, isPrivate?: () => boolean): Promise<{ verdict: AppealVerdict; source: Source }> {
   const prompt = appealPrompt(point, transcript)
   const r = await callFeature({ feature: 'appeal', mode: 'only_in_cloud', schema: appealSchema, system: SYSTEM, prompt, cloudModel: APPEALS_MODEL, isPrivate })
-  const raw = JSON.parse(r.text) as Partial<AppealVerdict>
+  const raw = parseModelObject(r.text, 'adjudicator') as Partial<AppealVerdict>
   if ((raw.verdict !== 'upheld' && raw.verdict !== 'denied') || typeof raw.quote !== 'string') {
     throw new Error('The adjudicator returned a verdict in an unexpected shape.')
   }
   const verdict: AppealVerdict = {
     verdict: raw.verdict,
     quote: raw.quote,
-    polarity: (raw.polarity as Polarity) ?? 'absent',
+    // An unknown polarity is never read as affirming (same rule as the marker).
+    polarity: POLARITIES.includes(raw.polarity as Polarity) ? (raw.polarity as Polarity) : 'absent',
     reason: typeof raw.reason === 'string' ? raw.reason : '',
   }
   return { verdict, source: r.source }

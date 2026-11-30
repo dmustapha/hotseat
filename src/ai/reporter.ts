@@ -1,5 +1,6 @@
 // File: src/ai/reporter.ts
 import { callFeature } from './hybrid'
+import { parseModelObject } from './parse'
 import { reportPrompt } from './prompts'
 import { reportSchema } from './schemas'
 import { citeItems, sessionStats, templatedReport } from '../domain/report'
@@ -25,7 +26,7 @@ function facts(state: VivaState): string[] {
 export async function cloudReport(state: VivaState, isPrivate?: () => boolean): Promise<ReportView> {
   const prompt = reportPrompt(facts(state))
   const r = await callFeature({ feature: 'report', mode: 'prefer_in_cloud', schema: reportSchema, system: SYSTEM, prompt, isPrivate })
-  const draft = JSON.parse(r.text) as ReportDraft
+  const draft = parseModelObject(r.text, 'reporter') as Partial<ReportDraft>
   const { items, dropped } = citeItems({ summary: String(draft.summary ?? ''), items: Array.isArray(draft.items) ? draft.items : [] }, state)
   // The summary line is computed by code from the stats (a model sentence could not be cited); the model supplies only cited items.
   return { summary: templatedReport(state).summary, items, dropped, stats: sessionStats(state), origin: r.source === 'in_cloud' ? 'cloud' : 'on_device' }
