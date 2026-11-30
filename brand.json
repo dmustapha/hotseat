@@ -8,23 +8,60 @@
   "brandColor": "#b83a22",
   "accent": "#b83a22",
   "accentText": "#a8321b",
-  "ink": ["#ece3ce", "#fbf7ec", "#fffdf6", "#ece3cf", "#ddd1b6"],
-  "inkText": { "primary": "#231c13", "secondary": "#5b4e3c", "caption": "#5f543f" },
-  "semantic": { "success": "#1a5e26", "warning": "#a8321b", "danger": "#a8321b", "cloud": "#184a8c" },
-  "dark": { "bg": "#12100d", "surfaces": ["#1b1612", "#251e18", "#30271f", "#3a3025"], "ink": "#f4ebde", "accent": "#e8a93a", "success": "#79c97d", "cloud": "#82b6ff", "danger": "#f59a92" },
+  "ink": [
+    "#ece3ce",
+    "#fbf7ec",
+    "#fffdf6",
+    "#ece3cf",
+    "#ddd1b6"
+  ],
+  "inkText": {
+    "primary": "#231c13",
+    "secondary": "#5b4e3c",
+    "caption": "#5f543f"
+  },
+  "semantic": {
+    "success": "#1a5e26",
+    "warning": "#a8321b",
+    "danger": "#a8321b",
+    "cloud": "#184a8c"
+  },
+  "dark": {
+    "bg": "#12100d",
+    "surfaces": [
+      "#1b1612",
+      "#251e18",
+      "#30271f",
+      "#3a3025"
+    ],
+    "ink": "#f4ebde",
+    "accent": "#e8a93a",
+    "success": "#79c97d",
+    "cloud": "#82b6ff",
+    "danger": "#f59a92"
+  },
   "fonts": {
-    "display": "Charter",
+    "display": "Fraunces Variable",
     "body": "Charter",
     "ui": "system-ui",
     "mono": "ui-monospace",
     "stacks": {
       "body": "'Charter', 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif",
       "ui": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-      "mono": "ui-monospace, 'SF Mono', Consolas, monospace"
+      "mono": "ui-monospace, 'SF Mono', Consolas, monospace",
+      "display": "'Fraunces Variable', 'Charter', Georgia, serif",
+      "hand": "'Caveat', 'Segoe Print', cursive"
     },
-    "note": "System stacks only, no web fonts are downloaded, so the app works offline."
+    "note": "Fraunces and Caveat are bundled and self-hosted (SIL Open Font License), so the app works offline.",
+    "hand": "Caveat"
   },
-  "radii": { "xs": 3, "sm": 3, "md": 6, "lg": 10, "full": 999 },
+  "radii": {
+    "xs": 3,
+    "sm": 3,
+    "md": 6,
+    "lg": 10,
+    "full": 999
+  },
   "shadowPhilosophy": "soft-elevation",
   "signatureElement": "The red-pen receipt: a mark appears as the examiner's red underline under the exact words of your own answer that earned it, beside the route slip that says which path decided it.",
   "signatureObject": {
@@ -37,13 +74,49 @@
   },
   "invariantPhrase": "No quote, no mark.",
   "statusLegend": [
-    { "color": "#1a5e26", "token": "on_device", "meaning": "decided on this laptop; credited points carry the student's own quote" },
-    { "color": "#184a8c", "token": "in_cloud", "meaning": "decided by the cloud (forge, an appeal, the report), shown with its latency" },
-    { "color": "#a8321b", "token": "NO QUOTE, NO MARK", "meaning": "the checkers disagreed or no verified quote exists: nothing is given until an appeal lands" },
-    { "color": "#5f543f", "token": "not used yet", "meaning": "idle, still open, or draft content not signed by a clinician" }
+    {
+      "color": "#1a5e26",
+      "token": "on_device",
+      "meaning": "decided on this laptop; credited points carry the student's own quote"
+    },
+    {
+      "color": "#184a8c",
+      "token": "in_cloud",
+      "meaning": "decided by the cloud (forge, an appeal, the report), shown with its latency"
+    },
+    {
+      "color": "#a8321b",
+      "token": "NO QUOTE, NO MARK",
+      "meaning": "the checkers disagreed or no verified quote exists: nothing is given until an appeal lands"
+    },
+    {
+      "color": "#5f543f",
+      "token": "not used yet",
+      "meaning": "idle, still open, or draft content not signed by a clinician"
+    }
   ],
-  "mark": { "symbol": "serif H with a red pen underline", "files": ["public/logo.svg", "public/logo.png", "public/favicon.svg", "public/favicon.ico", "public/apple-touch-icon.png", "public/og-image.png"] },
+  "mark": {
+    "symbol": "a chair in side view in round-capped line; the seat is one thick red pen stroke",
+    "concept": "Hot seat = the chair; the red pen = the examiner marking. Reads at 16px.",
+    "wordmark": "Hot (Fraunces 800 roman, ink) Seat (Fraunces 800 italic, red pen), outlined to paths",
+    "files": [
+      "public/logo.svg",
+      "public/logo-dark.svg",
+      "public/logo-mark.svg",
+      "public/logo.png",
+      "public/favicon.svg",
+      "public/favicon.ico",
+      "public/apple-touch-icon.png",
+      "public/og-image.png"
+    ],
+    "provider": "svg_fallback (fal key rejected 401; paid agentcash generator not approved by the owner); outlines built from the bundled fonts with fontTools"
+  },
   "logoPath": "public/logo.svg",
-  "routeChips": { "on_device": "green", "in_cloud": "blue", "locked": "pen red", "idle": "slate dashed" },
+  "routeChips": {
+    "on_device": "green",
+    "in_cloud": "blue",
+    "locked": "pen red",
+    "idle": "slate dashed"
+  },
   "source": "src/index.css and src/App.css"
 }

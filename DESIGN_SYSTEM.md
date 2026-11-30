@@ -10,6 +10,12 @@ Source of truth: the tokens at the top of `src/index.css` (two palette blocks, t
 - **Invariant phrase:** "No quote, no mark." (reused verbatim in the UI, README, JUDGES.md and the Devpost text).
 - **Dark must re-earn its place** (a design rule): the light paper direction scored 22 against 19 for the dark one when three directions were compared, so paper is the default and the dark lamp look is an opt-in alternate theme.
 
+## Logo
+- **Mark:** a chair in side view in round-capped line (tall back post, short front leg, one rail); the seat is a single thick red pen stroke. Hot seat is the chair, the red pen is the examiner. It stays legible at 16px.
+- **Wordmark:** "Hot" in Fraunces 800 roman (ink), "Seat" in Fraunces 800 italic (red pen), outlined to paths so the SVG needs no font.
+- **Files:** `public/logo.svg` (lockup), `logo-dark.svg`, `logo-mark.svg`, `logo.png` (512), `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png`, `og-image.png` (1200x630). In the app: `src/ui/LogoMark.tsx` in the header and on the closing card.
+- Clear space: the stroke width of the seat on every side. Never recolour the seat; never stretch.
+
 ## Tokens
 ### Palette (default: marked script, paper)
 | Token | Paper (default) | Dark lamp (opt-in) | Role |

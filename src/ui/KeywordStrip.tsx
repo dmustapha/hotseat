@@ -57,7 +57,7 @@ export default function KeywordStrip() {
   const [said, setSaid] = useState(BLUFF)
   return (
     <section className="strip" aria-labelledby="strip-title">
-      <div className="sheet-head" aria-hidden="true"><span>Viva script</span><span>Upper GI bleed &middot; draft topic</span></div>
+      <div className="script-head" aria-hidden="true"><span>Viva script</span><span>Upper GI bleed &middot; draft topic</span></div>
       <h2 id="strip-title" className="cap">See it in ten seconds</h2>
       <p className="sheet-q">When do you give blood?</p>
       <label>Answer like a bluffer. Name things, skip the number.

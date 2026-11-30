@@ -4,6 +4,7 @@ import { POLICY, effectiveMode, summariseRoutes, whyCloud } from '../domain/rout
 import type { Feature } from '../domain/types'
 import { actions } from '../store/session-store'
 import { Chip, SourceChip } from './Chip'
+import LogoMark from './LogoMark'
 import Nav from './Nav'
 import { useDeviceChecked } from './deviceChecked'
 import { useApp } from './hooks'
@@ -102,7 +103,7 @@ export default function RoutingBar({ route }: { route: string }) {
   return (
     <header className="bar">
       <div className="bar-top">
-        <a href="#/" className="brand">Hot <span className="pen">Seat</span></a>
+        <a href="#/" className="brand" aria-label="Hot Seat, home"><LogoMark className="logo-mark" /><span aria-hidden="true">Hot <span className="pen">Seat</span></span></a>
         <Nav route={route} />
         <PrivacySwitch />
       </div>
