@@ -73,10 +73,31 @@ export function friendlyError(message: string): string {
   if (/did not answer within/i.test(message)) return 'The model took too long to answer, so nothing was marked. Try again.'
   // Chrome's Prompt API rejects an over-window input with QuotaExceededError: that is length, not the cloud quota.
   if (/input is too large|too long|context window|QuotaExceededError/i.test(message)) return 'The answer is too long for the model on this laptop. Shorten it and answer again.'
-  if (/429|quota|resource.?exhausted|rate/i.test(message)) return 'The free cloud quota is busy right now. Wait a minute and try again.'
-  if (/app.?check|recaptcha|403|permission/i.test(message)) return 'The cloud refused this browser\'s security check. Reload the page and try again.'
-  if (/fetch|network|offline|failed to fetch|unavailable/i.test(message)) return 'The cloud could not be reached. Check the connection and try again.'
-  return message
+  return cloudErrorSentence(message)
+}
+
+/** The HTTP status the SDK puts in brackets ("[429 ]"), or a message that is only a status. */
+const statusOf = (message: string): number | null => {
+  const m = /\[(\d{3})\b|^\s*(\d{3})\s*$/.exec(message)
+  return m ? Number(m[1] ?? m[2]) : null
+}
+
+/** Text only the SDK writes (URL, method name, error class): never shown to a student as it is. */
+const looksLikeSdkText = (message: string): boolean => /https?:\/\/|generateContent|firebase|googleapis|\bAI\/|Error fetching/i.test(message)
+
+/**
+ * Classified by status and code words, never by loose words: the SDK text always contains "generateContent" and
+ * "fetching", which made every cloud failure read as a busy quota.
+ */
+function cloudErrorSentence(message: string): string {
+  const status = statusOf(message)
+  if (status === 401 || status === 403 || /app.?check|recaptcha|permission.?denied|unauthenticated/i.test(message)) return 'The cloud could not verify this browser. Reload the page and try again.'
+  if (status === 429 || /resource.?exhausted|quota|too many requests/i.test(message)) return 'The free cloud quota is busy right now. Wait a minute and try again.'
+  if (status === 404 || /not.?found|model.*(not available|does not exist)/i.test(message)) return 'The cloud model is not available right now. Try again later.'
+  if (/failed to fetch|fetch failed|network|offline|err_internet|dns/i.test(message)) return 'The cloud could not be reached. Check the connection and try again.'
+  if ((status !== null && status >= 500) || /overloaded|unavailable|internal error|deadline/i.test(message)) return 'The cloud is overloaded. Wait a moment and try again.'
+  if (/safety|blocked|prohibited/i.test(message)) return 'The cloud declined to read that answer. Rephrase it and try again.'
+  return looksLikeSdkText(message) ? 'The cloud did not answer as expected. Try again in a moment.' : message
 }
 
 export function appealLabel(state: AppealState): string {

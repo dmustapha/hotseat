@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appealLabel, creditLabel, examLine, kbLabel, modeLabel, nanoLabel, rowNote, sourcePhrase, speechLabel } from './labels'
+import { appealLabel, creditLabel, examLine, friendlyError, kbLabel, modeLabel, nanoLabel, rowNote, sourcePhrase, speechLabel } from './labels'
 import { highlightNotes } from './notes'
 
 describe('labels', () => {
@@ -77,5 +77,28 @@ describe('highlightNotes', () => {
   it('returns the whole text plain with no receipts and nothing for empty notes', () => {
     expect(highlightNotes(notes, [])).toEqual([{ text: notes, hit: false }])
     expect(highlightNotes('', ['x'])).toEqual([])
+  })
+})
+
+describe('friendlyError classifies by status, not by the SDK method name', () => {
+  const SDK = (tail: string): string => `Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/x/models/gemini-3.5-flash-lite:generateContent: ${tail}`
+  const cases: [string, RegExp][] = [
+    [SDK('[401 ] Firebase App Check token is invalid.'), /could not verify this browser/],
+    [SDK('[429 ] Resource has been exhausted (e.g. check quota). RESOURCE_EXHAUSTED'), /quota is busy/],
+    [SDK('[404 ] models/gemini-3.5-flash-lite is not found'), /model is not available/],
+    [SDK('[503 ] The model is overloaded. UNAVAILABLE'), /overloaded/],
+    [SDK('[400 ] something odd'), /did not answer as expected/],
+    ['Failed to fetch', /could not be reached/],
+  ]
+  it.each(cases)('%s', (message, words) => {
+    const shown = friendlyError(message)
+    expect(shown).toMatch(words)
+    expect(shown).not.toMatch(/generateContent|googleapis/)
+  })
+  it('a 404 is never reported as a busy quota', () => {
+    expect(friendlyError(SDK('[404 ] model not found'))).not.toMatch(/quota/)
+  })
+  it('our own sentences pass through', () => {
+    expect(friendlyError('This answer is 9000 characters; shorten it.')).toBe('This answer is 9000 characters; shorten it.')
   })
 })

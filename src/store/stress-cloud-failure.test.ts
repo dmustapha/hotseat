@@ -46,7 +46,7 @@ describe('stress no-Nano: batched cloud marking', () => {
 describe('stress cloud failure mid-viva: the turn is kept and the student is told', () => {
   const cases: [string, Error, RegExp][] = [
     ['429 quota', new Error('[429 Too Many Requests] Resource exhausted'), /quota is busy/],
-    ['App Check 401/403', new Error('AI/fetch-error: [403] App Check token is invalid'), /security check/],
+    ['App Check 401/403', new Error('AI/fetch-error: [403] App Check token is invalid'), /could not verify/],
     ['25 s ceiling', new Error('The cloud model did not answer within 25 seconds.'), /took too long/],
     ['network', new Error('Failed to fetch'), /could not be reached/],
   ]

@@ -245,3 +245,41 @@ describe('session store: device, forge and persistence', () => {
     expect(mod.store.get().error).toBeNull()
   })
 })
+
+describe('session store: the viva can end from a reveal or by the student', () => {
+  it('acknowledging the last reveal finishes the session: ledger written and a report available', async () => {
+    mod.actions.loadSeed()
+    mod.actions.startSession()
+    for (let i = 0; i < 80 && !mod.store.get().viva?.prompt.kind.match(/done/); i++) {
+      if (mod.store.get().viva?.prompt.kind === 'reveal') await mod.actions.acknowledgeReveal()
+      else await mod.actions.passTurn()
+    }
+    const s = mod.store.get()
+    expect(s.viva?.prompt.kind).toBe('done')
+    expect(s.ledger.length).toBeGreaterThan(0)
+    expect(s.report).not.toBeNull()
+  })
+  it('endSessionNow leaves open points unmarked at 0, records the ledger and opens the report', async () => {
+    mod.actions.loadSeed()
+    mod.actions.startSession()
+    await mod.actions.endSessionNow()
+    const s = mod.store.get()
+    const progress = Object.values(s.viva!.progress)
+    expect(s.viva?.prompt.kind).toBe('done')
+    expect(progress.every(p => p.status === 'skipped' && p.credit === 0)).toBe(true)
+    expect(s.ledger.length).toBe(progress.length)
+    expect(s.report).not.toBeNull()
+  })
+  it('endSessionNow does nothing while an answer is being marked', async () => {
+    mod.actions.loadSeed()
+    mod.actions.startSession()
+    let release: (v: unknown) => void = () => undefined
+    h.callFeature.mockReturnValue(new Promise(r => { release = r }))
+    const pending = mod.actions.submitAnswer('transfuse at 7', 'transfuse at 7')
+    await Promise.resolve()
+    await mod.actions.endSessionNow()
+    expect(mod.store.get().viva?.prompt.kind).not.toBe('done')
+    release({ text: verdictNo, source: 'on_device', ms: 1, bytes: 0 })
+    await pending
+  })
+})

@@ -13,7 +13,7 @@ import { MAX_ANSWER_CHARS } from '../domain/limits'
 import { HINT_ECHO_NOTE, isHintEcho, speechHints } from '../domain/speechhints'
 import { templatedReport } from '../domain/report'
 import type { ReportView } from '../domain/report'
-import { afterReveal, applyGrades, candidates, isDone, startViva } from '../domain/viva'
+import { afterReveal, applyGrades, candidates, endViva, isDone, startViva } from '../domain/viva'
 import { editedWordCount } from '../domain/transcript'
 import type { LedgerEntry, RouteEvent, Rubric, VivaState } from '../domain/types'
 import { seedRubric } from '../seed/upper-gi-bleed'
@@ -256,8 +256,19 @@ export const actions = {
     }
   },
 
-  acknowledgeReveal(): void {
-    if (state.viva) set({ viva: afterReveal(state.viva) })
+  async acknowledgeReveal(): Promise<void> {
+    if (!state.viva) return
+    const next = afterReveal(state.viva)
+    set({ viva: next })
+    if (isDone(next)) await actions.finishSession()
+  },
+
+  /** "Finish now": unanswered points stay unmarked (score 0) and the session ends through the same path as the last answer. */
+  async endSessionNow(): Promise<void> {
+    const viva = state.viva
+    if (!viva || isDone(viva) || state.busy === 'mark') return
+    set({ viva: endViva(viva), error: null })
+    await actions.finishSession()
   },
 
   appealPoint(pointId: string): void {

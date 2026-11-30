@@ -121,6 +121,15 @@ export function afterReveal(state: VivaState): VivaState {
   return state.prompt.kind === 'reveal' ? nextTargeted(state) : state
 }
 
+/** The student ends the viva early: every point still open stays unmarked (skipped, score 0) and the viva is done. */
+export function endViva(state: VivaState): VivaState {
+  const progress = { ...state.progress }
+  openIds(state).forEach(id => {
+    progress[id] = { ...progress[id], status: 'skipped' }
+  })
+  return { ...state, progress, prompt: donePrompt() }
+}
+
 export const isDone = (state: VivaState): boolean => state.prompt.kind === 'done'
 
 export function score(state: VivaState): { earned: number; possible: number } {

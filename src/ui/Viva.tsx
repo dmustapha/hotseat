@@ -135,8 +135,9 @@ export default function Viva() {
         <div className="viva-main page">
           <Examiner viva={viva} />
           <Script viva={viva} />
-          {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => { actions.acknowledgeReveal(); requestAnimationFrame(() => document.getElementById('typed-input')?.focus()) }}>Next question</button>}
+          {viva.prompt.kind === 'reveal' && <button className="primary" onClick={() => { void actions.acknowledgeReveal(); requestAnimationFrame(() => document.getElementById('typed-input')?.focus()) }}>Next question</button>}
           {!done && viva.prompt.kind !== 'reveal' && <AnswerBox input={input} />}
+          {!done && <button className="quiet" disabled={app.busy === 'mark'} onClick={() => void actions.endSessionNow()}>Finish now and see my report</button>}
           {done && <Finished viva={viva} onReport={() => { setTab('report'); document.getElementById('tab-report')?.focus() }} />}
           {app.error && <p className="error" role="alert">{friendlyError(app.error)} <button className="quiet" onClick={() => actions.clearError()}>Dismiss</button></p>}
           <MarkSheet viva={viva} />
