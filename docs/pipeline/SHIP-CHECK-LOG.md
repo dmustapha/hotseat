@@ -1,0 +1,3 @@
+| ship-check | SHIP-FAIL | 2026-11-30T03:20:53Z | fails: git: 2 uncommitted change(s) beyond pipeline state files|deploy: post-deploy stage but no deploy URL recorded | warns: hygiene: .env is group/other-readable (644) — chmod 600 (mode-0600 convention)|funds-key: .gitignore does not hard-ignore .env*.bak* (add a '.env*.bak*' line) |
+| ship-check | SHIP-FAIL | 2026-11-30T03:21:04Z | fails: mutation: probe method GET is not a mutation (CR-2 dodge) | warns: git: only pipeline state files dirty (1)|env: required_env declared but platform CLI/link unavailable to verify |
+| ship-check | SHIP-OK | 2026-11-30T03:21:20Z | fails: none | warns: git: only pipeline state files dirty (1)|env: required_env declared but platform CLI/link unavailable to verify |
