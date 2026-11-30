@@ -3,6 +3,7 @@ import { actions } from '../store/session-store'
 import { Chip } from './Chip'
 import EmptyState from './EmptyState'
 import { go, useApp } from './hooks'
+import { sourcePhrase } from './labels'
 import { highlightNotes } from './notes'
 import type { Rubric } from '../domain/types'
 
@@ -10,7 +11,7 @@ function Provenance({ rubric }: { rubric: Rubric }) {
   if (rubric.forgedBy === 'seed') return <Chip tone="draft">DRAFT, not signed by a clinician</Chip>
   return (
     <>
-      <Chip tone={rubric.forgedBy}>{rubric.forgedBy}</Chip>
+      <Chip tone={rubric.forgedBy}>Built {sourcePhrase(rubric.forgedBy)}</Chip>
       {rubric.draft && <Chip tone="draft">DRAFT, not signed by a clinician</Chip>}
     </>
   )

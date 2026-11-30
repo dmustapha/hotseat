@@ -13,7 +13,7 @@ export interface FeaturePolicy {
 
 export const POLICY: FeaturePolicy[] = [
   { feature: 'forge', label: 'Rubric Forge', mode: 'only_in_cloud', privacyMode: 'only_in_cloud', offline: 'locks; seed topic and saved rubric still work', noNano: 'unchanged (cloud)' },
-  { feature: 'marking', label: 'Marking', mode: 'prefer_on_device', privacyMode: 'only_on_device', offline: 'works on the laptop', noNano: 'one batched cloud call, chip says in_cloud' },
+  { feature: 'marking', label: 'Marking', mode: 'prefer_on_device', privacyMode: 'only_on_device', offline: 'works on the laptop', noNano: 'one batched cloud call, chip says in the cloud' },
   { feature: 'appeal', label: 'Appeals', mode: 'only_in_cloud', privacyMode: 'locked', offline: 'queued in the Data Window', noNano: 'unchanged (cloud)' },
   { feature: 'report', label: "Examiner's Report", mode: 'prefer_in_cloud', privacyMode: 'locked', offline: 'templated offline twin', noNano: 'unchanged (cloud)' },
 ]
