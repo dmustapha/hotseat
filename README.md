@@ -7,7 +7,7 @@ Hot Seat marks a spoken answer only when two independent checks agree (a keyword
 It is an oral exam (viva) examiner for final-year health students. It builds the exam from your own revision notes, asks you questions out loud, and marks each must-say point with keyword code and Gemini Nano running in Chrome. Built for #BuildHybridAI 2026 (Google Firebase x Devpost), Web/Chrome track.
 
 **Live:** https://hotseat-viva.web.app
-**Demo video:** [demo video: link added at submission]
+**Demo video:** https://youtu.be/vYy6xvng3IA
 **Judges:** start with [JUDGES.md](JUDGES.md) (a 3-minute path).
 
 ![Hot Seat](public/og-image.png)
