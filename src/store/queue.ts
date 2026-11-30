@@ -18,14 +18,17 @@ export interface Job {
 }
 
 /** Stored data from an older build may have any shape: anything that is not a list of jobs is treated as empty. */
-const isJob = (j: unknown): j is Job => typeof j === 'object' && j !== null && typeof (j as Job).id === 'string' && typeof (j as Job).kind === 'string'
+const STATUSES: JobStatus[] = ['queued', 'running', 'done', 'error']
+const isJob = (j: unknown): j is Job =>
+  typeof j === 'object' && j !== null && typeof (j as Job).id === 'string' && typeof (j as Job).kind === 'string' && STATUSES.includes((j as Job).status)
 export const loadQueue = (): Job[] => {
   const raw = load<unknown>(KEYS.queue, [])
   return (Array.isArray(raw) ? raw.filter(isJob) : []).map(j => (j.status === 'running' ? { ...j, status: 'queued' as const } : j))
 }
 export const saveQueue = (jobs: Job[]): boolean => save(KEYS.queue, jobs)
 
-export const MAX_TRIES = 3
+/** One try plus four retries on the backoff in session-store (RETRY_DELAYS_MS), about 30 s in all. */
+export const MAX_TRIES = 5
 
 export const waiting = (jobs: Job[]): Job[] => jobs.filter(j => j.status === 'queued' || (j.status === 'error' && j.tries < MAX_TRIES))
 

@@ -69,10 +69,10 @@ describe('stress offline: flapping Wi-Fi', () => {
       if (t === 5) await mod.actions.submitAnswer('pantoprazole', 'pantoprazole') // queued while a drain may be running
       await vi.advanceTimersByTimeAsync(300)
     }
-    // Stable link: the backoff retries (2/5/10 s) or the manual Retry finish every job.
+    // Stable link: the backoff retries (2/4/8/16 s) or the manual Retry finish every job.
     flip(true)
     await vi.advanceTimersByTimeAsync(20_000)
-    void mod.actions.drainQueue(true) // the Data Window Retry button (needed only if a job used up its 3 tries)
+    void mod.actions.drainQueue(true) // the Data Window Retry button (needed only if a job used up its 5 tries)
     await vi.advanceTimersByTimeAsync(10_000)
     const v = mod.store.get().viva!
     const ids = disputedIds().concat(v.order.filter(id => v.progress[id].appeal.state === 'denied'))

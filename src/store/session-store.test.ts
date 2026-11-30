@@ -318,3 +318,20 @@ describe('session store: waking the examiner never blocks the other buttons', ()
     expect(mod.store.get().device.waking).toBe(false)
   })
 })
+
+describe('session store: a new session cannot start under an answer that is being marked', () => {
+  it('startSession is ignored while busy is mark, so the in-flight answer cannot land in the new session', async () => {
+    mod.actions.loadSeed()
+    mod.actions.startSession()
+    const first = mod.store.get().viva
+    let release: (v: unknown) => void = () => undefined
+    h.callFeature.mockReturnValue(new Promise(r => { release = r }))
+    const pending = mod.actions.submitAnswer('transfuse at 7', 'transfuse at 7')
+    await Promise.resolve()
+    expect(mod.store.get().busy).toBe('mark')
+    mod.actions.startSession()
+    expect(mod.store.get().viva).toBe(first)
+    release({ text: verdictNo, source: 'on_device', ms: 1, bytes: 0 })
+    await pending
+  })
+})

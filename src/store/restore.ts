@@ -1,7 +1,7 @@
 // File: src/store/restore.ts
 // Saved state from this browser may be from an older build, hand-edited or half-written. Anything that is not the
 // shape the screens read is dropped (never rendered), and the student is told, instead of a white screen.
-import type { AppealState, Rubric, RubricPoint, VivaState } from '../domain/types'
+import type { AppealState, LedgerEntry, Rubric, RubricPoint, VivaState } from '../domain/types'
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isStr = (v: unknown): v is string => typeof v === 'string'
@@ -12,7 +12,7 @@ const isPoint = (p: unknown): p is RubricPoint =>
   Array.isArray(p.groups) && p.groups.length > 0 && p.groups.every(g => isObj(g) && strArray(g.terms))
 
 export function isRubric(v: unknown): v is Rubric {
-  return isObj(v) && isStr(v.id) && isStr(v.topic) && isStr(v.notes) && typeof v.draft === 'boolean' && Array.isArray(v.points) && v.points.every(isPoint)
+  return isObj(v) && isStr(v.id) && isStr(v.topic) && isStr(v.notes) && typeof v.draft === 'boolean' && Array.isArray(v.points) && v.points.length > 0 && v.points.every(isPoint)
 }
 
 const APPEAL_STATES: AppealState[] = ['none', 'queued', 'running', 'upheld', 'denied', 'error', 'locked']
@@ -26,9 +26,16 @@ export function isViva(v: unknown): v is VivaState {
   if (!isObj(v) || !isRubric(v.rubric) || !strArray(v.order) || !isObj(v.progress) || !Array.isArray(v.turns)) return false
   if (typeof v.startedAt !== 'number' || typeof v.probes !== 'number' || !isObj(v.prompt) || !PROMPT_KINDS.includes(v.prompt.kind as string)) return false
   const ids = new Set((v.rubric as Rubric).points.map(p => p.id))
+  const promptPoint = (v.prompt as Record<string, unknown>).pointId
+  // A prompt that asks about a point the rubric no longer has would render a question nobody can answer.
+  if (promptPoint !== null && promptPoint !== undefined && !(isStr(promptPoint) && ids.has(promptPoint))) return false
   const progress = v.progress
   return v.order.every(id => ids.has(id) && isProgress(progress[id], id)) && v.turns.every(t => isObj(t) && isStr(t.answer))
 }
+
+/** A ledger entry the revision queue can schedule from: whole-number box and due day, named point. */
+export const isLedgerEntry = (e: unknown): e is LedgerEntry =>
+  isObj(e) && isStr(e.topicId) && isStr(e.pointId) && Number.isInteger(e.box) && Number.isInteger(e.dueDay)
 
 /**
  * A reload during an appeal leaves its point "running" with no call in flight, and canAppeal refuses a running point,

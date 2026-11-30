@@ -164,3 +164,29 @@ describe('frontend M1: a silent turn ("Nothing to add" / "I don\'t know") moves 
     expect(h.callFeature.mock.calls.length).toBe(calls)
   })
 })
+
+describe('C10: slow DNS after reconnect gets five tries over about 30 s', () => {
+  it('the budget is five tries and the backoff adds up to about thirty seconds', async () => {
+    const mod = await fresh()
+    const queue = await import('./queue')
+    expect(queue.MAX_TRIES).toBe(5)
+    expect(mod.RETRY_DELAYS_MS).toHaveLength(queue.MAX_TRIES - 1)
+    expect(mod.RETRY_DELAYS_MS.reduce((a, b) => a + b, 0)).toBe(30_000)
+  })
+  it('an appeal that fails four times in a row still lands on the fifth try, by itself', async () => {
+    const mod = await fresh()
+    handlers.offline()
+    mod.actions.loadSeed()
+    mod.actions.startSession()
+    await mod.actions.submitAnswer('transfuse at 7', 'transfuse at 7')
+    vi.useFakeTimers()
+    h.adjudicate.mockReset()
+    for (let i = 0; i < 4; i++) h.adjudicate.mockRejectedValueOnce(new Error('Failed to fetch'))
+    h.adjudicate.mockResolvedValue(upheld)
+    handlers.online()
+    await vi.advanceTimersByTimeAsync(31_000)
+    expect(h.adjudicate).toHaveBeenCalledTimes(5)
+    const v = mod.store.get().viva
+    expect(v?.order.some(id => v.progress[id].appeal.state === 'upheld')).toBe(true)
+  })
+})

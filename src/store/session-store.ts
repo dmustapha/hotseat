@@ -89,9 +89,9 @@ let drainPromise: Promise<void> | null = null
 
 /**
  * The online event fires when the interface comes up, often before DNS or App Check work, so the first call after
- * Wi-Fi returns can fail. Jobs that are still waiting after a drain get re-drained on a short backoff.
+ * Wi-Fi returns can fail. Jobs that are still waiting after a drain get re-drained on a backoff (5 tries over about 30 s, since DNS can stay slow for a while).
  */
-export const RETRY_DELAYS_MS = [2_000, 5_000, 10_000]
+export const RETRY_DELAYS_MS = [2_000, 4_000, 8_000, 16_000]
 let retryStep = 0
 let retryTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -220,7 +220,8 @@ export const actions = {
 
   startSession(onlyDue = false): void {
     const r = state.rubric
-    if (!r) return
+    // An answer still being marked would land in the new session: wait for it.
+    if (!r || state.busy === 'mark') return
     const today = localDayNumber(Date.now())
     const due = onlyDue ? dueQueue(state.ledger, r.id, today).map(e => e.pointId) : undefined
     set({ viva: startViva(r, due && due.length > 0 ? due : undefined), report: null, error: null })
