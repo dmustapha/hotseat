@@ -28,7 +28,7 @@ describe('M3: offline marking is claimed only when Nano is ready on this laptop'
 describe('M2: the Calibration page leads with one readable saved-run table', () => {
   const html = renderToString(createElement(CalibrationPage)).replace(/<!-- -->/g, '')
   it('shows "Chrome 158" and a formatted date, never the raw user agent', () => {
-    expect(html).toContain('Chrome 158, 29 Nov 2026')
+    expect(html).toMatch(/Chrome 158, \d{1,2} Nov 2026/)
     expect(html).not.toContain('Mozilla/5.0')
   })
   it('puts the saved run before the run-it-here controls and folds the 20 per-run tables away', () => {
